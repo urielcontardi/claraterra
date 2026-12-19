@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-12-19T01:04:35Z",
+  "headline": {
+    "max_bandwidth_reduction_pct": 99.979,
+    "point_query_ms": 32.73,
+    "batch_50_esg_ms": 20.66,
+    "storage_compression_x": 3.85,
+    "concurrency_40req_total_ms": 296.3,
+    "concurrency_p95_ms": 287.3
+  },
+  "scenarios": [
+    {
+      "name": "1. Consulta pontual de imóvel + histórico (DF)",
+      "traditional_bytes": 39109124,
+      "traditional_ms": 33100.0,
+      "zeroload_bytes": 8082,
+      "zeroload_ms": 32.73,
+      "bandwidth_reduction_pct": 99.979,
+      "speedup_x": 1011.3
+    },
+    {
+      "name": "2. Consulta espacial Point-in-Polygon (lat/lon)",
+      "traditional_bytes": 39109124,
+      "traditional_ms": 33100.0,
+      "zeroload_bytes": 8098,
+      "zeroload_ms": 42.3,
+      "bandwidth_reduction_pct": 99.979,
+      "speedup_x": 782.5
+    },
+    {
+      "name": "3. Exportação pré-filtrada GeoParquet (≤4 MF c/ sobrep.)",
+      "traditional_bytes": 24714337,
+      "traditional_ms": 27770.0,
+      "zeroload_bytes": 65868,
+      "zeroload_ms": 27.92,
+      "bandwidth_reduction_pct": 99.733,
+      "speedup_x": 994.6
+    },
+    {
+      "name": "4. Verificação Bancária ESG/GeoID em lote (50 imóveis)",
+      "traditional_bytes": 39109124,
+      "traditional_ms": 33100.0,
+      "zeroload_bytes": 35714,
+      "zeroload_ms": 20.66,
+      "bandwidth_reduction_pct": 99.909,
+      "speedup_x": 1602.1
+    }
+  ]
+}

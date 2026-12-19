@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAR-ZeroLoad — Acesso Cloud-Native, GeoID ESG e Observabilidade do SICAR</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">CAR DPG</div>
+        <div>
+          <h1>CAR-ZeroLoad <span class="tag-open">Open Source · GPL-3.0</span></h1>
+          <p class="subtitle">Módulo Cloud-Native Geospatial (GeoParquet + DuckDB + OGC API + GeoID ESG) plug-and-play no RER-DSP</p>
+        </div>
+      </div>
+      <div class="telemetry-strip" aria-live="polite">
+        <div class="tel-pill">
+          <span class="tel-label">Economia de Banda</span>
+          <strong id="hdr-reduction">99.4%</strong>
+        </div>
+        <div class="tel-pill">
+          <span class="tel-label">Latência Média</span>
+          <strong id="hdr-latency">— ms</strong>
+        </div>
+        <div class="tel-pill">
+          <span class="tel-label">LGPD</span>
+          <strong class="ok">0 dados pessoais</strong>
+        </div>
+        <a class="btn-outline" href="/docs" target="_blank" rel="noopener">Swagger / OpenAPI</a>
+        <a class="btn-outline" href="/ogc" target="_blank" rel="noopener">OGC API</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Módulos do CAR-ZeroLoad">
+    <button class="tab active" data-tab="explore" role="tab" aria-selected="true">1. Explorar &amp; Filtrar no Mapa</button>
+    <button class="tab" data-tab="nlp" role="tab" aria-selected="false">2. Busca em Linguagem Natural</button>
+    <button class="tab" data-tab="timeline" role="tab" aria-selected="false">3. Linha do Tempo &amp; Gargalos (MGI/SFB)</button>
+    <button class="tab" data-tab="esg" role="tab" aria-selected="false">4. Inteligência ESG, GeoID &amp; Clusters</button>
+    <button class="tab" data-tab="knowledge" role="tab" aria-selected="false">5. Hub de Conhecimento &amp; Benchmarks</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: EXPLORAR & MAPA -->
+    <section id="tab-explore" class="panel active" role="tabpanel">
+      <div class="explore-grid">
+        <aside class="filters-card" aria-label="Filtros avançados pré-download">
+          <h2>Filtros Pré-Download</h2>
+          <p class="hint">Consulte e baixe apenas o recorte necessário — sem sobrecarregar o GeoServer do SICAR.</p>
+
+          <label>UF (Bioma)
+            <select id="f-uf">
+              <option value="">Todas as UFs carregadas</option>
+              <option value="DF">DF — Cerrado (Brasília)</option>
+              <option value="AP">AP — Amazônia Legal</option>
+            </select>
+          </label>
+
+          <label>Município
+            <input id="f-municipio" type="text" placeholder="Ex.: Brasília, Macapá, Oiapoque..." />
+          </label>
+
+          <div class="row-2">
+            <label>Status CAR
+              <select id="f-status">
+                <option value="">Todos</option>
+                <option value="AT">AT — Ativo</option>
+                <option value="PE">PE — Pendente</option>
+                <option value="SU">SU — Suspenso</option>
+                <option value="CA">CA — Cancelado</option>
+              </select>
+            </label>
+            <label>Nota ESG
+              <select id="f-esg">
+                <option value="">Todas</option>
+                <option value="A">Nota A (Pronto)</option>
+                <option value="B">Nota B</option>
+                <option value="C">Nota C</option>
+                <option value="D">Nota D (Risco)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row-2">
+            <label>Tipo Imóvel
+              <select id="f-tipo">
+                <option value="">Todos</option>
+                <option value="IRU">IRU (Rural)</option>
+                <option value="AST">AST (Assentamento)</option>
+                <option value="PCT">PCT (Tradicional)</option>
+              </select>
+            </label>
+            <label>Mód. Fiscais Máx.
+              <input id="f-max-mf" type="number" step="0.5" placeholder="Ex.: 4 (Familiar)" />
+            </label>
+          </div>
+
+          <div class="row-2">
+            <label>Atualizado desde
+              <input id="f-updated" type="date" />
+            </label>
+            <label>Sobreposição
+              <select id="f-overlap">
+                <option value="">Qualquer</option>
+                <option value="true">Com sobreposição</option>
+                <option value="false">Sem sobreposição</option>
+              </select>
+            </label>
+          </div>
+
+          <label>Colorir polígonos por
+            <select id="f-colorby">
+              <option value="esg_grade">Nota ESG (A/B/C/D)</option>
+              <option value="status_imovel">Status CAR (AT/PE/SU/CA)</option>
+              <option value="overlap">Sobreposição Espacial</option>
+              <option value="cluster">Cluster Territorial (ML)</option>
+            </select>
+          </label>
+
+          <div class="btn-row">
+            <button id="btn-search" class="btn-primary">Aplicar Filtros</button>
+            <button id="btn-bbox" class="btn-secondary" title="Filtrar pela área visível do mapa">Usar BBOX do Mapa</button>
+            <button id="btn-clear" class="btn-ghost">Limpar</button>
+          </div>
+
+          <div class="export-box">
+            <span>Exportar recorte filtrado:</span>
+            <div class="export-btns">
+              <button class="btn-chip" data-export="geojson">GeoJSON</button>
+              <button class="btn-chip" data-export="geoparquet">GeoParquet</button>
+              <button class="btn-chip" data-export="csv">CSV</button>
+            </div>
+          </div>
+
+          <div id="query-metrics" class="metrics-box">
+            Carregando base real do SICAR...
+          </div>
+        </aside>
+
+        <div class="map-column">
+          <div id="map" class="map-box" aria-label="Mapa interativo de imóveis reais do CAR"></div>
+          <div id="detail-drawer" class="detail-drawer hidden">
+            <div class="drawer-head">
+              <div>
+                <span id="d-geoid" class="geoid-badge"></span>
+                <h3 id="d-cod"></h3>
+              </div>
+              <button id="btn-close-drawer" class="btn-ghost">✕</button>
+            </div>
+            <div id="d-body" class="drawer-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>Resultados da Consulta Granular</h3>
+          <span id="table-count" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código CAR / GeoID</th>
+                <th>UF / Município</th>
+                <th>Status</th>
+                <th>Condição</th>
+                <th>Área (ha)</th>
+                <th>MF</th>
+                <th>Sobrep. %</th>
+                <th>ISO 19157</th>
+                <th>ESG</th>
+                <th>Cluster ML</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NL-TO-SPATIAL-SQL -->
+    <section id="tab-nlp" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Assistente em Linguagem Natural (NL-to-Spatial-SQL Auditável)</h2>
+        <p class="hint">Pergunte em português sobre os dados reais do CAR ou sobre a legislação ambiental. 100% open-source/offline, com SQL transparente e execução instantânea no DuckDB.</p>
+        <div class="nl-input-row">
+          <input id="nl-input" type="text" placeholder="Ex.: Quais imóveis ativos até 4 módulos fiscais no Amapá têm sobreposição?" />
+          <button id="btn-nl-ask" class="btn-primary">Consultar</button>
+        </div>
+        <div class="nl-examples">
+          <span>Exemplos rápidos:</span>
+          <button class="btn-chip nl-ex">Imóveis ativos até 4 módulos fiscais no DF atualizados desde 2024 com sobreposição</button>
+          <button class="btn-chip nl-ex">Mostre o gargalo por condição no Amapá</button>
+          <button class="btn-chip nl-ex">Maiores imóveis com nota ESG A prontos para crédito verde</button>
+          <button class="btn-chip nl-ex">Quantos imóveis por cluster?</button>
+          <button class="btn-chip nl-ex">O que significa status PE e tipo AST no CAR?</button>
+        </div>
+        <div id="nl-output" class="nl-output"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TIMELINE & GARGALOS (MGI/SFB) -->
+    <section id="tab-timeline" class="panel" role="tabpanel">
+      <div class="toolbar">
+        <div>
+          <h2>Dashboard Gerencial em Linha do Tempo — Ciclo de Vida &amp; Gargalos do CAR</h2>
+          <p class="hint">Observabilidade para gestores do MGI, SFB e órgãos estaduais sobre fila de análise, aging e retificações reais da camada histórica.</p>
+        </div>
+        <select id="tl-uf">
+          <option value="">Todas as UFs (DF + AP)</option>
+          <option value="DF">DF — Distrito Federal</option>
+          <option value="AP">AP — Amapá</option>
+        </select>
+      </div>
+
+      <div id="tl-kpis" class="kpi-grid"></div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Linha do Tempo: Cadastros, Atualizações e Retificações Históricas</h3>
+          <canvas id="chart-timeline" height="120"></canvas>
+        </div>
+        <div class="card">
+          <h3>Funil do Ciclo de Vida (Volume por Condição)</h3>
+          <canvas id="chart-funnel" height="120"></canvas>
+        </div>
+      </div>
+
+      <div class="charts-grid mt-16">
+        <div class="card">
+          <h3>Gargalos por Porte (≤ 4 MF Agricultura Familiar vs Médios/Grandes)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Porte</th><th>Total</th><th>Aguardando Análise</th><th>Com Sobreposição</th><th>Anos s/ Atualização</th><th>Score ESG Médio</th></tr>
+              </thead>
+              <tbody id="tl-size-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Top Municípios por Volume e Gargalo</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>UF</th><th>Município</th><th>Total</th><th>Aguardando</th><th>Sobrep.</th><th>ISO 19157</th><th>ESG</th></tr>
+              </thead>
+              <tbody id="tl-muni-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTELIGÊNCIA ESG, GEOID & CLUSTERS -->
+    <section id="tab-esg" class="panel" role="tabpanel">
+      <div class="charts-grid">
+        <div class="card">
+          <h2>Verificador Instantâneo de Crédito Verde &amp; Passaporte GeoID</h2>
+          <p class="hint">Padrão ONU/FAO GeoID + Linux Foundation AgStack + LGPD: valide conformidade ambiental em milissegundos sem expor CPF ou dados pessoais.</p>
+          <textarea id="esg-codes" rows="4" placeholder="Cole 1 ou mais códigos CAR ou GeoIDs (um por linha)..."></textarea>
+          <div class="btn-row mt-8">
+            <button id="btn-esg-check" class="btn-primary">Verificar Lote ESG</button>
+            <button id="btn-esg-sample" class="btn-secondary">Carregar 5 Imóveis Reais</button>
+          </div>
+          <div id="esg-result" class="mt-12"></div>
+        </div>
+        <div class="card">
+          <h3>Distribuição de Prontidão ESG (A–D) e Qualidade ISO 19157</h3>
+          <canvas id="chart-esg" height="145"></canvas>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <h3>Perfis Territoriais Automáticos (Clusterização K-Means)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Cluster</th><th>Imóveis</th><th>Área Média (ha)</th><th>MF Médio</th><th>Sobreposição Média %</th><th>ISO 19157</th><th>Score ESG</th></tr>
+            </thead>
+            <tbody id="clusters-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <h3>Top Sobreposições Geométricas Reais Detectadas (Índice STRtree)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Código CAR</th><th>Passaporte GeoID</th><th>UF / Município</th><th>Área (ha)</th><th>Vizinhos</th><th>Sobrep. %</th><th>ESG</th></tr>
+            </thead>
+            <tbody id="overlaps-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HUB DE CONHECIMENTO & BENCHMARKS -->
+    <section id="tab-knowledge" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Benchmark Real: Download Tradicional WFS vs CAR-ZeroLoad</h2>
+        <p class="hint">Medições reais sobre os dados oficiais do SICAR (GeoServer WFS vs GeoParquet + DuckDB Spatial + Cache).</p>
+        <div id="bench-grid" class="kpi-grid mt-12"></div>
+        <div class="table-wrap mt-12">
+          <table>
+            <thead>
+              <tr><th>Cenário</th><th>Tradicional (WFS Integral)</th><th>CAR-ZeroLoad</th><th>Redução de Banda</th><th>Aceleração</th></tr>
+            </thead>
+            <tbody id="bench-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="charts-grid mt-16">
+        <div class="card">
+          <h3>Dicionário de Dados Vivo do SICAR / CAR-ZeroLoad</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Campo</th><th>Tipo</th><th>Origem</th><th>Descrição &amp; LGPD</th></tr></thead>
+              <tbody id="dict-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Guias Rápidos (QGIS, Python, Crédito Verde, RER-DSP)</h3>
+          <div id="guides-box"></div>
+        </div>
+      </div>
+
+      <div class="charts-grid mt-16">
+        <div class="card">
+          <h3>Biblioteca Normativa e Marcos Legais</h3>
+          <div id="laws-box"></div>
+        </div>
+        <div class="card">
+          <h3>Perguntas Frequentes (FAQ)</h3>
+          <div id="faq-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    CAR-ZeroLoad · Código Aberto (GPL-3.0) · Compatível com <strong>Rural-Environmental-Registry (RER-DSP)</strong> · Padrões OGC API Features, GeoParquet 1.1, ISO 19157, FAO GeoID, e-PING &amp; LGPD
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

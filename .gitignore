@@ -1,0 +1,18 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Dados binários grandes (reproduzíveis via `uv run python scripts/run_pipeline.py --ufs DF AP`)
+data/lakehouse/imoveis/
+data/lakehouse/historico/
+data/enriched/uf=*/
+data/lgpd_audit.jsonl
+
+# Logs e ambiente local
+*.log
+.env
+.DS_Store

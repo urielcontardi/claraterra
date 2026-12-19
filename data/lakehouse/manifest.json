@@ -1,0 +1,52 @@
+{
+  "source": "https://data.source.coop/tristangruppwri/cadastral/brazil-car-area-imovel/brazil_car_area_imovel.parquet",
+  "source_type": "cloud_native_geoparquet_httpfs",
+  "generated_at": "2026-12-19T01:01:59Z",
+  "ufs": {
+    "DF": {
+      "imoveis": {
+        "path": "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data/lakehouse/imoveis/uf=DF/data.parquet",
+        "rows": 21016,
+        "parquet_bytes": 10201394,
+        "bbox": [
+          -48.285776363164594,
+          -16.06684647937195,
+          -47.30850822109024,
+          -15.47994
+        ],
+        "raw_geojson_bytes": 39109124,
+        "download_seconds": 33.1,
+        "httpfs_ingest_seconds": 58.15,
+        "compression_ratio_vs_json": 3.83
+      },
+      "historico": {
+        "path": "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data/lakehouse/historico/uf=DF/data.parquet",
+        "rows": 3,
+        "parquet_bytes": 22317,
+        "bbox": [
+          -47.70333108,
+          -15.72936996,
+          -47.45292611,
+          -15.5023938
+        ]
+      }
+    },
+    "AP": {
+      "imoveis": {
+        "path": "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data/lakehouse/imoveis/uf=AP/data.parquet",
+        "rows": 17633,
+        "parquet_bytes": 6382122,
+        "bbox": [
+          -53.09366419236913,
+          -1.2338959999947583,
+          -49.89181666666594,
+          3.97637137411943
+        ],
+        "raw_geojson_bytes": 24714337,
+        "download_seconds": 27.77,
+        "httpfs_ingest_seconds": 22.78,
+        "compression_ratio_vs_json": 3.87
+      }
+    }
+  }
+}

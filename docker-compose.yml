@@ -1,0 +1,27 @@
+services:
+  car-zeroload:
+    build: .
+    container_name: car-zeroload-api
+    ports:
+      - "8000:8000"
+    environment:
+      - CAR_DATA_DIR=/app/data
+      - SICAR_WFS_URL=https://geoserver.car.gov.br/geoserver/sicar/wfs
+      # Opcional: plugar LLM local open-weights (Ollama/vLLM) mantendo custo zero
+      # - CAR_LLM_URL=http://host.docker.internal:11434/v1
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  # Perfil opcional: SeaweedFS S3 (mesmo object storage usado no Rural-Environmental-Registry/dsp-core)
+  seaweedfs-s3:
+    image: chrislusf/seaweedfs:latest
+    profiles: ["dsp-s3"]
+    command: "server -s3 -s3.port=8333"
+    ports:
+      - "8333:8333"
+    volumes:
+      - seaweedfs_data:/data
+
+volumes:
+  seaweedfs_data:

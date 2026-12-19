@@ -1,0 +1,127 @@
+"""Suite de testes automatizados (pytest) — CAR-ZeroLoad (InovaCAR Desafio 3)."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from sicar_datahub.api.main import app
+
+client = TestClient(app)
+
+
+def test_health() -> None:
+    r = client.get("/health")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body["license"] == "GPL-3.0"
+    assert body["rer_dsp_compatible"] is True
+    assert r.headers.get("X-LGPD-Personal-Data") == "none"
+
+
+def test_granular_query_and_bandwidth_savings() -> None:
+    r = client.get("/api/v1/imoveis", params={"uf": "DF", "max_mf": 4.0, "limit": 20})
+    assert r.status_code == 200
+    data = r.json()
+    assert data["total_matched"] > 0
+    assert 0 < data["returned"] <= 20
+    assert data["telemetry"]["bandwidth_reduction_pct"] > 90.0
+    for item in data["items"]:
+        assert item["uf"] == "DF"
+        assert item["m_fiscal"] <= 4.0
+        assert item["geoid"].startswith("GEOID-BR-DF-")
+
+
+def test_imovel_detail_and_esg_geoid() -> None:
+    sample = client.get("/api/v1/imoveis", params={"uf": "DF", "limit": 5}).json()["items"]
+    assert len(sample) > 0
+    cod = sample[0]["cod_imovel"]
+    geoid = sample[0]["geoid"]
+
+    r_det = client.get(f"/api/v1/imoveis/{cod}")
+    assert r_det.status_code == 200
+    det = r_det.json()
+    assert det["cod_imovel"] == cod
+    assert det["geoid"] == geoid
+    assert "geometry" in det
+    assert "historico_retificacoes" in det
+
+    # Consulta pelo Passaporte GeoID anônimo (LGPD-safe)
+    r_esg = client.get(f"/api/v1/esg-check/{geoid}")
+    assert r_esg.status_code == 200
+    esg = r_esg.json()
+    assert esg["lgpd_compliant"] is True
+    assert esg["result"]["lgpd_personal_data_exposed"] is False
+    assert esg["result"]["esg_grade"] in {"A", "B", "C", "D"}
+
+    # Lote bancário
+    codes = [i["cod_imovel"] for i in sample[:3]]
+    r_batch = client.post("/api/v1/esg-check/batch", json={"codes": codes})
+    assert r_batch.status_code == 200
+    assert r_batch.json()["found"] == len(codes)
+
+
+def test_point_in_polygon_and_bbox() -> None:
+    sample = client.get("/api/v1/imoveis", params={"uf": "DF", "limit": 1}).json()["items"][0]
+    lat, lon = sample["centroid_lat"], sample["centroid_lon"]
+    r_pt = client.get("/api/v1/imoveis", params={"uf": "DF", "lat": lat, "lon": lon, "limit": 5})
+    assert r_pt.status_code == 200
+    assert r_pt.json()["total_matched"] >= 1
+
+    bbox = f"{sample['xmin']},{sample['ymin']},{sample['xmax']},{sample['ymax']}"
+    r_bb = client.get("/api/v1/imoveis", params={"uf": "DF", "bbox": bbox, "limit": 10})
+    assert r_bb.status_code == 200
+    assert r_bb.json()["total_matched"] >= 1
+
+
+def test_exports_geojson_csv_geoparquet() -> None:
+    for fmt, expected_ct in [
+        ("geojson", "application/geo+json"),
+        ("csv", "text/csv"),
+        ("geoparquet", "application/vnd.apache.parquet"),
+    ]:
+        r = client.get("/api/v1/export", params={"uf": "DF", "format": fmt, "limit": 25})
+        assert r.status_code == 200
+        assert expected_ct in r.headers["content-type"]
+        assert len(r.content) > 100
+
+
+def test_ogc_api_features() -> None:
+    assert client.get("/ogc").status_code == 200
+    conf = client.get("/ogc/conformance")
+    assert conf.status_code == 200
+    assert any("ogcapi-features-1" in c for c in conf.json()["conformsTo"])
+
+    colls = client.get("/ogc/collections")
+    assert colls.status_code == 200
+    assert colls.json()["collections"][0]["id"] == "imoveis"
+
+    items = client.get("/ogc/collections/imoveis/items", params={"uf": "DF", "limit": 5})
+    assert items.status_code == 200
+    body = items.json()
+    assert body["type"] == "FeatureCollection"
+    assert len(body["features"]) == 5
+
+
+def test_timeline_intelligence_nlp_and_knowledge() -> None:
+    tl = client.get("/api/v1/timeline")
+    assert tl.status_code == 200
+    assert tl.json()["kpis"]["total_imoveis"] > 0
+
+    intel = client.get("/api/v1/intelligence")
+    assert intel.status_code == 200
+    assert len(intel.json()["clusters"]) >= 2
+
+    nl1 = client.post("/api/v1/nl-query", json={"question": "Imóveis ativos até 4 módulos fiscais no DF com sobreposição"})
+    assert nl1.status_code == 200
+    assert nl1.json()["mode"] == "nl_to_spatial_sql"
+    assert "SELECT" in nl1.json()["sql"]
+
+    nl2 = client.post("/api/v1/nl-query", json={"question": "O que significa status PE no CAR?"})
+    assert nl2.status_code == 200
+    assert nl2.json()["mode"] == "normative_knowledge"
+
+    kh = client.get("/api/v1/knowledge")
+    assert kh.status_code == 200
+    assert kh.json()["live_dataset"]["total_records"] > 0
+    assert len(kh.json()["data_dictionary"]) >= 8

@@ -1,0 +1,31 @@
+[project]
+name = "sicar-datahub"
+version = "1.0.0"
+description = "CAR-DataHub: Motor Cloud-Native Geospatial, Inteligencia ESG e Observabilidade para o SICAR / RER-DSP (InovaCAR Desafio 3)"
+requires-python = ">=3.11"
+license = {text = "GPL-3.0-or-later"}
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "duckdb>=1.1.3",
+    "pyarrow>=18.0.0",
+    "shapely>=2.0.6",
+    "scikit-learn>=1.5.2",
+    "numpy>=2.0.0",
+    "pandas>=2.2.3",
+    "httpx>=0.27.2",
+    "pydantic>=2.9.0",
+    "orjson>=3.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sicar_datahub"]
