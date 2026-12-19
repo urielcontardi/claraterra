@@ -16,3 +16,13 @@ data/lgpd_audit.jsonl
 *.log
 .env
 .DS_Store
+
+# Video build artifacts (reproduzíveis via video/generate_audio.py + Remotion)
+video/.venv/
+video/remotion-app/node_modules/
+video/remotion-app/out/
+video/remotion-app/public/
+video/assets/audio/
+*.mp4
+*.wav
+
