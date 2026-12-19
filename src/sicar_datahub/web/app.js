@@ -1,10 +1,66 @@
-/* CAR-ZeroLoad Frontend v3 — Map-First Cartographic UX + Rich Real Examples */
+/* CAR-ZeroLoad Frontend v4 — Cartographic Monochrome + Forest Editorial UX */
 
-const ESG_COLORS = { A: "#15803d", B: "#0284c7", C: "#d97706", D: "#dc2626" };
-const STATUS_COLORS = { AT: "#15803d", PE: "#0284c7", SU: "#d97706", CA: "#dc2626" };
+const ESG_COLORS = { A: "#166534", B: "#475569", C: "#B45309", D: "#B91C1C" };
+const STATUS_COLORS = { AT: "#166534", PE: "#475569", SU: "#B45309", CA: "#B91C1C" };
 const STATUS_LABELS = { AT: "Ativo", PE: "Pendente", SU: "Suspenso", CA: "Cancelado" };
 const TIPO_LABELS = { IRU: "Imóvel Rural", AST: "Assentamento", PCT: "Comunidade Tradicional" };
-const CLUSTER_COLORS = ["#166534", "#0284c7", "#d97706", "#7c3aed", "#dc2626"];
+const CLUSTER_COLORS = ["#166534", "#2E6A4A", "#475569", "#B45309", "#B91C1C"];
+const FUNNEL_PALETTE = ["#166534", "#285F3F", "#3B6452", "#4F6A64", "#64748B", "#8593A3"];
+
+function clusterBarColor(c, idx) {
+  const name = String(c.name || "").toLowerCase();
+  if (name.includes("risco") || Number(c.avg_overlap_pct || 0) >= 40) return "#B91C1C";
+  if (name.includes("cancelad") || name.includes("inativ")) return "#64748B";
+  if (name.includes("fila")) return "#B45309";
+  if (name.includes("prontid")) return "#166534";
+  if (name.includes("médias") || name.includes("grandes")) return "#475569";
+  return CLUSTER_COLORS[idx % CLUSTER_COLORS.length];
+}
+
+function shortStageLabel(stage) {
+  const s = String(stage || "").trim();
+  const low = s.toLowerCase();
+  if (low === "aguardando analise") return "Aguardando análise";
+  if (low.includes("aguardando atendimento")) return "Aguardando notificação";
+  if (low.includes("com ativos ambientais")) return "Conforme (c/ ativos ambientais)";
+  if (low.includes("em conformidade")) return "Conforme Lei 12.651/2012";
+  if (low.includes("regularizacao ambiental")) return "Aguardando regularização";
+  if (low.includes("cancelado por decisao")) return "Cancelado (decisão adm.)";
+  return s.length > 34 ? `${s.slice(0, 33)}…` : s;
+}
+
+function fmtAxisTick(v) {
+  const n = Number(v || 0);
+  if (n === 0) return "0";
+  if (n >= 1_000_000) {
+    const m = n / 1_000_000;
+    return `${Number.isInteger(m) ? m : m.toFixed(1).replace(".", ",")}M`;
+  }
+  if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
+  return fmtInt(n);
+}
+const FILTER_FIELD_IDS = [
+  "f-uf",
+  "f-status",
+  "f-esg",
+  "f-overlap",
+  "f-municipio",
+  "f-max-mf",
+  "f-updated-since",
+  "f-updated-before",
+];
+
+function updateActiveFilterBadge() {
+  const badge = document.getElementById("active-filter-count");
+  if (!badge) return;
+  let count = 0;
+  FILTER_FIELD_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && String(el.value || "").trim() !== "") count += 1;
+  });
+  badge.textContent = count === 1 ? "1 ativo" : `${count} ativos`;
+  badge.classList.toggle("has-active", count > 0);
+}
 
 const SICAR_PORTAL_URL = "https://consulta.car.gov.br/";
 const SICAR_WFS_BASE_URL = "https://geoserver.car.gov.br/geoserver/sicar/wfs";
@@ -50,6 +106,7 @@ function applyDatePreset(preset) {
   });
   document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
   document.getElementById("nl-banner").classList.add("hidden");
+  updateActiveFilterBadge();
   runMapSearch(false);
 }
 
@@ -260,15 +317,15 @@ function fitBrazilView() {
 
 function clusterColorsFor(c, mode) {
   if (mode === "overlap") {
-    if (c.overlap_pct >= 72) return { bg: "#b91c1c", glow: "rgba(185, 28, 28, 0.28)" };
-    if (c.overlap_pct >= 55) return { bg: "#d97706", glow: "rgba(217, 119, 6, 0.26)" };
-    if (c.overlap_pct >= 30) return { bg: "#0284c7", glow: "rgba(2, 132, 199, 0.26)" };
-    return { bg: "#15803d", glow: "rgba(21, 128, 61, 0.26)" };
+    if (c.overlap_pct >= 72) return { bg: "#B91C1C", glow: "rgba(185, 28, 28, 0.2)" };
+    if (c.overlap_pct >= 55) return { bg: "#B45309", glow: "rgba(180, 83, 9, 0.18)" };
+    if (c.overlap_pct >= 30) return { bg: "#475569", glow: "rgba(71, 85, 105, 0.18)" };
+    return { bg: "#166534", glow: "rgba(22, 101, 52, 0.18)" };
   }
-  if (c.avg_esg_score >= 70) return { bg: "#15803d", glow: "rgba(21, 128, 61, 0.26)" };
-  if (c.avg_esg_score >= 58) return { bg: "#0284c7", glow: "rgba(2, 132, 199, 0.26)" };
-  if (c.avg_esg_score >= 46) return { bg: "#d97706", glow: "rgba(217, 119, 6, 0.26)" };
-  return { bg: "#dc2626", glow: "rgba(220, 38, 38, 0.26)" };
+  if (c.avg_esg_score >= 70) return { bg: "#166534", glow: "rgba(22, 101, 52, 0.18)" };
+  if (c.avg_esg_score >= 58) return { bg: "#475569", glow: "rgba(71, 85, 105, 0.18)" };
+  if (c.avg_esg_score >= 46) return { bg: "#B45309", glow: "rgba(180, 83, 9, 0.18)" };
+  return { bg: "#B91C1C", glow: "rgba(185, 28, 28, 0.2)" };
 }
 
 function renderNationalClusters(clusters) {
@@ -376,6 +433,7 @@ function zoomIntoState(ufCode) {
   }
   const fUf = document.getElementById("f-uf");
   if (fUf) fUf.value = ufCode;
+  updateActiveFilterBadge();
 
   const c = stateClustersMap[ufCode];
   clusterLayer.clearLayers();
@@ -399,15 +457,15 @@ function zoomIntoState(ufCode) {
 }
 
 function featureColor(item, mode) {
-  if (mode === "status_imovel") return STATUS_COLORS[item.status_imovel] || "#64748b";
+  if (mode === "status_imovel") return STATUS_COLORS[item.status_imovel] || "#475569";
   if (mode === "overlap") {
-    if (item.overlap_pct >= 25) return "#dc2626";
-    if (item.overlap_pct >= 5) return "#d97706";
-    if (item.overlap_pct > 0) return "#eab308";
-    return "#15803d";
+    if (item.overlap_pct >= 25) return "#B91C1C";
+    if (item.overlap_pct >= 5) return "#B45309";
+    if (item.overlap_pct > 0) return "#856A3D";
+    return "#166534";
   }
   if (mode === "cluster") return CLUSTER_COLORS[(item.cluster_id || 0) % CLUSTER_COLORS.length];
-  return ESG_COLORS[item.esg_grade] || "#64748b";
+  return ESG_COLORS[item.esg_grade] || "#475569";
 }
 
 function getFilterParams(useMapBbox = false) {
@@ -558,7 +616,7 @@ function renderTable(items, total) {
         <td><span class="pill pill-${i.status_imovel}">${STATUS_LABELS[i.status_imovel] || i.status_imovel}</span></td>
         <td>${i.condicao || "—"}</td>
         <td class="num">${fmtNum(i.area, 1)}</td>
-        <td class="num">${i.overlap_pct > 0 ? `<strong style="color:#b91c1c">${fmtNum(i.overlap_pct, 1)}%</strong>` : `<span style="color:#15803d">0%</span>`}</td>
+        <td class="num">${i.overlap_pct > 0 ? `<strong style="color:#B91C1C">${fmtNum(i.overlap_pct, 1)}%</strong>` : `<span style="color:#166534">0%</span>`}</td>
         <td class="num">${i.iso19157_score}/100</td>
         <td><span class="pill pill-${i.esg_grade}">Nota ${i.esg_grade}</span></td>
       </tr>`
@@ -586,15 +644,15 @@ async function openInspector(cod, flyTo = false) {
   document.getElementById("insp-body").innerHTML = `
     <div class="insp-grade-banner grade-${d.esg_grade}">
       <div>
-        <div style="font-size:11px;opacity:0.88;text-transform:uppercase;font-weight:700">Prontidão Crédito Verde</div>
-        <div style="font-size:17px;font-weight:800">${verdict}</div>
+        <div class="insp-grade-eyebrow">Prontidão Crédito Verde</div>
+        <div class="insp-grade-verdict">${verdict}</div>
       </div>
-      <div style="font-family:var(--font-display);font-size:32px;font-weight:800">${d.esg_grade}</div>
+      <div class="insp-grade-badge" aria-label="Nota ${d.esg_grade}">${d.esg_grade}</div>
     </div>
 
-    <div class="insp-kv">
-      <span>Código Anônimo de Verificação (sem CPF)</span>
-      <strong class="mono" style="font-size:12px;color:var(--canopy)">${d.geoid}</strong>
+    <div class="insp-geoid-bar">
+      <span class="insp-field-label">Código Anônimo de Verificação (sem CPF)</span>
+      <strong class="mono insp-geoid-val">${d.geoid}</strong>
     </div>
 
     <div class="insp-kv-grid">
@@ -602,13 +660,24 @@ async function openInspector(cod, flyTo = false) {
       <div class="insp-kv"><span>Tipo de Imóvel</span><strong>${TIPO_LABELS[d.tipo_imovel] || d.tipo_imovel}</strong></div>
       <div class="insp-kv"><span>Área Declarada</span><strong class="mono">${fmtNum(d.area, 1)} ha</strong></div>
       <div class="insp-kv"><span>Módulos Fiscais</span><strong class="mono">${fmtNum(d.m_fiscal, 2)} MF</strong></div>
-      <div class="insp-kv"><span>Sobreposição Real</span><strong style="color:${d.overlap_pct > 0 ? "#b91c1c" : "#15803d"}">${fmtNum(d.overlap_pct, 1)}% (${d.overlap_count} viz.)</strong></div>
+      <div class="insp-kv"><span>Sobreposição Real</span><strong class="mono" style="color:${d.overlap_pct > 0 ? "#B91C1C" : "#166534"}">${fmtNum(d.overlap_pct, 1)}% (${d.overlap_count} viz.)</strong></div>
       <div class="insp-kv"><span>Qualidade do Mapa</span><strong class="mono">${d.iso19157_score}/100</strong></div>
     </div>
 
-    <div class="insp-kv"><span>Etapa atual da análise</span><strong>${d.condicao || "—"}</strong></div>
-    <div class="insp-kv"><span>Parecer explicável</span><div style="font-size:12.5px;margin-top:2px;color:var(--ink-mid)">${d.esg_reason}</div></div>
-    <div class="insp-kv"><span>Perfil territorial</span><strong>${d.cluster_name}</strong></div>
+    <div class="insp-notes">
+      <div class="insp-note-row">
+        <span class="insp-field-label">Etapa atual da análise</span>
+        <strong>${d.condicao || "—"}</strong>
+      </div>
+      <div class="insp-note-row">
+        <span class="insp-field-label">Parecer explicável</span>
+        <p>${d.esg_reason}</p>
+      </div>
+      <div class="insp-note-row">
+        <span class="insp-field-label">Perfil territorial</span>
+        <strong>${d.cluster_name}</strong>
+      </div>
+    </div>
 
     <section class="insp-provenance" aria-label="Origem Oficial e Rastreabilidade">
       <div class="insp-prov-head">
@@ -666,10 +735,10 @@ async function openInspector(cod, flyTo = false) {
 
   if (d.geometry) {
     highlightLayer.clearLayers();
-    const col = ESG_COLORS[d.esg_grade] || "#15803d";
+    const col = ESG_COLORS[d.esg_grade] || "#166534";
     const layer = L.geoJSON(d.geometry, {
       renderer: canvasRenderer,
-      style: { color: "#0f241c", weight: 3.2, fillColor: col, fillOpacity: 0.5 },
+      style: { color: "#111D18", weight: 3, fillColor: col, fillOpacity: 0.48 },
     }).addTo(highlightLayer);
     if (flyTo) {
       clusterLayer.clearLayers();
@@ -725,6 +794,7 @@ async function runNaturalQuery(question) {
     document.getElementById("f-updated-since").value = f.updated_since || "";
     document.getElementById("f-updated-before").value = f.updated_before || "";
     document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
+    updateActiveFilterBadge();
     runMapSearch(false);
   }
 }
@@ -757,6 +827,7 @@ function applyScenario(key) {
     document.getElementById("f-status").value = "CA";
     document.getElementById("f-colorby").value = "status_imovel";
   }
+  updateActiveFilterBadge();
   runMapSearch(false);
 }
 
@@ -779,15 +850,29 @@ async function loadCreditView() {
       datasets: [
         {
           data: d.esg_distribution.map((e) => e.count),
-          backgroundColor: d.esg_distribution.map((e) => ESG_COLORS[e.grade] || "#64748b"),
+          backgroundColor: d.esg_distribution.map((e) => ESG_COLORS[e.grade] || "#475569"),
           borderWidth: 2,
           borderColor: "#ffffff",
+          hoverOffset: 4,
         },
       ],
     },
     options: {
-      cutout: "64%",
-      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 14, font: { family: "DM Sans", size: 12 } } } },
+      cutout: "66%",
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            boxWidth: 10,
+            boxHeight: 10,
+            usePointStyle: true,
+            pointStyle: "circle",
+            padding: 14,
+            color: "#3C4D45",
+            font: { family: "DM Sans", size: 12, weight: 600 },
+          },
+        },
+      },
     },
   });
 
@@ -795,7 +880,7 @@ async function loadCreditView() {
   document.getElementById("cluster-bars").innerHTML = d.clusters
     .map((c, idx) => {
       const pct = ((c.count / totalC) * 100).toFixed(1);
-      const col = CLUSTER_COLORS[idx % CLUSTER_COLORS.length];
+      const col = clusterBarColor(c, idx);
       return `
         <div class="cluster-row">
           <div class="cluster-head">
@@ -845,17 +930,22 @@ async function runEsgBatch() {
   document.getElementById("esg-result").innerHTML = items
     .map(
       (r) => `
-      <div class="esg-item g-${r.esg_grade}">
-        <div class="esg-item-main">
-          <strong>${r.municipio} (${r.uf}) · ${fmtNum(r.area, 1)} ha · ${r.credit_recommendation}</strong>
-          <div class="reason">${r.esg_reason}</div>
-          <div class="geoid-line mono">Código anônimo: ${r.geoid} · Sobreposição: ${fmtNum(r.overlap_pct, 1)}%</div>
+      <article class="esg-item g-${r.esg_grade}">
+        <div class="esg-item-top">
+          <div>
+            <div class="esg-item-loc">${r.municipio} (${r.uf}) · <span class="mono">${fmtNum(r.area, 1)} ha</span></div>
+            <div class="esg-item-verdict">${r.credit_recommendation}</div>
+          </div>
+          <span class="pill pill-${r.esg_grade}">Nota ${r.esg_grade} · ${r.esg_score}/100</span>
         </div>
-        <div class="esg-item-right">
-          <span class="pill pill-${r.esg_grade}">Nota ${r.esg_grade} (${r.esg_score})</span>
-          <button class="mini-btn" onclick="focusProperty('${r.cod_imovel}')">Ver no mapa →</button>
+        <p class="esg-item-reason">${r.esg_reason}</p>
+        <div class="esg-item-foot">
+          <div class="esg-item-meta mono">GeoID: ${r.geoid} · Sobreposição: <strong style="color:${r.overlap_pct > 0 ? "#B91C1C" : "#166534"}">${fmtNum(r.overlap_pct, 1)}%</strong></div>
+          <div class="esg-item-actions">
+            <button type="button" class="btn-map-jump" onclick="focusProperty('${r.cod_imovel}')">Ver no mapa →</button>
+          </div>
         </div>
-      </div>`
+      </article>`
     )
     .join("");
 }
@@ -880,11 +970,64 @@ async function loadBottlenecksView() {
     data: {
       labels: d.timeline.years,
       datasets: [
-        { label: "Novos cadastros", data: d.timeline.created, borderColor: "#0f241c", backgroundColor: "rgba(15,36,28,0.08)", fill: true, tension: 0.3 },
-        { label: "Atualizações", data: d.timeline.updated, borderColor: "#166534", tension: 0.3 },
+        {
+          label: "Novos cadastros",
+          data: d.timeline.created,
+          borderColor: "#475569",
+          backgroundColor: "rgba(71, 85, 105, 0.08)",
+          borderWidth: 2,
+          pointRadius: 2.5,
+          pointHoverRadius: 4,
+          pointBackgroundColor: "#475569",
+          fill: true,
+          tension: 0.3,
+        },
+        {
+          label: "Atualizações",
+          data: d.timeline.updated,
+          borderColor: "#166534",
+          backgroundColor: "rgba(22, 101, 52, 0.07)",
+          borderWidth: 2.2,
+          pointRadius: 2.5,
+          pointHoverRadius: 4,
+          pointBackgroundColor: "#166534",
+          fill: false,
+          tension: 0.3,
+        },
       ],
     },
-    options: { responsive: true, plugins: { legend: { position: "bottom" } } },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            usePointStyle: true,
+            pointStyle: "circle",
+            boxWidth: 8,
+            padding: 16,
+            color: "#3C4D45",
+            font: { family: "DM Sans", size: 12, weight: 600 },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: "#E0E5E1" },
+          ticks: { color: "#64756D", font: { family: "JetBrains Mono", size: 11 } },
+        },
+        y: {
+          grid: { color: "#E8EDE9" },
+          border: { display: false },
+          ticks: {
+            color: "#64756D",
+            font: { family: "JetBrains Mono", size: 11 },
+            callback: (v) => fmtAxisTick(v),
+          },
+        },
+      },
+    },
   });
 
   if (charts.funnel) charts.funnel.destroy();
@@ -892,10 +1035,39 @@ async function loadBottlenecksView() {
   charts.funnel = new Chart(document.getElementById("chart-funnel"), {
     type: "bar",
     data: {
-      labels: topF.map((f) => f.stage.slice(0, 32)),
-      datasets: [{ label: "Imóveis", data: topF.map((f) => f.count), backgroundColor: "#166534", borderRadius: 6 }],
+      labels: topF.map((f) => shortStageLabel(f.stage)),
+      datasets: [
+        {
+          label: "Imóveis",
+          data: topF.map((f) => f.count),
+          backgroundColor: topF.map((_, idx) => FUNNEL_PALETTE[idx % FUNNEL_PALETTE.length]),
+          borderRadius: 4,
+          barThickness: 18,
+        },
+      ],
     },
-    options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false } } },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { color: "#E8EDE9" },
+          border: { display: false },
+          ticks: {
+            color: "#64756D",
+            font: { family: "JetBrains Mono", size: 11 },
+            maxRotation: 0,
+            callback: (v) => fmtAxisTick(v),
+          },
+        },
+        y: {
+          grid: { display: false },
+          border: { color: "#E0E5E1" },
+          ticks: { color: "#3C4D45", font: { family: "DM Sans", size: 11.5, weight: 600 } },
+        },
+      },
+    },
   });
 
   document.getElementById("tl-size-tbody").innerHTML = d.bottlenecks_by_size
@@ -924,7 +1096,7 @@ async function loadSpeedView() {
       <div class="bench-card">
         <h4>${s.name.replace(/^\d+\.\s*/, "")}</h4>
         <div class="bench-big">
-          <span class="save">-${fmtNum(s.bandwidth_reduction_pct, 2)}%</span>
+          <span class="save">-${fmtNum(Math.min(99.99, Number(s.bandwidth_reduction_pct || 0)), 2)}%</span>
           <span class="spd">${fmtNum(s.speedup_x, 0)}x mais rápido</span>
         </div>
         <div class="bench-bar-row">
@@ -1176,6 +1348,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf", "f-updated-since", "f-updated-before"].forEach(
       (id) => (document.getElementById(id).value = "")
     );
+    updateActiveFilterBadge();
     highlightLayer.clearLayers();
     document.getElementById("inspector").classList.add("hidden");
     loadNationalClusters({ fitBrazil: true });
@@ -1186,6 +1359,7 @@ window.addEventListener("DOMContentLoaded", () => {
     btnBrazil.addEventListener("click", () => {
       document.getElementById("f-uf").value = "";
       document.getElementById("f-municipio").value = "";
+      updateActiveFilterBadge();
       highlightLayer.clearLayers();
       loadNationalClusters({ fitBrazil: true });
     });
@@ -1194,11 +1368,19 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("f-uf").addEventListener("change", (e) => {
     const val = e.target.value.trim();
     document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    updateActiveFilterBadge();
     if (val === "") {
       loadNationalClusters({ fitBrazil: true });
     } else {
       zoomIntoState(val);
     }
+  });
+
+  FILTER_FIELD_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el || id === "f-uf") return;
+    el.addEventListener("change", updateActiveFilterBadge);
+    el.addEventListener("input", updateActiveFilterBadge);
   });
 
   document.querySelectorAll(".date-pill").forEach((btn) => {
@@ -1252,5 +1434,6 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   // Carrega metadados nacionais (27 UFs) e abre na visão nacional com bolhas proporcionais
+  updateActiveFilterBadge();
   initNationalMetadata().then(() => loadNationalClusters({ fitBrazil: true }));
 });
