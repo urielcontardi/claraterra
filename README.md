@@ -7,7 +7,7 @@
 
 ## Por que este projeto existe?
 
-O ecossistema oficial **RER Data Sharing Platform (`dsp-*`)** do MGI/FBDS utiliza PostGIS (`dsp.*`), **SeaweedFS S3** e dois GeoServers (`geoserver-exhibition` e `geoserver-download`). Hoje, o job `dsp-job-geo-file-generation` pré-gera apenas CSV no S3, enquanto downloads espaciais e consultas geográficas continuam sobrecarregando o `geoserver-download` via WFS — obrigando pesquisadores, fiscais e instituições financeiras a baixarem arquivos estaduais inteiros para consultas pontuais.
+O ecossistema oficial **RER Data Sharing Platform (`dsp-*`)** do MGI/FBDS utiliza PostGIS (`dsp.*`), **SeaweedFS S3** e dois GeoServers (`geoserver-exhibition` e `geoserver-download`). Hoje, o job `dsp-job-geo-file-generation` (`CsvGeoFileExporter.java` + `GpkgGeoFileExporter.java`) pré-gera apenas pacotes territoriais fechados (CSV e GeoPackage) no SeaweedFS S3, sem filtragem analítica pré-download, sem streaming HTTP e ainda dependendo do `geoserver-download` (WFS) para contagem e downloads de feições (`DownloadService.java`) — obrigando pesquisadores, fiscais e instituições financeiras a baixarem arquivos estaduais ou municipais inteiros para consultas pontuais.
 
 O **CAR-ZeroLoad** é um módulo **plug-and-play em código aberto** que adiciona ao RER-DSP três padrões internacionais consolidados:
 1. **Cloud-Native Geospatial Zero-Server** (*Overture Maps / Source Cooperative*): **GeoParquet 1.1 particionado por UF** (compressão ZSTD + ordenação espacial Morton + Row Group BBOX pruning) lido em milissegundos via **DuckDB Spatial** direto sobre o SeaweedFS S3 — reduzindo **>99% da banda e da carga no GeoServer**.

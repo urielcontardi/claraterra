@@ -137,14 +137,14 @@ QUICK_GUIDES: list[dict[str, str]] = [
     {
         "title": "Integração Plug-and-Play no RER-DSP oficial (SeaweedFS S3)",
         "category": "Arquitetura RER-DSP",
-        "snippet": "# No docker-compose do Rural-Environmental-Registry/dsp-core,\n# basta apontar CAR_DATA_DIR ou s3://dsp-bucket/geoparquet/\n# para servir GeoParquet + API granular sem sobrecarregar o geoserver-download.",
+        "snippet": "# No docker-compose do Rural-Environmental-Registry/dsp-core,\n# o dsp-job-geo-file-generation grava pacotes territoriais fechados (CSV e GeoPackage) no S3.\n# Aponte CAR_DATA_DIR ou s3://dsp-geo-files/geoparquet/ no CAR-ZeroLoad\n# para servir GeoParquet 1.1 + API granular + OGC API sem depender do geoserver-download (WFS).",
     },
 ]
 
 FAQ_ITEMS: list[dict[str, str]] = [
     {
         "q": "O CAR-ZeroLoad substitui ou compete com o RER-DSP oficial do MGI?",
-        "a": "Não substitui — potencializa! Ele foi projetado como um módulo plug-and-play (licença GPL-3.0, idêntica ao Rural-Environmental-Registry) que lê do mesmo PostGIS/GeoServer e grava GeoParquet no mesmo SeaweedFS S3 já existente no RER-DSP, removendo o gargalo do geoserver-download.",
+        "a": "Não substitui — potencializa! Ele foi projetado como um módulo plug-and-play (licença GPL-3.0, idêntica ao Rural-Environmental-Registry) no mesmo SeaweedFS S3 do RER-DSP. Enquanto o dsp-job-geo-file-generation (CsvGeoFileExporter.java + GpkgGeoFileExporter.java) pré-gera apenas pacotes territoriais fechados (CSV e GeoPackage) no SeaweedFS S3 — sem filtragem analítica pré-download, sem streaming e ainda dependendo do GeoServer WFS para contagem e downloads de feições —, o CAR-ZeroLoad adiciona GeoParquet 1.1 particionado + DuckDB Spatial + OGC API - Features com filtragem granular e zero dependência de WFS.",
     },
     {
         "q": "Como a redução de banda de >99% acontece na prática?",
