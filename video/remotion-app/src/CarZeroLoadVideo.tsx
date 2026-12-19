@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   AbsoluteFill,
   Audio,
   Sequence,
+  continueRender,
+  delayRender,
   interpolate,
   staticFile,
   useCurrentFrame,
@@ -18,6 +20,14 @@ import {
   Scene06Benchmarks,
   Scene07Escala,
 } from "./scenes";
+import {
+  BrandMark,
+  COLORS,
+  CartographicHairlines,
+  DARK_SCENE_IDS,
+  FONTS,
+  SHADOWS,
+} from "./theme";
 
 const SCENE_MAP: Record<string, React.FC> = {
   "01_dor": Scene01Dor,
@@ -34,11 +44,49 @@ export const CarZeroLoadVideo: React.FC = () => {
   const { fps } = useVideoConfig();
   const curSec = frame / fps;
 
-  // Cena ativa para HUD + Legendas
+  // Wait for Google Fonts (Bricolage Grotesque, DM Sans, JetBrains Mono) before rendering
+  const [fontHandle] = useState(() => delayRender("Loading editorial fonts"));
+  useEffect(() => {
+    let settled = false;
+    const done = () => {
+      if (!settled) {
+        settled = true;
+        continueRender(fontHandle);
+      }
+    };
+    const timeout = setTimeout(done, 4000);
+    if (typeof document !== "undefined" && document.fonts) {
+      Promise.all([
+        document.fonts.load('800 48px "Bricolage Grotesque"'),
+        document.fonts.load('500 20px "DM Sans"'),
+        document.fonts.load('600 20px "JetBrains Mono"'),
+        document.fonts.ready,
+      ])
+        .then(() => {
+          clearTimeout(timeout);
+          done();
+        })
+        .catch(() => {
+          clearTimeout(timeout);
+          done();
+        });
+    } else {
+      clearTimeout(timeout);
+      done();
+    }
+    return () => clearTimeout(timeout);
+  }, [fontHandle]);
+
+  // Active scene for adaptive HUD + captions
   const activeScene =
     timeline.scenes.find(
       (s) => frame >= s.start_frame && frame < s.start_frame + s.duration_frames
-    ) || timeline.scenes[timeline.scenes.length - 1];
+    ) ||
+    (frame < timeline.scenes[0].start_frame
+      ? timeline.scenes[0]
+      : timeline.scenes[timeline.scenes.length - 1]);
+
+  const isDark = DARK_SCENE_IDS.has(activeScene.id);
 
   const localSec = Math.max(0, curSec - activeScene.start_s);
   const activeCaption = activeScene.captions.find(
@@ -54,25 +102,18 @@ export const CarZeroLoadVideo: React.FC = () => {
   return (
     <AbsoluteFill
       style={{
-        background:
-          "radial-gradient(circle at 18% 15%, #123363 0%, #071426 52%, #051d18 100%)",
-        fontFamily: '"Inter", "Segoe UI", system-ui, sans-serif',
+        background: isDark ? COLORS.darkBg : COLORS.paper,
+        fontFamily: FONTS.body,
+        color: isDark ? COLORS.chalk : COLORS.ink,
       }}
     >
-      {/* Subtle animated geospatial grid backdrop */}
-      <AbsoluteFill
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(56,189,248,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.05) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-          opacity: 0.75,
-        }}
-      />
+      {/* Subtle architectural hairlines on light paper scenes */}
+      {!isDark && <CartographicHairlines />}
 
-      {/* Trilha sonora ambiente ducked */}
+      {/* Ambient ducked background music */}
       <Audio src={staticFile(timeline.bgm_file)} volume={0.52} />
 
-      {/* Cenas + narração neural sincronizada */}
+      {/* Synchronized scenes + neural narration */}
       {timeline.scenes.map((scene) => {
         const Comp = SCENE_MAP[scene.id];
         return (
@@ -89,75 +130,88 @@ export const CarZeroLoadVideo: React.FC = () => {
         );
       })}
 
-      {/* TOP HUD */}
+      {/* MINIMALIST EDITORIAL TOP HUD */}
       <div
         style={{
           position: "absolute",
-          top: 18,
-          left: 64,
-          right: 64,
+          top: 20,
+          left: 72,
+          right: 72,
+          height: 36,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           zIndex: 20,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div
+        {/* Left: Monochromatic Brand Lockup */}
+        <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+          <BrandMark size={26} dark={isDark} />
+          <span
             style={{
-              background: "#facc15",
-              color: "#0c326f",
-              fontWeight: 900,
-              fontSize: 13,
-              padding: "4px 10px",
-              borderRadius: 6,
+              fontFamily: FONTS.display,
+              fontWeight: 800,
+              fontSize: 17,
+              letterSpacing: -0.4,
+              color: isDark ? COLORS.chalk : COLORS.ink,
             }}
           >
-            CAR DPG
-          </div>
-          <span style={{ color: "#fff", fontWeight: 800, fontSize: 17 }}>
             CAR-ZeroLoad
           </span>
-          <span style={{ color: "#94a3b8", fontSize: 14 }}>
-            · 27 UFs · 8,45M Imóveis · InovaCAR Desafio 3
+          <span
+            style={{
+              color: isDark ? "rgba(134,168,150,0.45)" : COLORS.lineStrong,
+              fontSize: 14,
+            }}
+          >
+            /
+          </span>
+          <span
+            style={{
+              color: isDark ? COLORS.sage : COLORS.inkMuted,
+              fontSize: 13.5,
+              fontWeight: 500,
+              letterSpacing: 0.1,
+            }}
+          >
+            Atlas Nacional do CAR · 27 UFs
           </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
+        {/* Right: Discreet Chapter & Tabular Clock */}
+        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <span
             style={{
-              background: "rgba(15,23,42,0.82)",
-              border: "1px solid rgba(56,189,248,0.42)",
-              color: "#e0f2fe",
-              padding: "5px 15px",
-              borderRadius: 999,
-              fontSize: 14,
-              fontWeight: 700,
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: isDark ? COLORS.chalkMuted : COLORS.inkMid,
+              letterSpacing: 0.1,
             }}
           >
             {activeScene.chapter}
-          </div>
-          <div
+          </span>
+          <span
             style={{
-              color: "#94a3b8",
-              fontFamily: "monospace",
-              fontSize: 14,
-              fontWeight: 700,
+              fontFamily: FONTS.mono,
+              fontVariantNumeric: "tabular-nums",
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: isDark ? COLORS.sage : COLORS.inkMuted,
             }}
           >
             {fmtTime(curSec)} / {fmtTime(timeline.total_seconds)}
-          </div>
+          </span>
         </div>
       </div>
 
-      {/* LEGENDAS ACESSÍVEIS SINCRONIZADAS */}
+      {/* REFINED ACCESSIBLE CAPTIONS */}
       {activeCaption && (
         <div
           style={{
             position: "absolute",
-            bottom: 26,
-            left: 110,
-            right: 110,
+            bottom: 28,
+            left: 120,
+            right: 120,
             display: "flex",
             justifyContent: "center",
             zIndex: 30,
@@ -165,17 +219,19 @@ export const CarZeroLoadVideo: React.FC = () => {
         >
           <div
             style={{
-              background: "rgba(4, 10, 22, 0.88)",
-              border: "1px solid rgba(148,163,184,0.3)",
-              color: "#f8fafc",
+              background: COLORS.captionBg,
+              border: isDark ? `1px solid ${COLORS.darkLine}` : "none",
+              color: COLORS.captionText,
+              fontFamily: FONTS.body,
               fontSize: 22,
-              fontWeight: 600,
-              padding: "10px 24px",
-              borderRadius: 11,
+              fontWeight: 500,
+              padding: "11px 28px",
+              borderRadius: 10,
               textAlign: "center",
-              lineHeight: 1.32,
-              maxWidth: 1520,
-              boxShadow: "0 10px 28px rgba(0,0,0,0.48)",
+              lineHeight: 1.36,
+              maxWidth: 1480,
+              boxShadow: SHADOWS.caption,
+              letterSpacing: -0.1,
             }}
           >
             {activeCaption.text}
@@ -183,15 +239,15 @@ export const CarZeroLoadVideo: React.FC = () => {
         </div>
       )}
 
-      {/* BARRA DE PROGRESSO DE CAPÍTULOS NO RODAPÉ */}
+      {/* ULTRA-THIN 3PX SOLID FOREST GREEN PROGRESS BAR */}
       <div
         style={{
           position: "absolute",
-          bottom: 10,
-          left: 64,
-          right: 64,
+          bottom: 12,
+          left: 72,
+          right: 72,
           display: "flex",
-          gap: 6,
+          gap: 5,
           zIndex: 25,
         }}
       >
@@ -207,9 +263,11 @@ export const CarZeroLoadVideo: React.FC = () => {
               key={s.id}
               style={{
                 flex: s.duration_frames,
-                height: 5,
-                background: "rgba(148,163,184,0.25)",
-                borderRadius: 4,
+                height: 3,
+                background: isDark
+                  ? "rgba(244, 246, 243, 0.16)"
+                  : "rgba(15, 36, 28, 0.11)",
+                borderRadius: 2,
                 overflow: "hidden",
               }}
             >
@@ -217,7 +275,7 @@ export const CarZeroLoadVideo: React.FC = () => {
                 style={{
                   width: `${pct}%`,
                   height: "100%",
-                  background: "linear-gradient(90deg, #38bdf8, #4ade80)",
+                  background: COLORS.brand,
                 }}
               />
             </div>
@@ -228,17 +286,23 @@ export const CarZeroLoadVideo: React.FC = () => {
   );
 };
 
-const SceneWrapper: React.FC<{ durationInFrames: number; children: React.ReactNode }> = ({
-  durationInFrames,
-  children,
-}) => {
+const SceneWrapper: React.FC<{
+  durationInFrames: number;
+  children: React.ReactNode;
+}> = ({ durationInFrames, children }) => {
   const frame = useCurrentFrame();
-  const fadeIn = interpolate(frame, [0, 10], [0, 1], { extrapolateRight: "clamp" });
+  const fadeIn = interpolate(frame, [0, 12], [0, 1], {
+    extrapolateRight: "clamp",
+  });
   const fadeOut = interpolate(
     frame,
     [durationInFrames - 10, durationInFrames],
     [1, 0],
     { extrapolateLeft: "clamp" }
   );
-  return <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut) }}>{children}</AbsoluteFill>;
+  return (
+    <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut) }}>
+      {children}
+    </AbsoluteFill>
+  );
 };
