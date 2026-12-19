@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAR-ZeroLoad — Acesso Cloud-Native, GeoID ESG e Observabilidade do SICAR</title>
+  <title>CAR-ZeroLoad — Consulta Rápida e Inteligente do Cadastro Ambiental Rural</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="/static/styles.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -13,52 +13,82 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-badge">CAR DPG</div>
+        <div class="brand-badge">CAR</div>
         <div>
-          <h1>CAR-ZeroLoad <span class="tag-open">Open Source · GPL-3.0</span></h1>
-          <p class="subtitle">Módulo Cloud-Native Geospatial (GeoParquet + DuckDB + OGC API + GeoID ESG) plug-and-play no RER-DSP</p>
+          <h1>CAR-ZeroLoad <span class="tag-open">Código Aberto · Gratuito</span></h1>
+          <p class="subtitle">Acesso rápido, simples e seguro aos dados do Cadastro Ambiental Rural</p>
         </div>
       </div>
-      <div class="telemetry-strip" aria-live="polite">
-        <div class="tel-pill">
-          <span class="tel-label">Economia de Banda</span>
-          <strong id="hdr-reduction">99.4%</strong>
+      <div class="topbar-actions">
+        <div class="live-pill">
+          <span class="dot"></span>
+          <span>Economia atual: <strong id="hdr-reduction">99,9%</strong> · <strong id="hdr-latency">— ms</strong></span>
         </div>
-        <div class="tel-pill">
-          <span class="tel-label">Latência Média</span>
-          <strong id="hdr-latency">— ms</strong>
-        </div>
-        <div class="tel-pill">
-          <span class="tel-label">LGPD</span>
-          <strong class="ok">0 dados pessoais</strong>
-        </div>
-        <a class="btn-outline" href="/docs" target="_blank" rel="noopener">Swagger / OpenAPI</a>
-        <a class="btn-outline" href="/ogc" target="_blank" rel="noopener">OGC API</a>
+        <a class="btn-outline" href="/docs" target="_blank" rel="noopener">API Técnica</a>
+        <a class="btn-outline" href="/ogc" target="_blank" rel="noopener">Mapa QGIS</a>
       </div>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Módulos do CAR-ZeroLoad">
-    <button class="tab active" data-tab="explore" role="tab" aria-selected="true">1. Explorar &amp; Filtrar no Mapa</button>
-    <button class="tab" data-tab="nlp" role="tab" aria-selected="false">2. Busca em Linguagem Natural</button>
-    <button class="tab" data-tab="timeline" role="tab" aria-selected="false">3. Linha do Tempo &amp; Gargalos (MGI/SFB)</button>
-    <button class="tab" data-tab="esg" role="tab" aria-selected="false">4. Inteligência ESG, GeoID &amp; Clusters</button>
-    <button class="tab" data-tab="knowledge" role="tab" aria-selected="false">5. Hub de Conhecimento &amp; Benchmarks</button>
+  <!-- HERO AUTOEXPLICATIVO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">InovaCAR · Desafio 3 · Solução rodando com 38.649 imóveis reais</span>
+        <h2>Consulte qualquer imóvel rural em milissegundos — sem precisar baixar um estado inteiro.</h2>
+        <p>
+          Hoje, pesquisadores, fiscais e bancos precisam baixar arquivos gigantes para checar uma única propriedade,
+          sobrecarregando os servidores do governo. O <strong>CAR-ZeroLoad</strong> entrega apenas o recorte exato que você precisa,
+          com análise de risco ambiental e <strong>zero exposição de CPF ou dados pessoais</strong>.
+        </p>
+        <div class="quick-actions">
+          <span class="qa-label">Teste agora em 1 clique:</span>
+          <button class="qa-btn" id="qa-amazonia">🌿 Pequenas propriedades com sobreposição na Amazônia</button>
+          <button class="qa-btn" id="qa-credito">🏦 Simular análise bancária de Crédito Verde</button>
+          <button class="qa-btn" id="qa-fila">📊 Ver onde a fila de análise do CAR trava</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <strong>38.649</strong>
+          <span>Imóveis reais carregados</span>
+          <small>DF (Cerrado) e Amapá (Amazônia) · 8,38M ha</small>
+        </div>
+        <div class="stat-box green">
+          <strong>99,9%</strong>
+          <span>Menos tráfego no servidor</span>
+          <small>8 KB por consulta em vez de 39 MB</small>
+        </div>
+        <div class="stat-box">
+          <strong>0 CPFs</strong>
+          <span>Privacidade garantida</span>
+          <small>Verificação segura pela Lei de Dados (LGPD)</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Áreas do sistema">
+    <button class="tab active" data-tab="explore" role="tab" aria-selected="true">🗺️ Explorar no Mapa</button>
+    <button class="tab" data-tab="nlp" role="tab" aria-selected="false">💬 Perguntar em Português</button>
+    <button class="tab" data-tab="timeline" role="tab" aria-selected="false">📊 Fila e Gargalos do CAR</button>
+    <button class="tab" data-tab="esg" role="tab" aria-selected="false">🏦 Verificador de Crédito Verde</button>
+    <button class="tab" data-tab="knowledge" role="tab" aria-selected="false">⚡ Comparativo de Velocidade e Guia</button>
   </nav>
 
   <main class="container">
-    <!-- TAB 1: EXPLORAR & MAPA -->
+    <!-- ABA 1: EXPLORAR NO MAPA -->
     <section id="tab-explore" class="panel active" role="tabpanel">
       <div class="explore-grid">
-        <aside class="filters-card" aria-label="Filtros avançados pré-download">
-          <h2>Filtros Pré-Download</h2>
-          <p class="hint">Consulte e baixe apenas o recorte necessário — sem sobrecarregar o GeoServer do SICAR.</p>
+        <aside class="filters-card" aria-label="Filtros antes de baixar">
+          <h2>Filtrar antes de baixar</h2>
+          <p class="hint">Escolha só o que precisa. O sistema traz o recorte na hora sem pesar no servidor.</p>
 
-          <label>UF (Bioma)
+          <label>Estado (Bioma)
             <select id="f-uf">
-              <option value="">Todas as UFs carregadas</option>
-              <option value="DF">DF — Cerrado (Brasília)</option>
-              <option value="AP">AP — Amazônia Legal</option>
+              <option value="">Todos (DF e Amapá)</option>
+              <option value="DF">Distrito Federal — Cerrado</option>
+              <option value="AP">Amapá — Amazônia Legal</option>
             </select>
           </label>
 
@@ -67,45 +97,31 @@
           </label>
 
           <div class="row-2">
-            <label>Status CAR
+            <label>Situação no CAR
               <select id="f-status">
-                <option value="">Todos</option>
-                <option value="AT">AT — Ativo</option>
-                <option value="PE">PE — Pendente</option>
-                <option value="SU">SU — Suspenso</option>
-                <option value="CA">CA — Cancelado</option>
+                <option value="">Todas</option>
+                <option value="AT">Ativo</option>
+                <option value="PE">Pendente</option>
+                <option value="SU">Suspenso</option>
+                <option value="CA">Cancelado</option>
               </select>
             </label>
-            <label>Nota ESG
+            <label>Nota Crédito Verde
               <select id="f-esg">
                 <option value="">Todas</option>
-                <option value="A">Nota A (Pronto)</option>
-                <option value="B">Nota B</option>
-                <option value="C">Nota C</option>
-                <option value="D">Nota D (Risco)</option>
+                <option value="A">Nota A — Pronto</option>
+                <option value="B">Nota B — Bom</option>
+                <option value="C">Nota C — Atenção</option>
+                <option value="D">Nota D — Risco</option>
               </select>
             </label>
           </div>
 
           <div class="row-2">
-            <label>Tipo Imóvel
-              <select id="f-tipo">
-                <option value="">Todos</option>
-                <option value="IRU">IRU (Rural)</option>
-                <option value="AST">AST (Assentamento)</option>
-                <option value="PCT">PCT (Tradicional)</option>
-              </select>
-            </label>
-            <label>Mód. Fiscais Máx.
+            <label>Porte (até X módulos)
               <input id="f-max-mf" type="number" step="0.5" placeholder="Ex.: 4 (Familiar)" />
             </label>
-          </div>
-
-          <div class="row-2">
-            <label>Atualizado desde
-              <input id="f-updated" type="date" />
-            </label>
-            <label>Sobreposição
+            <label>Sobreposição de terras
               <select id="f-overlap">
                 <option value="">Qualquer</option>
                 <option value="true">Com sobreposição</option>
@@ -114,44 +130,68 @@
             </label>
           </div>
 
-          <label>Colorir polígonos por
+          <div class="row-2">
+            <label>Tipo de área
+              <select id="f-tipo">
+                <option value="">Todos</option>
+                <option value="IRU">Imóvel Rural</option>
+                <option value="AST">Assentamento</option>
+                <option value="PCT">Comunidade Tradicional</option>
+              </select>
+            </label>
+            <label>Atualizado desde
+              <input id="f-updated" type="date" />
+            </label>
+          </div>
+
+          <label>Cores no mapa por
             <select id="f-colorby">
-              <option value="esg_grade">Nota ESG (A/B/C/D)</option>
-              <option value="status_imovel">Status CAR (AT/PE/SU/CA)</option>
-              <option value="overlap">Sobreposição Espacial</option>
-              <option value="cluster">Cluster Territorial (ML)</option>
+              <option value="esg_grade">Prontidão para Crédito Verde (A–D)</option>
+              <option value="status_imovel">Situação Cadastral (Ativo/Cancelado)</option>
+              <option value="overlap">Risco de Sobreposição com Vizinhos</option>
+              <option value="cluster">Grupo de Perfil Territorial</option>
             </select>
           </label>
 
           <div class="btn-row">
-            <button id="btn-search" class="btn-primary">Aplicar Filtros</button>
-            <button id="btn-bbox" class="btn-secondary" title="Filtrar pela área visível do mapa">Usar BBOX do Mapa</button>
+            <button id="btn-search" class="btn-primary">Buscar no Mapa</button>
+            <button id="btn-bbox" class="btn-secondary" title="Busca apenas dentro da área que aparece no mapa">Área Visível</button>
             <button id="btn-clear" class="btn-ghost">Limpar</button>
           </div>
 
-          <div class="export-box">
-            <span>Exportar recorte filtrado:</span>
-            <div class="export-btns">
-              <button class="btn-chip" data-export="geojson">GeoJSON</button>
-              <button class="btn-chip" data-export="geoparquet">GeoParquet</button>
-              <button class="btn-chip" data-export="csv">CSV</button>
-            </div>
+          <div id="query-metrics" class="metrics-box">
+            Carregando imóveis reais do CAR...
           </div>
 
-          <div id="query-metrics" class="metrics-box">
-            Carregando base real do SICAR...
+          <div class="export-box">
+            <span>Baixar somente este recorte filtrado:</span>
+            <div class="export-btns">
+              <button class="btn-chip" data-export="csv">Planilha (CSV)</button>
+              <button class="btn-chip" data-export="geojson">Mapa (GeoJSON)</button>
+              <button class="btn-chip" data-export="geoparquet">Alta Performance</button>
+            </div>
           </div>
         </aside>
 
         <div class="map-column">
+          <div class="map-legend">
+            <span><strong>Clique em qualquer propriedade</strong> no mapa ou na lista abaixo para ver o raio-X completo:</span>
+            <div class="legend-dots">
+              <span><i style="background:#15803d"></i> Regular / Nota A</span>
+              <span><i style="background:#0284c7"></i> Bom / Nota B</span>
+              <span><i style="background:#d97706"></i> Atenção / Nota C</span>
+              <span><i style="background:#dc2626"></i> Risco / Sobreposição</span>
+            </div>
+          </div>
           <div id="map" class="map-box" aria-label="Mapa interativo de imóveis reais do CAR"></div>
+
           <div id="detail-drawer" class="detail-drawer hidden">
             <div class="drawer-head">
               <div>
                 <span id="d-geoid" class="geoid-badge"></span>
                 <h3 id="d-cod"></h3>
               </div>
-              <button id="btn-close-drawer" class="btn-ghost">✕</button>
+              <button id="btn-close-drawer" class="btn-ghost" aria-label="Fechar detalhes">✕ Fechar</button>
             </div>
             <div id="d-body" class="drawer-body"></div>
           </div>
@@ -160,23 +200,21 @@
 
       <div class="card mt-16">
         <div class="card-head">
-          <h3>Resultados da Consulta Granular</h3>
+          <h3>Imóveis Encontrados neste Recorte</h3>
           <span id="table-count" class="muted"></span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Código CAR / GeoID</th>
-                <th>UF / Município</th>
-                <th>Status</th>
-                <th>Condição</th>
+                <th>Imóvel e Código Anônimo</th>
+                <th>Localização</th>
+                <th>Situação</th>
+                <th>Fase da Análise</th>
                 <th>Área (ha)</th>
-                <th>MF</th>
-                <th>Sobrep. %</th>
-                <th>ISO 19157</th>
-                <th>ESG</th>
-                <th>Cluster ML</th>
+                <th>Sobreposição</th>
+                <th>Qualidade</th>
+                <th>Crédito Verde</th>
               </tr>
             </thead>
             <tbody id="results-tbody"></tbody>
@@ -185,38 +223,40 @@
       </div>
     </section>
 
-    <!-- TAB 2: NL-TO-SPATIAL-SQL -->
+    <!-- ABA 2: PERGUNTAR EM PORTUGUÊS -->
     <section id="tab-nlp" class="panel" role="tabpanel">
       <div class="card">
-        <h2>Assistente em Linguagem Natural (NL-to-Spatial-SQL Auditável)</h2>
-        <p class="hint">Pergunte em português sobre os dados reais do CAR ou sobre a legislação ambiental. 100% open-source/offline, com SQL transparente e execução instantânea no DuckDB.</p>
+        <h2>Pergunte em Português Simples</h2>
+        <p class="hint">
+          Não precisa saber geoprocessamento nem programação. Escreva sua dúvida sobre os imóveis ou sobre a lei ambiental
+          e o sistema responde na hora — rodando 100% no servidor local, sem custo de inteligência artificial paga.
+        </p>
         <div class="nl-input-row">
-          <input id="nl-input" type="text" placeholder="Ex.: Quais imóveis ativos até 4 módulos fiscais no Amapá têm sobreposição?" />
-          <button id="btn-nl-ask" class="btn-primary">Consultar</button>
+          <input id="nl-input" type="text" placeholder="Ex.: Quais pequenas propriedades no Amapá têm sobreposição?" />
+          <button id="btn-nl-ask" class="btn-primary">Perguntar</button>
         </div>
         <div class="nl-examples">
-          <span>Exemplos rápidos:</span>
+          <span>Experimente clicar:</span>
           <button class="btn-chip nl-ex">Imóveis ativos até 4 módulos fiscais no DF atualizados desde 2024 com sobreposição</button>
           <button class="btn-chip nl-ex">Mostre o gargalo por condição no Amapá</button>
           <button class="btn-chip nl-ex">Maiores imóveis com nota ESG A prontos para crédito verde</button>
-          <button class="btn-chip nl-ex">Quantos imóveis por cluster?</button>
           <button class="btn-chip nl-ex">O que significa status PE e tipo AST no CAR?</button>
         </div>
         <div id="nl-output" class="nl-output"></div>
       </div>
     </section>
 
-    <!-- TAB 3: TIMELINE & GARGALOS (MGI/SFB) -->
+    <!-- ABA 3: FILA E GARGALOS DO CAR -->
     <section id="tab-timeline" class="panel" role="tabpanel">
       <div class="toolbar">
         <div>
-          <h2>Dashboard Gerencial em Linha do Tempo — Ciclo de Vida &amp; Gargalos do CAR</h2>
-          <p class="hint">Observabilidade para gestores do MGI, SFB e órgãos estaduais sobre fila de análise, aging e retificações reais da camada histórica.</p>
+          <h2>Painel do Gestor Público — Onde a Análise do CAR Está Travada</h2>
+          <p class="hint">Visão clara para o Ministério da Gestão, Serviço Florestal e estados priorizarem onde atuar primeiro.</p>
         </div>
         <select id="tl-uf">
-          <option value="">Todas as UFs (DF + AP)</option>
-          <option value="DF">DF — Distrito Federal</option>
-          <option value="AP">AP — Amapá</option>
+          <option value="">Todos os estados (DF + Amapá)</option>
+          <option value="DF">Distrito Federal</option>
+          <option value="AP">Amapá</option>
         </select>
       </div>
 
@@ -224,33 +264,33 @@
 
       <div class="charts-grid">
         <div class="card">
-          <h3>Linha do Tempo: Cadastros, Atualizações e Retificações Históricas</h3>
-          <canvas id="chart-timeline" height="120"></canvas>
+          <h3>Evolução ao Longo dos Anos (Cadastros vs Atualizações)</h3>
+          <canvas id="chart-timeline" height="125"></canvas>
         </div>
         <div class="card">
-          <h3>Funil do Ciclo de Vida (Volume por Condição)</h3>
-          <canvas id="chart-funnel" height="120"></canvas>
+          <h3>Em que Etapa Cada Cadastro Está Parado Hoje</h3>
+          <canvas id="chart-funnel" height="125"></canvas>
         </div>
       </div>
 
       <div class="charts-grid mt-16">
         <div class="card">
-          <h3>Gargalos por Porte (≤ 4 MF Agricultura Familiar vs Médios/Grandes)</h3>
+          <h3>Quem Mais Espera: Agricultura Familiar vs Médias e Grandes</h3>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Porte</th><th>Total</th><th>Aguardando Análise</th><th>Com Sobreposição</th><th>Anos s/ Atualização</th><th>Score ESG Médio</th></tr>
+                <tr><th>Tamanho da Propriedade</th><th>Total</th><th>Na Fila de Análise</th><th>Com Sobreposição</th><th>Tempo s/ Atualizar</th><th>Nota Média</th></tr>
               </thead>
               <tbody id="tl-size-tbody"></tbody>
             </table>
           </div>
         </div>
         <div class="card">
-          <h3>Top Municípios por Volume e Gargalo</h3>
+          <h3>Municípios com Maior Volume e Sobreposição</h3>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>UF</th><th>Município</th><th>Total</th><th>Aguardando</th><th>Sobrep.</th><th>ISO 19157</th><th>ESG</th></tr>
+                <tr><th>UF</th><th>Município</th><th>Total</th><th>Na Fila</th><th>Sobreposições</th><th>Qualidade</th></tr>
               </thead>
               <tbody id="tl-muni-tbody"></tbody>
             </table>
@@ -259,31 +299,36 @@
       </div>
     </section>
 
-    <!-- TAB 4: INTELIGÊNCIA ESG, GEOID & CLUSTERS -->
+    <!-- ABA 4: VERIFICADOR DE CRÉDITO VERDE -->
     <section id="tab-esg" class="panel" role="tabpanel">
       <div class="charts-grid">
         <div class="card">
-          <h2>Verificador Instantâneo de Crédito Verde &amp; Passaporte GeoID</h2>
-          <p class="hint">Padrão ONU/FAO GeoID + Linux Foundation AgStack + LGPD: valide conformidade ambiental em milissegundos sem expor CPF ou dados pessoais.</p>
-          <textarea id="esg-codes" rows="4" placeholder="Cole 1 ou mais códigos CAR ou GeoIDs (um por linha)..."></textarea>
+          <h2>Verificador Instantâneo de Crédito Verde (Sem Expor CPF)</h2>
+          <p class="hint">
+            Bancos, cooperativas e exportadores podem checar dezenas de imóveis de uma só vez em milissegundos.
+            Cada imóvel recebe um <strong>Código Anônimo de Verificação</strong>, protegendo a privacidade do produtor rural.
+          </p>
+          <textarea id="esg-codes" rows="4" placeholder="Cole um ou mais códigos do CAR (um por linha)..."></textarea>
           <div class="btn-row mt-8">
-            <button id="btn-esg-check" class="btn-primary">Verificar Lote ESG</button>
+            <button id="btn-esg-check" class="btn-primary">Analisar Lote Agora</button>
             <button id="btn-esg-sample" class="btn-secondary">Carregar 5 Imóveis Reais</button>
           </div>
           <div id="esg-result" class="mt-12"></div>
         </div>
         <div class="card">
-          <h3>Distribuição de Prontidão ESG (A–D) e Qualidade ISO 19157</h3>
+          <h3>Situação Geral para Crédito Sustentável</h3>
+          <p class="hint">Classificação transparente baseada em situação cadastral, ausência de sobreposição e qualidade do mapa.</p>
           <canvas id="chart-esg" height="145"></canvas>
         </div>
       </div>
 
       <div class="card mt-16">
-        <h3>Perfis Territoriais Automáticos (Clusterização K-Means)</h3>
+        <h3>Agrupamento Automático de Perfis Territoriais</h3>
+        <p class="hint">O sistema separa automaticamente quem já está pronto para crédito verde de quem precisa de regularização ou conciliação de divisa.</p>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Cluster</th><th>Imóveis</th><th>Área Média (ha)</th><th>MF Médio</th><th>Sobreposição Média %</th><th>ISO 19157</th><th>Score ESG</th></tr>
+              <tr><th>Perfil Identificado</th><th>Imóveis</th><th>Área Média (ha)</th><th>Sobreposição Média</th><th>Qualidade (0–100)</th><th>Nota Crédito</th></tr>
             </thead>
             <tbody id="clusters-tbody"></tbody>
           </table>
@@ -291,11 +336,11 @@
       </div>
 
       <div class="card mt-16">
-        <h3>Top Sobreposições Geométricas Reais Detectadas (Índice STRtree)</h3>
+        <h3>Maiores Conflitos de Sobreposição Detectados Automaticamente</h3>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Código CAR</th><th>Passaporte GeoID</th><th>UF / Município</th><th>Área (ha)</th><th>Vizinhos</th><th>Sobrep. %</th><th>ESG</th></tr>
+              <tr><th>Código do Imóvel</th><th>Localização</th><th>Área (ha)</th><th>Vizinhos Sobrepostos</th><th>% Sobreposta</th><th>Nota</th></tr>
             </thead>
             <tbody id="overlaps-tbody"></tbody>
           </table>
@@ -303,16 +348,16 @@
       </div>
     </section>
 
-    <!-- TAB 5: HUB DE CONHECIMENTO & BENCHMARKS -->
+    <!-- ABA 5: COMPARATIVO DE VELOCIDADE & GUIA -->
     <section id="tab-knowledge" class="panel" role="tabpanel">
       <div class="card">
-        <h2>Benchmark Real: Download Tradicional WFS vs CAR-ZeroLoad</h2>
-        <p class="hint">Medições reais sobre os dados oficiais do SICAR (GeoServer WFS vs GeoParquet + DuckDB Spatial + Cache).</p>
+        <h2>Comparativo Real: Como é Hoje vs Com o CAR-ZeroLoad</h2>
+        <p class="hint">Testes reais medidos sobre os 38.649 imóveis do Distrito Federal e do Amapá.</p>
         <div id="bench-grid" class="kpi-grid mt-12"></div>
         <div class="table-wrap mt-12">
           <table>
             <thead>
-              <tr><th>Cenário</th><th>Tradicional (WFS Integral)</th><th>CAR-ZeroLoad</th><th>Redução de Banda</th><th>Aceleração</th></tr>
+              <tr><th>O que o usuário quer fazer</th><th>Fluxo Atual (Baixar Estado Inteiro)</th><th>Com CAR-ZeroLoad</th><th>Economia de Dados</th><th>Ganho de Velocidade</th></tr>
             </thead>
             <tbody id="bench-tbody"></tbody>
           </table>
@@ -321,27 +366,27 @@
 
       <div class="charts-grid mt-16">
         <div class="card">
-          <h3>Dicionário de Dados Vivo do SICAR / CAR-ZeroLoad</h3>
+          <h3>Dicionário Simples dos Dados do CAR</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Campo</th><th>Tipo</th><th>Origem</th><th>Descrição &amp; LGPD</th></tr></thead>
+              <thead><tr><th>Campo</th><th>Para que serve e Privacidade</th></tr></thead>
               <tbody id="dict-tbody"></tbody>
             </table>
           </div>
         </div>
         <div class="card">
-          <h3>Guias Rápidos (QGIS, Python, Crédito Verde, RER-DSP)</h3>
+          <h3>Como Conectar e Usar na Prática</h3>
           <div id="guides-box"></div>
         </div>
       </div>
 
       <div class="charts-grid mt-16">
         <div class="card">
-          <h3>Biblioteca Normativa e Marcos Legais</h3>
+          <h3>Leis e Padrões Atendidos</h3>
           <div id="laws-box"></div>
         </div>
         <div class="card">
-          <h3>Perguntas Frequentes (FAQ)</h3>
+          <h3>Perguntas Frequentes</h3>
           <div id="faq-box"></div>
         </div>
       </div>
@@ -349,7 +394,7 @@
   </main>
 
   <footer class="footer">
-    CAR-ZeroLoad · Código Aberto (GPL-3.0) · Compatível com <strong>Rural-Environmental-Registry (RER-DSP)</strong> · Padrões OGC API Features, GeoParquet 1.1, ISO 19157, FAO GeoID, e-PING &amp; LGPD
+    <strong>CAR-ZeroLoad</strong> · Software Livre (Código Aberto) · Feito para fortalecer o Cadastro Ambiental Rural como Bem Público Digital
   </footer>
 
   <script src="/static/app.js"></script>

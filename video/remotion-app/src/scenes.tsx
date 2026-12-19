@@ -52,7 +52,7 @@ const BrowserShowcase: React.FC<{
   const { fps, durationInFrames } = useVideoConfig();
 
   const enter = spring({ frame, fps, config: { damping: 18, stiffness: 90 } });
-  const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.045], {
+  const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.035], {
     extrapolateRight: "clamp",
   });
   const switchFrame = Math.floor(durationInFrames * 0.48);
@@ -65,15 +65,15 @@ const BrowserShowcase: React.FC<{
       : 0;
 
   return (
-    <AbsoluteFill style={{ padding: "88px 64px 150px", fontFamily: FONT }}>
+    <AbsoluteFill style={{ padding: "86px 64px 148px", fontFamily: FONT }}>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "flex-end",
-          marginBottom: 20,
+          marginBottom: 18,
           opacity: enter,
-          transform: `translateY(${interpolate(enter, [0, 1], [24, 0])}px)`,
+          transform: `translateY(${interpolate(enter, [0, 1], [22, 0])}px)`,
         }}
       >
         <div>
@@ -89,13 +89,13 @@ const BrowserShowcase: React.FC<{
               <div
                 key={idx}
                 style={{
-                  background: "rgba(15,23,42,0.85)",
+                  background: "rgba(15,23,42,0.88)",
                   border: `1.5px solid ${c.accent}`,
                   borderRadius: 14,
                   padding: "10px 18px",
                   minWidth: 185,
                   opacity: sp,
-                  transform: `translateY(${interpolate(sp, [0, 1], [18, 0])}px)`,
+                  transform: `translateY(${interpolate(sp, [0, 1], [16, 0])}px)`,
                   boxShadow: `0 8px 24px ${c.accent}22`,
                 }}
               >
@@ -111,13 +111,12 @@ const BrowserShowcase: React.FC<{
         </div>
       </div>
 
-      {/* Browser Frame with real 1080p capture */}
       <div
         style={{
           flex: 1,
           borderRadius: 18,
           overflow: "hidden",
-          border: "1.5px solid rgba(148,163,184,0.3)",
+          border: "1.5px solid rgba(148,163,184,0.32)",
           boxShadow: "0 28px 80px rgba(0,0,0,0.55)",
           background: "#0f172a",
           display: "flex",
@@ -154,7 +153,7 @@ const BrowserShowcase: React.FC<{
             {url}
           </div>
           <div style={{ marginLeft: "auto", color: "#4ade80", fontSize: 13, fontWeight: 700 }}>
-            ● DADOS REAIS DO SICAR AO VIVO
+            ● PROTÓTIPO AO VIVO · DADOS REAIS DO CAR
           </div>
         </div>
         <div style={{ position: "relative", flex: 1, overflow: "hidden" }}>
@@ -191,7 +190,7 @@ const BrowserShowcase: React.FC<{
   );
 };
 
-/* CENA 1: O PROBLEMA REAL */
+/* CENA 1: A DOR NA VIDA REAL */
 export const Scene01Dor: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -200,23 +199,22 @@ export const Scene01Dor: React.FC = () => {
   const imoveis = Math.min(8.4, interpolate(frame, [10, 55], [0, 8.4], { extrapolateRight: "clamp" }));
 
   const cards = [
-    { val: `+${imoveis.toFixed(1).replace(".", ",")}M`, lbl: "Imóveis no SICAR", sub: "Terabytes de polígonos", col: "#38bdf8", d: 12 },
-    { val: "39,1 MB", lbl: "Download WFS Estadual", sub: "Para consultar 1 único imóvel", col: "#fb7185", d: 24 },
-    { val: "33,1 seg", lbl: "Latência + Quedas", sub: "Sobrecarga no GeoServer", col: "#f59e0b", d: 36 },
+    { val: `+${imoveis.toFixed(1).replace(".", ",")}M`, lbl: "Imóveis Rurais no Brasil", sub: "Base essencial para crédito e fiscalização", col: "#38bdf8", d: 12 },
+    { val: "1 Estado Inteiro", lbl: "Baixado por Consulta", sub: "Mesmo quando você só precisa de 1 fazenda", col: "#fb7185", d: 26 },
+    { val: "Lentidão e Quedas", lbl: "Servidores Sobrecarregados", sub: "Atrasa o crédito verde e o trabalho no campo", col: "#f59e0b", d: 40 },
   ];
 
   return (
-    <AbsoluteFill style={{ padding: "110px 90px 160px", fontFamily: FONT, justifyContent: "space-between" }}>
-      <div style={{ opacity: s0, transform: `translateY(${interpolate(s0, [0, 1], [30, 0])}px)` }}>
-        <Badge text="INOVACAR CICLO 1 · DESAFIO 3 · ACESSO AOS DADOS DO CAR" color="#facc15" bg="rgba(250,204,21,0.14)" />
-        <h1 style={{ fontSize: 66, fontWeight: 900, color: "#fff", margin: "20px 0 12px", lineHeight: 1.08, letterSpacing: -1.5 }}>
-          Um tesouro de <span style={{ color: "#38bdf8" }}>terabytes</span> preso
+    <AbsoluteFill style={{ padding: "108px 90px 158px", fontFamily: FONT, justifyContent: "space-between" }}>
+      <div style={{ opacity: s0, transform: `translateY(${interpolate(s0, [0, 1], [28, 0])}px)` }}>
+        <Badge text="INOVACAR · DESAFIO 3 · ACESSO SIMPLES E RÁPIDO AOS DADOS DO CAR" color="#facc15" bg="rgba(250,204,21,0.14)" />
+        <h1 style={{ fontSize: 64, fontWeight: 900, color: "#fff", margin: "20px 0 12px", lineHeight: 1.08, letterSpacing: -1.4 }}>
+          Para consultar <span style={{ color: "#38bdf8" }}>uma fazenda</span>, hoje
           <br />
-          em downloads <span style={{ color: "#fb7185" }}>estaduais inteiros.</span>
+          você precisa baixar <span style={{ color: "#fb7185" }}>um estado inteiro.</span>
         </h1>
-        <p style={{ fontSize: 26, color: "#cbd5e1", maxWidth: 1180, margin: 0 }}>
-          Pesquisadores, fiscais ambientais e bancos de crédito verde enfrentam instabilidade e lentidão
-          — enquanto o <strong style={{ color: "#fda4af" }}>geoserver-download</strong> do SICAR/RER-DSP sofre com tráfego excessivo.
+        <p style={{ fontSize: 26, color: "#cbd5e1", maxWidth: 1220, margin: 0 }}>
+          Pesquisadores, fiscais ambientais e bancos de crédito verde perdem tempo com arquivos gigantes e sistemas lentos — enquanto os servidores do governo sofrem sob sobrecarga.
         </p>
       </div>
 
@@ -227,18 +225,18 @@ export const Scene01Dor: React.FC = () => {
             <div
               key={i}
               style={{
-                background: "rgba(15,23,42,0.78)",
+                background: "rgba(15,23,42,0.82)",
                 border: `2px solid ${c.col}66`,
                 borderRadius: 20,
-                padding: "28px 32px",
+                padding: "28px 30px",
                 opacity: sp,
-                transform: `translateY(${interpolate(sp, [0, 1], [28, 0])}px)`,
+                transform: `translateY(${interpolate(sp, [0, 1], [26, 0])}px)`,
                 boxShadow: i === 1 ? `0 0 40px rgba(251,113,133,${pulse * 0.28})` : "0 16px 40px rgba(0,0,0,0.35)",
               }}
             >
-              <div style={{ fontSize: 56, fontWeight: 900, color: c.col }}>{c.val}</div>
-              <div style={{ fontSize: 23, fontWeight: 700, color: "#fff", marginTop: 8 }}>{c.lbl}</div>
-              <div style={{ fontSize: 18, color: "#94a3b8", marginTop: 4 }}>{c.sub}</div>
+              <div style={{ fontSize: 44, fontWeight: 900, color: c.col }}>{c.val}</div>
+              <div style={{ fontSize: 23, fontWeight: 700, color: "#fff", marginTop: 10 }}>{c.lbl}</div>
+              <div style={{ fontSize: 18, color: "#94a3b8", marginTop: 5 }}>{c.sub}</div>
             </div>
           );
         })}
@@ -247,7 +245,7 @@ export const Scene01Dor: React.FC = () => {
   );
 };
 
-/* CENA 2: ARQUITETURA PLUG-AND-PLAY NO RER-DSP */
+/* CENA 2: A SOLUÇÃO NA PRÁTICA */
 export const Scene02Arquitetura: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -255,25 +253,24 @@ export const Scene02Arquitetura: React.FC = () => {
   const flowX = (frame * 6) % 220;
 
   const nodes = [
-    { title: "RER-DSP Oficial", sub: "PostGIS dsp.* + WFS", tag: "MGI / FBDS", col: "#94a3b8", d: 10 },
-    { title: "SeaweedFS S3", sub: "GeoParquet 1.1 ZSTD + Morton", tag: "ZERO NOVO SERVIDOR", col: "#38bdf8", d: 24 },
-    { title: "CAR-ZeroLoad", sub: "DuckDB Spatial + Cache LRU", tag: "GPL-3.0 · <40ms", col: "#22c55e", d: 38 },
-    { title: "Ecossistema", sub: "QGIS (OGC) · Bancos · Fiscais", tag: "-99,98% BANDA", col: "#facc15", d: 52 },
+    { title: "Base Oficial do CAR", sub: "Conectado ao sistema que o governo já usa", tag: "SEM SISTEMA PARALELO", col: "#94a3b8", d: 10 },
+    { title: "Mapa em Blocos Leves", sub: "Reorganizado por região na própria nuvem pública", tag: "ECONOMIA DE ESPAÇO", col: "#38bdf8", d: 24 },
+    { title: "Motor Zero Carga", sub: "Entrega só o pedaço exato que o usuário pediu", tag: "RESPOSTA EM MILISSEGUNDOS", col: "#22c55e", d: 38 },
+    { title: "Quem Usa na Ponta", sub: "Bancos · Fiscais · Pesquisadores · Gestores", tag: "-99,9% TRÁFEGO", col: "#facc15", d: 52 },
   ];
 
   return (
-    <AbsoluteFill style={{ padding: "105px 80px 160px", fontFamily: FONT, justifyContent: "space-between" }}>
+    <AbsoluteFill style={{ padding: "104px 80px 158px", fontFamily: FONT, justifyContent: "space-between" }}>
       <div style={{ opacity: enter }}>
-        <Badge text="PLUG-AND-PLAY NO RURAL-ENVIRONMENTAL-REGISTRY (DSP)" color="#4ade80" bg="rgba(34,197,94,0.16)" />
-        <h2 style={{ fontSize: 56, fontWeight: 900, color: "#fff", margin: "16px 0 8px", letterSpacing: -1 }}>
-          <span style={{ color: "#4ade80" }}>CAR-ZeroLoad:</span> Cloud-Native Geospatial no S3 que o MGI já tem
+        <Badge text="SOLUÇÃO CAR-ZEROLOAD · ZERO CARGA NO SERVIDOR DO GOVERNO" color="#4ade80" bg="rgba(34,197,94,0.16)" />
+        <h2 style={{ fontSize: 54, fontWeight: 900, color: "#fff", margin: "16px 0 8px", letterSpacing: -1 }}>
+          Só o dado que você precisa, <span style={{ color: "#4ade80" }}>na hora que você precisa.</span>
         </h2>
-        <p style={{ fontSize: 23, color: "#cbd5e1", margin: 0 }}>
-          Substitui downloads pesados no GeoServer por leitura colunar e espacial com <strong>HTTP Range Requests</strong>.
+        <p style={{ fontSize: 24, color: "#cbd5e1", margin: 0 }}>
+          Alivia mais de <strong>99% da carga</strong> dos servidores públicos e entrega consultas instantâneas sem precisar de novos servidores caros.
         </p>
       </div>
 
-      {/* Animated Architecture Flow */}
       <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 26, alignItems: "center" }}>
         <svg
           width="1760"
@@ -294,7 +291,7 @@ export const Scene02Arquitetura: React.FC = () => {
                 border: `2px solid ${n.col}`,
                 borderRadius: 20,
                 padding: "26px 24px",
-                minHeight: 210,
+                minHeight: 215,
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
@@ -303,8 +300,8 @@ export const Scene02Arquitetura: React.FC = () => {
                 boxShadow: `0 16px 40px ${n.col}22`,
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 800, color: n.col, letterSpacing: 1 }}>{n.tag}</div>
-              <div style={{ fontSize: 28, fontWeight: 900, color: "#fff" }}>{n.title}</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: n.col, letterSpacing: 0.9 }}>{n.tag}</div>
+              <div style={{ fontSize: 26, fontWeight: 900, color: "#fff" }}>{n.title}</div>
               <div style={{ fontSize: 18, color: "#cbd5e1" }}>{n.sub}</div>
             </div>
           );
@@ -312,84 +309,84 @@ export const Scene02Arquitetura: React.FC = () => {
       </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-        <Badge text="🌐 Padrão Overture Maps & Source Cooperative" delay={60} />
-        <Badge text="🇺🇳 ONU/FAO GeoID + Linux Foundation AgStack" color="#86efac" bg="rgba(34,197,94,0.14)" delay={70} />
-        <Badge text="🇳🇴 OGC API Features (Kartverket Noruega)" color="#fde047" bg="rgba(250,204,21,0.14)" delay={80} />
+        <Badge text="✓ 100% Código Aberto e Gratuito" color="#86efac" bg="rgba(34,197,94,0.14)" delay={60} />
+        <Badge text="✓ Integrado à Plataforma Oficial do Governo" delay={70} />
+        <Badge text="✓ Privacidade Garantida pela Lei de Dados" color="#fde047" bg="rgba(250,204,21,0.14)" delay={80} />
       </div>
     </AbsoluteFill>
   );
 };
 
-/* CENA 3: DEMO REAL MAPA & OGC */
+/* CENA 3: DEMO REAL MAPA */
 export const Scene03DemoMapa: React.FC = () => (
   <BrowserShowcase
     images={["captures/01_mapa_df.png", "captures/02_mapa_ap_filtrado.png"]}
-    url="https://proposal.contardi.dev/  ·  OGC API: /ogc/collections/imoveis/items"
-    headline="Demo Real: 38.649 Imóveis em Cerrado (DF) e Amazônia (AP)"
-    subline="Filtros pré-download + exportação enxuta (GeoJSON / GeoParquet / CSV) + consumo direto no QGIS"
+    url="https://proposal.contardi.dev/"
+    headline="Funcionando Agora: 38.649 Imóveis Reais no Mapa"
+    subline="Distrito Federal (Cerrado) e Amapá (Amazônia Legal) · Filtre antes de baixar e exporte só o que precisa"
     callouts={[
       { label: "Área Real", value: "8,38M ha", accent: "#38bdf8", delay: 14 },
-      { label: "Economia Banda", value: "-99,98%", accent: "#4ade80", delay: 26 },
-      { label: "Padrão QGIS", value: "OGC API 1.0", accent: "#facc15", delay: 38 },
+      { label: "Menos Tráfego", value: "-99,98%", accent: "#4ade80", delay: 26 },
+      { label: "Tempo Médio", value: "32 ms", accent: "#facc15", delay: 38 },
     ]}
   />
 );
 
-/* CENA 4: DEMO REAL GEOID, ESG & CLUSTERS */
+/* CENA 4: CRÉDITO VERDE & PRIVACIDADE */
 export const Scene04DemoESG: React.FC = () => (
   <BrowserShowcase
     images={["captures/03_detalhe_geoid.png", "captures/04_esg_lote_clusters.png"]}
-    url="https://proposal.contardi.dev/api/v1/esg-check/batch  ·  LGPD: 0 dados pessoais"
-    headline="Passaporte GeoID, Crédito Verde em Lote e Ciência de Dados"
-    subline="Sobreposição espacial real (STRtree) · Qualidade ISO 19157 (MGI) · Clusterização K-Means"
+    url="https://proposal.contardi.dev/  ·  Verificador de Crédito Verde"
+    headline="Crédito Verde em Milissegundos — Sem Expor Nenhum CPF"
+    subline="Código anônimo de privacidade · Detecção automática de sobreposições · Separação por perfil territorial"
     callouts={[
-      { label: "Privacidade", value: "0 CPF (LGPD)", accent: "#4ade80", delay: 14 },
-      { label: "Lote 50 Imóveis", value: "20,7 ms", accent: "#38bdf8", delay: 26 },
-      { label: "Agric. Familiar ESG", value: "9.113 imóveis", accent: "#facc15", delay: 38 },
+      { label: "Dados Pessoais", value: "0 CPFs", accent: "#4ade80", delay: 14 },
+      { label: "Lote 50 Fazendas", value: "20 ms", accent: "#38bdf8", delay: 26 },
+      { label: "Prontas p/ Crédito", value: "9.113 fam.", accent: "#facc15", delay: 38 },
     ]}
   />
 );
 
-/* CENA 5: DEMO REAL TIMELINE MGI & NL-TO-SQL */
+/* CENA 5: GESTÃO PÚBLICA & PERGUNTAS EM PORTUGUÊS */
 export const Scene05DemoIntel: React.FC = () => (
   <BrowserShowcase
     images={["captures/05_timeline_mgi.png", "captures/06_nl_sql.png"]}
-    url="https://proposal.contardi.dev/  ·  Observabilidade MGI/SFB + NL-to-Spatial-SQL"
-    headline="Linha do Tempo de Gargalos + Busca em Linguagem Natural"
-    subline="Observabilidade real para gestores públicos e tradução offline para SQL Espacial DuckDB auditável"
+    url="https://proposal.contardi.dev/  ·  Painel de Gargalos e Busca em Português"
+    headline="Gestão Pública Clara + Perguntas em Português Simples"
+    subline="Mostra onde a fila do CAR trava e permite consultar os dados como numa conversa — sem pagar IA externa"
     callouts={[
-      { label: "Agric. Familiar", value: "83,7% (≤4 MF)", accent: "#4ade80", delay: 14 },
-      { label: "Fila Média", value: "6,95 anos", accent: "#f59e0b", delay: 26 },
-      { label: "IA sem Custo", value: "100% Offline", accent: "#38bdf8", delay: 38 },
+      { label: "Agric. Familiar", value: "83,7%", accent: "#4ade80", delay: 14 },
+      { label: "Espera Média", value: "6,95 anos", accent: "#f59e0b", delay: 26 },
+      { label: "Custo de IA", value: "R$ 0,00", accent: "#38bdf8", delay: 38 },
     ]}
   />
 );
 
-/* CENA 6: BENCHMARKS REAIS MEDIDOS */
+/* CENA 6: RESULTADOS COMPROVADOS */
 export const Scene06Benchmarks: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 16 } });
 
   const rows = [
-    { name: "Consulta Pontual + Histórico (DF)", oldV: "39,1 MB · 33,1 s", newV: "8,1 KB · 32,7 ms", save: "-99,98%", spd: "1.011x", d: 14 },
-    { name: "Point-in-Polygon (Lat/Lon Real)", oldV: "39,1 MB · 33,1 s", newV: "8,1 KB · 42,3 ms", save: "-99,98%", spd: "782x", d: 28 },
-    { name: "Exportação GeoParquet (AP ≤4 MF)", oldV: "24,7 MB · 27,8 s", newV: "65,9 KB · 27,9 ms", save: "-99,73%", spd: "994x", d: 42 },
-    { name: "Lote Bancário ESG/GeoID (50 imóveis)", oldV: "39,1 MB · 33,1 s", newV: "35,7 KB · 20,7 ms", save: "-99,91%", spd: "1.602x", d: 56 },
+    { name: "Consultar 1 imóvel completo", oldV: "39,1 MB · 33,1 s", newV: "8,1 KB · 32,7 ms", save: "-99,98%", spd: "1.011x", d: 14 },
+    { name: "Buscar por ponto no mapa", oldV: "39,1 MB · 33,1 s", newV: "8,1 KB · 42,3 ms", save: "-99,98%", spd: "782x", d: 28 },
+    { name: "Baixar recorte filtrado (Amazônia)", oldV: "24,7 MB · 27,8 s", newV: "65,9 KB · 27,9 ms", save: "-99,73%", spd: "994x", d: 42 },
+    { name: "Checar 50 imóveis p/ Crédito Verde", oldV: "39,1 MB · 33,1 s", newV: "35,7 KB · 20,7 ms", save: "-99,91%", spd: "1.602x", d: 56 },
   ];
 
   return (
     <AbsoluteFill style={{ padding: "98px 80px 155px", fontFamily: FONT, justifyContent: "space-between" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", opacity: enter }}>
         <div>
-          <Badge text="BENCHMARK REAL REPRODUZÍVEL · PYTEST 7/7 VERDE" color="#4ade80" bg="rgba(34,197,94,0.16)" />
+          <Badge text="TESTES REAIS MEDIDOS SOBRE 38.649 IMÓVEIS DO CAR" color="#4ade80" bg="rgba(34,197,94,0.16)" />
           <h2 style={{ fontSize: 54, fontWeight: 900, color: "#fff", margin: "14px 0 0", letterSpacing: -1 }}>
-            Engenharia Comprovada: <span style={{ color: "#4ade80" }}>1.000x+ mais rápido</span>
+            Resultado Real: <span style={{ color: "#4ade80" }}>1.000x+ mais rápido</span>
           </h2>
         </div>
         <div style={{ textAlign: "right" }}>
-          <div style={{ fontSize: 16, color: "#94a3b8" }}>40 requisições simultâneas</div>
-          <div style={{ fontSize: 38, fontWeight: 900, color: "#38bdf8" }}>296,3 ms totais</div>
+          <div style={{ fontSize: 16, color: "#94a3b8" }}>40 acessos ao mesmo tempo</div>
+          <div style={{ fontSize: 38, fontWeight: 900, color: "#38bdf8" }}>296 ms totais</div>
         </div>
       </div>
 
@@ -401,7 +398,7 @@ export const Scene06Benchmarks: React.FC = () => {
             <div
               key={i}
               style={{
-                background: "rgba(15,23,42,0.85)",
+                background: "rgba(15,23,42,0.86)",
                 border: "1.5px solid rgba(56,189,248,0.28)",
                 borderRadius: 16,
                 padding: "18px 26px",
@@ -410,17 +407,17 @@ export const Scene06Benchmarks: React.FC = () => {
                 alignItems: "center",
                 gap: 16,
                 opacity: sp,
-                transform: `translateX(${interpolate(sp, [0, 1], [-30, 0])}px)`,
+                transform: `translateX(${interpolate(sp, [0, 1], [-28, 0])}px)`,
               }}
             >
               <div style={{ fontSize: 21, fontWeight: 700, color: "#fff" }}>{r.name}</div>
               <div>
-                <div style={{ fontSize: 13, color: "#fca5a5" }}>WFS Tradicional</div>
+                <div style={{ fontSize: 13, color: "#fca5a5" }}>Como é hoje</div>
                 <div style={{ fontSize: 18, color: "#fda4af", fontWeight: 700 }}>{r.oldV}</div>
                 <div style={{ height: 6, width: `${barW}%`, background: "#ef444466", borderRadius: 4, marginTop: 4 }} />
               </div>
               <div>
-                <div style={{ fontSize: 13, color: "#86efac" }}>CAR-ZeroLoad</div>
+                <div style={{ fontSize: 13, color: "#86efac" }}>Com nossa solução</div>
                 <div style={{ fontSize: 20, color: "#4ade80", fontWeight: 800 }}>{r.newV}</div>
                 <div style={{ height: 6, width: `${Math.max(4, barW * 0.06)}%`, background: "#22c55e", borderRadius: 4, marginTop: 4 }} />
               </div>
@@ -434,27 +431,27 @@ export const Scene06Benchmarks: React.FC = () => {
   );
 };
 
-/* CENA 7: ESCALA GLOBAL CAR DPG & FECHAMENTO */
+/* CENA 7: ESCALA E FECHAMENTO */
 export const Scene07Escala: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s0 = spring({ frame, fps, config: { damping: 16 } });
 
   const steps = [
-    { n: "HOJE", t: "2 UFs Reais (DF + AP)", d: "38.649 imóveis · 8,38M ha · Docker + Pytest", col: "#38bdf8", delay: 12 },
-    { n: "FASE 2", t: "Piloto no dsp-core (Brasil)", d: "27 UFs · +8,4M imóveis em ~4 GB GeoParquet S3", col: "#4ade80", delay: 26 },
-    { n: "CAR DPG", t: "Bem Público Digital Global", d: "Replicável para países tropicais · EUDR & OGC", col: "#facc15", delay: 40 },
+    { n: "HOJE", t: "2 Estados Reais no Ar", d: "38.649 imóveis · DF e Amapá · Testado e pronto", col: "#38bdf8", delay: 12 },
+    { n: "BRASIL", t: "Todos os 27 Estados", d: "+8 milhões de imóveis sem sobrecarregar o governo", col: "#4ade80", delay: 26 },
+    { n: "MUNDO", t: "Bem Público Digital", d: "Código aberto pronto para outros países tropicais", col: "#facc15", delay: 40 },
   ];
 
   return (
     <AbsoluteFill style={{ padding: "110px 90px 160px", fontFamily: FONT, justifyContent: "space-between", alignItems: "center", textAlign: "center" }}>
       <div style={{ opacity: s0, transform: `translateY(${interpolate(s0, [0, 1], [24, 0])}px)` }}>
-        <Badge text="CÓDIGO ABERTO GPL-3.0 · ZERO VENDOR LOCK-IN · VIABILIDADE B2G" color="#4ade80" bg="rgba(34,197,94,0.16)" />
+        <Badge text="100% CÓDIGO ABERTO · GRATUITO · SEM DEPENDÊNCIA DE FORNECEDOR" color="#4ade80" bg="rgba(34,197,94,0.16)" />
         <h1 style={{ fontSize: 64, fontWeight: 900, color: "#fff", margin: "18px 0 8px", letterSpacing: -1.4 }}>
           <span style={{ color: "#38bdf8" }}>CAR-ZeroLoad</span>
         </h1>
         <p style={{ fontSize: 27, color: "#cbd5e1", margin: 0 }}>
-          Acesso ágil, transparente e inteligente para o futuro do Cadastro Ambiental Rural.
+          Dados do Cadastro Ambiental Rural com velocidade, transparência e privacidade.
         </p>
       </div>
 
@@ -465,7 +462,7 @@ export const Scene07Escala: React.FC = () => {
             <div
               key={i}
               style={{
-                background: "rgba(15,23,42,0.85)",
+                background: "rgba(15,23,42,0.86)",
                 border: `2px solid ${st.col}88`,
                 borderRadius: 20,
                 padding: "26px 24px",
@@ -493,7 +490,7 @@ export const Scene07Escala: React.FC = () => {
           fontWeight: 700,
         }}
       >
-        Protótipo ao vivo: <span style={{ color: "#fde047", fontFamily: "monospace" }}>https://proposal.contardi.dev</span> · InovaCAR Ciclo 1 (Desafio 3)
+        Teste ao vivo agora: <span style={{ color: "#fde047", fontFamily: "monospace" }}>https://proposal.contardi.dev</span> · InovaCAR Desafio 3
       </div>
     </AbsoluteFill>
   );

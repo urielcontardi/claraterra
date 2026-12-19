@@ -2,322 +2,312 @@
   "fps": 30,
   "width": 1920,
   "height": 1080,
-  "total_seconds": 170.98,
-  "total_frames": 5129,
+  "total_seconds": 164.15,
+  "total_frames": 4924,
   "bgm_file": "audio/bgm.wav",
   "scenes": [
     {
       "id": "01_dor",
-      "chapter": "01 · O Problema Real",
-      "title": "O Gargalo de Terabytes do SICAR",
-      "text": "O Cadastro Ambiental Rural reúne mais de oito milhões de imóveis e terabytes de dados. Mas hoje, para consultar um único imóvel ou um município, pesquisadores, fiscais e bancos de crédito verde precisam baixar bases estaduais inteiras. Mesmo na nova Data Sharing Platform do MGI, downloads espaciais ainda sobrecarregam o GeoServer, gerando lentidão, instabilidade e alto custo operacional.",
+      "chapter": "01 · O Problema na Vida Real",
+      "title": "Por que acessar o CAR hoje trava o Brasil",
+      "text": "O Cadastro Ambiental Rural reúne mais de oito milhões de imóveis e sustenta o crédito rural, a fiscalização e o combate ao desmatamento no Brasil. Só que hoje, se um pesquisador, um fiscal ou um banco precisa verificar uma única fazenda ou um município, o sistema obriga a baixar o estado inteiro. São arquivos gigantes e demorados que derrubam os servidores do governo e atrasam o crédito verde no campo.",
       "audio_file": "audio/01_dor.mp3",
-      "duration_s": 22.97,
-      "pad_after_s": 0.35,
+      "duration_s": 22.61,
+      "pad_after_s": 0.4,
       "captions": [
         {
           "start": 0.0,
-          "end": 5.131,
-          "text": "O Cadastro Ambiental Rural reúne mais de oito milhões de imóveis e terabytes de dados."
+          "end": 5.2,
+          "text": "O Cadastro Ambiental Rural reúne mais de oito milhões de imóveis e sustenta o crédito rural,"
         },
         {
-          "start": 5.131,
-          "end": 9.427,
-          "text": "Mas hoje, para consultar um único imóvel ou um município, pesquisadores,"
+          "start": 5.2,
+          "end": 8.931,
+          "text": "a fiscalização e o combate ao desmatamento no Brasil. Só que hoje,"
         },
         {
-          "start": 9.427,
-          "end": 13.901,
-          "text": "fiscais e bancos de crédito verde precisam baixar bases estaduais inteiras."
+          "start": 8.931,
+          "end": 9.948,
+          "text": "se um pesquisador,"
         },
         {
-          "start": 13.901,
-          "end": 16.467,
-          "text": "Mesmo na nova Data Sharing Platform do MGI,"
+          "start": 9.948,
+          "end": 14.131,
+          "text": "um fiscal ou um banco precisa verificar uma única fazenda ou um município,"
         },
         {
-          "start": 16.467,
-          "end": 20.643,
-          "text": "downloads espaciais ainda sobrecarregam o GeoServer, gerando lentidão,"
+          "start": 14.131,
+          "end": 16.562,
+          "text": "o sistema obriga a baixar o estado inteiro."
         },
         {
-          "start": 20.643,
-          "end": 22.97,
-          "text": "instabilidade e alto custo operacional."
+          "start": 16.562,
+          "end": 22.61,
+          "text": "São arquivos gigantes e demorados que derrubam os servidores do governo e atrasam o crédito verde no campo."
         }
       ],
-      "start_s": 0.4,
-      "start_frame": 12,
-      "duration_frames": 700
+      "start_s": 0.35,
+      "start_frame": 10,
+      "duration_frames": 690
     },
     {
       "id": "02_arquitetura",
-      "chapter": "02 · Solução CAR-ZeroLoad",
-      "title": "Cloud-Native Plug-and-Play no RER-DSP",
-      "text": "Criamos o CAR-ZeroLoad: um módulo cem por cento código aberto, na mesma licença GPL-3 do Rural Environmental Registry, que se pluga direto no SeaweedFS S3 já usado pelo RER-DSP. Trazemos o padrão global Cloud-Native Geospatial da Overture Maps: GeoParquet particionado por estado, ordenação espacial Morton e DuckDB Spatial. O GeoServer deixa de ser o gargalo, e cada consulta devolve apenas os kilobytes necessários em milissegundos.",
+      "chapter": "02 · A Solução na Prática",
+      "title": "Só o dado que você precisa, em milissegundos",
+      "text": "A nossa solução, o motor Zero Carga do Cadastro Ambiental Rural, resolve esse gargalo na raiz. Em vez de criar um sistema paralelo, conectamos direto ao armazenamento em nuvem que o governo já utiliza e organizamos o mapa em blocos leves por região. Assim, cada consulta devolve apenas os poucos kilobytes daquela área exata em milissegundos, aliviando mais de noventa e nove por cento da carga nos servidores centrais.",
       "audio_file": "audio/02_arquitetura.mp3",
-      "duration_s": 27.41,
-      "pad_after_s": 0.35,
+      "duration_s": 23.66,
+      "pad_after_s": 0.4,
       "captions": [
         {
           "start": 0.0,
-          "end": 3.98,
-          "text": "Criamos o CAR-ZeroLoad: um módulo cem por cento código aberto,"
+          "end": 3.658,
+          "text": "A nossa solução, o motor Zero Carga do Cadastro Ambiental Rural,"
         },
         {
-          "start": 3.98,
-          "end": 7.51,
-          "text": "na mesma licença GPL-3 do Rural Environmental Registry,"
+          "start": 3.658,
+          "end": 7.429,
+          "text": "resolve esse gargalo na raiz. Em vez de criar um sistema paralelo,"
         },
         {
-          "start": 7.51,
-          "end": 11.234,
-          "text": "que se pluga direto no SeaweedFS S3 já usado pelo RER-DSP."
+          "start": 7.429,
+          "end": 14.116,
+          "text": "conectamos direto ao armazenamento em nuvem que o governo já utiliza e organizamos o mapa em blocos leves por região."
         },
         {
-          "start": 11.234,
-          "end": 15.47,
-          "text": "Trazemos o padrão global Cloud-Native Geospatial da Overture Maps:"
+          "start": 14.116,
+          "end": 14.459,
+          "text": "Assim,"
         },
         {
-          "start": 15.47,
-          "end": 17.717,
-          "text": "GeoParquet particionado por estado,"
+          "start": 14.459,
+          "end": 19.317,
+          "text": "cada consulta devolve apenas os poucos kilobytes daquela área exata em milissegundos,"
         },
         {
-          "start": 17.717,
-          "end": 20.477,
-          "text": "ordenação espacial Morton e DuckDB Spatial."
-        },
-        {
-          "start": 20.477,
-          "end": 22.724,
-          "text": "O GeoServer deixa de ser o gargalo,"
-        },
-        {
-          "start": 22.724,
-          "end": 27.41,
-          "text": "e cada consulta devolve apenas os kilobytes necessários em milissegundos."
+          "start": 19.317,
+          "end": 23.66,
+          "text": "aliviando mais de noventa e nove por cento da carga nos servidores centrais."
         }
       ],
-      "start_s": 23.72,
-      "start_frame": 712,
-      "duration_frames": 833
+      "start_s": 23.36,
+      "start_frame": 701,
+      "duration_frames": 722
     },
     {
       "id": "03_demo_mapa",
-      "chapter": "03 · Demo Real: Mapa & OGC",
-      "title": "38.649 Imóveis Reais em Dois Biomas",
-      "text": "Veja o protótipo rodando agora sobre trinta e oito mil seiscentos e quarenta e nove imóveis reais do SICAR no Distrito Federal e no Amapá — mais de oito milhões de hectares em Cerrado e Amazônia Legal. Você filtra antes de baixar por estado, município, área visível no mapa, status, módulos fiscais ou sobreposição, exporta em GeoJSON, CSV ou GeoParquet, e conecta direto no QGIS via OGC API Features, padrão da Kartverket da Noruega.",
+      "chapter": "03 · Veja Funcionando Agora",
+      "title": "38.649 Imóveis Reais no Mapa Interativo",
+      "text": "Isso não é só uma ideia: já está rodando agora com trinta e oito mil seiscentos e quarenta e nove imóveis reais no Distrito Federal e no Amapá — mais de oito milhões de hectares entre Cerrado e Amazônia Legal. Qualquer pessoa filtra antes de baixar por estado, município, porte ou sobreposição, vê cada propriedade no mapa instantaneamente e exporta só o recorte que precisa em planilha ou mapa.",
       "audio_file": "audio/03_demo_mapa.mp3",
-      "duration_s": 25.32,
-      "pad_after_s": 0.35,
+      "duration_s": 20.62,
+      "pad_after_s": 0.4,
       "captions": [
         {
           "start": 0.0,
-          "end": 8.204,
-          "text": "Veja o protótipo rodando agora sobre trinta e oito mil seiscentos e quarenta e nove imóveis reais do SICAR no Distrito Federal e no Amapá —"
+          "end": 1.269,
+          "text": "Isso não é só uma ideia:"
         },
         {
-          "start": 8.204,
-          "end": 11.804,
-          "text": "mais de oito milhões de hectares em Cerrado e Amazônia Legal."
+          "start": 1.269,
+          "end": 7.561,
+          "text": "já está rodando agora com trinta e oito mil seiscentos e quarenta e nove imóveis reais no Distrito Federal e no Amapá —"
         },
         {
-          "start": 11.804,
-          "end": 16.054,
-          "text": "Você filtra antes de baixar por estado, município, área visível no mapa,"
+          "start": 7.561,
+          "end": 10.944,
+          "text": "mais de oito milhões de hectares entre Cerrado e Amazônia Legal."
         },
         {
-          "start": 16.054,
-          "end": 19.595,
-          "text": "status, módulos fiscais ou sobreposição, exporta em GeoJSON,"
+          "start": 10.944,
+          "end": 14.17,
+          "text": "Qualquer pessoa filtra antes de baixar por estado, município,"
         },
         {
-          "start": 19.595,
-          "end": 23.431,
-          "text": "CSV ou GeoParquet, e conecta direto no QGIS via OGC API Features,"
+          "start": 14.17,
+          "end": 15.333,
+          "text": "porte ou sobreposição,"
         },
         {
-          "start": 23.431,
-          "end": 25.32,
-          "text": "padrão da Kartverket da Noruega."
+          "start": 15.333,
+          "end": 20.62,
+          "text": "vê cada propriedade no mapa instantaneamente e exporta só o recorte que precisa em planilha ou mapa."
         }
       ],
-      "start_s": 51.48,
-      "start_frame": 1544,
-      "duration_frames": 770
+      "start_s": 47.42,
+      "start_frame": 1423,
+      "duration_frames": 631
     },
     {
       "id": "04_demo_esg",
-      "chapter": "04 · GeoID, ESG & LGPD",
-      "title": "Crédito Verde sem Expor Dados Pessoais",
-      "text": "Para crédito verde e rastreabilidade EUDR, implementamos o Passaporte GeoID, inspirado na ONU FAO e Linux Foundation AgStack: bancos validam lotes inteiros de imóveis em milissegundos com zero exposição de CPF, cem por cento alinhado à LGPD. O motor ainda detecta sobreposições geométricas reais, calcula qualidade ISO 19157 compatível com o plugin do MGI e identifica automaticamente mais de nove mil pequenas propriedades com alta prontidão ESG.",
+      "chapter": "04 · Crédito Verde & Privacidade",
+      "title": "Análise Bancária Segura sem Expor CPF",
+      "text": "Para destravar o crédito rural sustentável com privacidade total, criamos um verificador instantâneo inspirado em padrões da Organização das Nações Unidas. Bancos e cooperativas analisam dezenas de imóveis de uma vez usando um código anônimo que comprova regularidade sem nunca expor o CPF nem os dados pessoais do produtor. O sistema ainda detecta sobreposições entre vizinhos e destaca mais de nove mil pequenas propriedades prontas para crédito verde.",
       "audio_file": "audio/04_demo_esg.mp3",
-      "duration_s": 27.17,
-      "pad_after_s": 0.35,
+      "duration_s": 24.82,
+      "pad_after_s": 0.4,
       "captions": [
         {
           "start": 0.0,
-          "end": 4.672,
-          "text": "Para crédito verde e rastreabilidade EUDR, implementamos o Passaporte GeoID,"
+          "end": 3.577,
+          "text": "Para destravar o crédito rural sustentável com privacidade total,"
         },
         {
-          "start": 4.672,
-          "end": 7.622,
-          "text": "inspirado na ONU FAO e Linux Foundation AgStack:"
+          "start": 3.577,
+          "end": 8.475,
+          "text": "criamos um verificador instantâneo inspirado em padrões da Organização das Nações Unidas."
         },
         {
-          "start": 7.622,
-          "end": 12.786,
-          "text": "bancos validam lotes inteiros de imóveis em milissegundos com zero exposição de CPF,"
+          "start": 8.475,
+          "end": 17.721,
+          "text": "Bancos e cooperativas analisam dezenas de imóveis de uma vez usando um código anônimo que comprova regularidade sem nunca expor o CPF nem os dados pessoais do produtor."
         },
         {
-          "start": 12.786,
-          "end": 14.63,
-          "text": "cem por cento alinhado à LGPD."
-        },
-        {
-          "start": 14.63,
-          "end": 17.949,
-          "text": "O motor ainda detecta sobreposições geométricas reais,"
-        },
-        {
-          "start": 17.949,
-          "end": 27.17,
-          "text": "calcula qualidade ISO 19157 compatível com o plugin do MGI e identifica automaticamente mais de nove mil pequenas propriedades com alta prontidão ESG."
+          "start": 17.721,
+          "end": 24.82,
+          "text": "O sistema ainda detecta sobreposições entre vizinhos e destaca mais de nove mil pequenas propriedades prontas para crédito verde."
         }
       ],
-      "start_s": 77.15,
-      "start_frame": 2314,
-      "duration_frames": 826
+      "start_s": 68.44,
+      "start_frame": 2053,
+      "duration_frames": 757
     },
     {
       "id": "05_demo_intel",
-      "chapter": "05 · Timeline & NL-to-SQL",
-      "title": "Observabilidade MGI/SFB + Busca Natural",
-      "text": "Para gestores do MGI e SFB, o Dashboard de Linha do Tempo expõe gargalos reais da fila: oitenta e três por cento são agricultura familiar, com quase sete anos de idade média. E o assistente em linguagem natural traduz perguntas em português para SQL espacial auditável, rodando cem por cento offline e sem custo de API paga.",
+      "chapter": "05 · Gestão Pública & Simplicidade",
+      "title": "Raio-X da Fila + Perguntas em Português",
+      "text": "Para os gestores do Ministério da Gestão e do Serviço Florestal Brasileiro, nosso painel mostra exatamente onde a regularização trava: oitenta e três por cento são agricultura familiar, esperando quase sete anos na fila. E para quem não domina mapas, basta digitar uma pergunta em português simples — como numa conversa — e o sistema responde na hora, sem nenhum custo de inteligência artificial paga.",
       "audio_file": "audio/05_demo_intel.mp3",
-      "duration_s": 19.22,
-      "pad_after_s": 0.35,
+      "duration_s": 22.06,
+      "pad_after_s": 0.4,
       "captions": [
         {
           "start": 0.0,
-          "end": 1.627,
-          "text": "Para gestores do MGI e SFB,"
+          "end": 4.189,
+          "text": "Para os gestores do Ministério da Gestão e do Serviço Florestal Brasileiro,"
         },
         {
-          "start": 1.627,
-          "end": 5.182,
-          "text": "o Dashboard de Linha do Tempo expõe gargalos reais da fila:"
+          "start": 4.189,
+          "end": 7.428,
+          "text": "nosso painel mostra exatamente onde a regularização trava:"
         },
         {
-          "start": 5.182,
-          "end": 8.194,
+          "start": 7.428,
+          "end": 10.22,
           "text": "oitenta e três por cento são agricultura familiar,"
         },
         {
-          "start": 8.194,
-          "end": 10.303,
-          "text": "com quase sete anos de idade média."
+          "start": 10.22,
+          "end": 13.794,
+          "text": "esperando quase sete anos na fila. E para quem não domina mapas,"
         },
         {
-          "start": 10.303,
-          "end": 15.966,
-          "text": "E o assistente em linguagem natural traduz perguntas em português para SQL espacial auditável,"
+          "start": 13.794,
+          "end": 17.704,
+          "text": "basta digitar uma pergunta em português simples — como numa conversa —"
         },
         {
-          "start": 15.966,
-          "end": 19.22,
-          "text": "rodando cem por cento offline e sem custo de API paga."
+          "start": 17.704,
+          "end": 19.323,
+          "text": "e o sistema responde na hora,"
+        },
+        {
+          "start": 19.323,
+          "end": 22.06,
+          "text": "sem nenhum custo de inteligência artificial paga."
         }
       ],
-      "start_s": 104.67,
-      "start_frame": 3140,
-      "duration_frames": 587
+      "start_s": 93.66,
+      "start_frame": 2810,
+      "duration_frames": 674
     },
     {
       "id": "06_benchmarks",
-      "chapter": "06 · Benchmarks Reais",
-      "title": "99,98% Menos Banda · 1.011x Mais Rápido",
-      "text": "Os benchmarks reais comprovam o salto: uma consulta que exigia trinta e nove megabytes em trinta e três segundos caiu para oito kilobytes em trinta e dois milissegundos — noventa e nove vírgula noventa e oito por cento menos banda e mais de mil vezes mais rápido. Um lote bancário de cinquenta imóveis responde em vinte milissegundos, e quarenta requisições simultâneas rodam em menos de trezentos milissegundos.",
+      "chapter": "06 · Resultados Comprovados",
+      "title": "De 33 Segundos para 32 Milissegundos",
+      "text": "Os testes reais provam o salto: uma consulta que exigia baixar trinta e nove megabytes em trinta e três segundos caiu para oito kilobytes em trinta e dois milissegundos — noventa e nove vírgula noventa e oito por cento menos tráfego e mais de mil vezes mais velocidade. Um lote bancário de cinquenta imóveis é validado em apenas vinte milissegundos, mesmo sob dezenas de acessos simultâneos.",
       "audio_file": "audio/06_benchmarks.mp3",
-      "duration_s": 20.98,
-      "pad_after_s": 0.35,
+      "duration_s": 20.59,
+      "pad_after_s": 0.4,
       "captions": [
         {
           "start": 0.0,
-          "end": 1.954,
-          "text": "Os benchmarks reais comprovam o salto:"
+          "end": 1.649,
+          "text": "Os testes reais provam o salto:"
         },
         {
-          "start": 1.954,
-          "end": 8.69,
-          "text": "uma consulta que exigia trinta e nove megabytes em trinta e três segundos caiu para oito kilobytes em trinta e dois milissegundos —"
+          "start": 1.649,
+          "end": 8.991,
+          "text": "uma consulta que exigia baixar trinta e nove megabytes em trinta e três segundos caiu para oito kilobytes em trinta e dois milissegundos —"
         },
         {
-          "start": 8.69,
-          "end": 13.421,
-          "text": "noventa e nove vírgula noventa e oito por cento menos banda e mais de mil vezes mais rápido."
+          "start": 8.991,
+          "end": 14.206,
+          "text": "noventa e nove vírgula noventa e oito por cento menos tráfego e mais de mil vezes mais velocidade."
         },
         {
-          "start": 13.421,
-          "end": 17.021,
-          "text": "Um lote bancário de cinquenta imóveis responde em vinte milissegundos,"
+          "start": 14.206,
+          "end": 18.409,
+          "text": "Um lote bancário de cinquenta imóveis é validado em apenas vinte milissegundos,"
         },
         {
-          "start": 17.021,
-          "end": 20.98,
-          "text": "e quarenta requisições simultâneas rodam em menos de trezentos milissegundos."
+          "start": 18.409,
+          "end": 20.59,
+          "text": "mesmo sob dezenas de acessos simultâneos."
         }
       ],
-      "start_s": 124.24,
-      "start_frame": 3727,
-      "duration_frames": 640
+      "start_s": 116.12,
+      "start_frame": 3484,
+      "duration_frames": 630
     },
     {
       "id": "07_escala",
-      "chapter": "07 · Escala & CAR DPG",
-      "title": "Pronto para o Brasil e o Mundo",
-      "text": "Sem licenças proprietárias, sem vendor lock-in e empacotado em Docker com testes automatizados, o CAR-ZeroLoad escala para os oito milhões de imóveis do Brasil e fortalece o CAR como Bem Público Digital global. Na aceleração do InovaCAR, queremos plugar este motor no dsp-core com o MGI, a FBDS e o mercado de crédito sustentável. CAR-ZeroLoad: acesso ágil, aberto e inteligente para o futuro do CAR.",
+      "chapter": "07 · Futuro do CAR no Brasil e no Mundo",
+      "title": "Código Aberto, Gratuito e Pronto para Escalar",
+      "text": "Todo o projeto é cem por cento código aberto e gratuito, sem licenças caras e sem dependência de fornecedor. Essa mesma arquitetura leve escala de dois estados para todos os oito milhões de imóveis do Brasil e leva o Cadastro Ambiental Rural a outros países tropicais como Bem Público Digital. Na aceleração, queremos integrar esse motor direto à plataforma oficial do governo, transformando dados ambientais em velocidade, transparência e desenvolvimento sustentável.",
       "audio_file": "audio/07_escala.mp3",
-      "duration_s": 24.46,
-      "pad_after_s": 0.35,
+      "duration_s": 26.14,
+      "pad_after_s": 0.4,
       "captions": [
         {
           "start": 0.0,
-          "end": 1.672,
-          "text": "Sem licenças proprietárias,"
+          "end": 3.168,
+          "text": "Todo o projeto é cem por cento código aberto e gratuito,"
         },
         {
-          "start": 1.672,
-          "end": 5.821,
-          "text": "sem vendor lock-in e empacotado em Docker com testes automatizados,"
+          "start": 3.168,
+          "end": 6.054,
+          "text": "sem licenças caras e sem dependência de fornecedor."
         },
         {
-          "start": 5.821,
-          "end": 12.88,
-          "text": "o CAR-ZeroLoad escala para os oito milhões de imóveis do Brasil e fortalece o CAR como Bem Público Digital global."
+          "start": 6.054,
+          "end": 16.465,
+          "text": "Essa mesma arquitetura leve escala de dois estados para todos os oito milhões de imóveis do Brasil e leva o Cadastro Ambiental Rural a outros países tropicais como Bem Público Digital."
         },
         {
-          "start": 12.88,
-          "end": 17.586,
-          "text": "Na aceleração do InovaCAR, queremos plugar este motor no dsp-core com o MGI,"
+          "start": 16.465,
+          "end": 17.257,
+          "text": "Na aceleração,"
         },
         {
-          "start": 17.586,
-          "end": 21.859,
-          "text": "a FBDS e o mercado de crédito sustentável. CAR-ZeroLoad: acesso ágil,"
+          "start": 17.257,
+          "end": 21.104,
+          "text": "queremos integrar esse motor direto à plataforma oficial do governo,"
         },
         {
-          "start": 21.859,
-          "end": 24.46,
-          "text": "aberto e inteligente para o futuro do CAR."
+          "start": 21.104,
+          "end": 23.65,
+          "text": "transformando dados ambientais em velocidade,"
+        },
+        {
+          "start": 23.65,
+          "end": 26.14,
+          "text": "transparência e desenvolvimento sustentável."
         }
       ],
-      "start_s": 145.57,
-      "start_frame": 4367,
-      "duration_frames": 744
+      "start_s": 137.11,
+      "start_frame": 4113,
+      "duration_frames": 796
     }
   ]
 }

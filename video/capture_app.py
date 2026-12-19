@@ -1,6 +1,4 @@
-"""Captura telas REAIS em 1920x1080 do CAR-ZeroLoad rodando em http://127.0.0.1:8501
-usando Playwright + Google Chrome instalado na máquina.
-"""
+"""Captura telas REAIS em 1920x1080 da nova interface limpa do CAR-ZeroLoad."""
 
 from __future__ import annotations
 
@@ -24,58 +22,63 @@ def main() -> None:
         page.goto(URL, wait_until="networkidle", timeout=30000)
         page.wait_for_timeout(2500)
 
-        # 1. Mapa DF carregado (estado inicial real)
+        # 1. Hero + Mapa DF inicial
         page.screenshot(path=str(CAP_DIR / "01_mapa_df.png"))
         print("Capturado 01_mapa_df.png")
 
-        # 2. Filtra Amapá (Amazônia Legal) <= 4 MF com sobreposição + abre detalhe do imóvel
-        page.select_option("#f-uf", "AP")
-        page.select_option("#f-status", "AT")
-        page.fill("#f-max-mf", "4")
-        page.select_option("#f-overlap", "true")
-        page.click("#btn-search")
-        page.wait_for_timeout(2500)
+        # 2. Clique no atalho 1-clique da Amazônia Legal + rola suavemente para o mapa/filtros
+        page.click("#qa-amazonia")
+        page.wait_for_timeout(2600)
+        page.evaluate("window.scrollTo(0, 270)")
+        page.wait_for_timeout(400)
         page.screenshot(path=str(CAP_DIR / "02_mapa_ap_filtrado.png"))
         print("Capturado 02_mapa_ap_filtrado.png")
 
-        # Abre o Raio-X do primeiro imóvel (Passaporte GeoID + ISO 19157 + ESG)
+        # 3. Abre Raio-X do primeiro imóvel (Código Anônimo + Sobreposição + Crédito Verde)
         page.locator("#results-tbody tr").first.click()
         page.wait_for_timeout(1200)
+        page.evaluate("window.scrollTo(0, 560)")
+        page.wait_for_timeout(400)
         page.screenshot(path=str(CAP_DIR / "03_detalhe_geoid.png"))
         print("Capturado 03_detalhe_geoid.png")
 
-        # 3. Aba 4: Inteligência ESG, GeoID & Clusters (com lote de 5 imóveis reais verificado)
-        page.click('.tab[data-tab="esg"]')
-        page.wait_for_timeout(1800)
-        page.click("#btn-esg-sample")
-        page.wait_for_timeout(1000)
-        page.click("#btn-esg-check")
-        page.wait_for_timeout(1500)
+        # 4. Aba Verificador de Crédito Verde com 5 imóveis reais analisados
+        page.evaluate("window.scrollTo(0, 260)")
+        page.click("#qa-credito")
+        page.wait_for_timeout(2200)
+        page.evaluate("window.scrollTo(0, 260)")
+        page.wait_for_timeout(400)
         page.screenshot(path=str(CAP_DIR / "04_esg_lote_clusters.png"))
         print("Capturado 04_esg_lote_clusters.png")
 
-        # 4. Aba 3: Dashboard Linha do Tempo & Gargalos (MGI/SFB)
-        page.click('.tab[data-tab="timeline"]')
+        # 5. Aba Fila e Gargalos do CAR (Painel do Gestor Público)
+        page.click("#qa-fila")
         page.wait_for_timeout(2200)
+        page.evaluate("window.scrollTo(0, 260)")
+        page.wait_for_timeout(400)
         page.screenshot(path=str(CAP_DIR / "05_timeline_mgi.png"))
         print("Capturado 05_timeline_mgi.png")
 
-        # 5. Aba 2: Assistente em Linguagem Natural (NL-to-Spatial-SQL)
+        # 6. Aba Perguntar em Português
         page.click('.tab[data-tab="nlp"]')
         page.wait_for_timeout(600)
         page.locator(".nl-ex").first.click()
         page.wait_for_timeout(1500)
+        page.evaluate("window.scrollTo(0, 260)")
+        page.wait_for_timeout(400)
         page.screenshot(path=str(CAP_DIR / "06_nl_sql.png"))
         print("Capturado 06_nl_sql.png")
 
-        # 6. Aba 5: Hub de Conhecimento & Benchmarks Reais
+        # 7. Aba Comparativo de Velocidade e Guia
         page.click('.tab[data-tab="knowledge"]')
         page.wait_for_timeout(1500)
+        page.evaluate("window.scrollTo(0, 260)")
+        page.wait_for_timeout(400)
         page.screenshot(path=str(CAP_DIR / "07_benchmarks_hub.png"))
         print("Capturado 07_benchmarks_hub.png")
 
         browser.close()
-    print("Todas as 7 capturas reais em 1920x1080 concluídas!")
+    print("Todas as 7 novas capturas limpas em 1920x1080 concluídas!")
 
 
 if __name__ == "__main__":
