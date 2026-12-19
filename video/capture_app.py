@@ -377,7 +377,7 @@ def clip2_datas_credito(page: Page, t_ctx: float) -> float:
 
 
 def clip3_gargalos_infografico(page: Page, t_ctx: float) -> float:
-    """Abre Gargalos do CAR (8.453.552 / 6,27M / 7,89a) -> Velocidade & Guia -> '▶ Simular diferença ao vivo'."""
+    """Abre Gargalos do CAR (8.453.552 / 6,27M / 7,89a) -> Velocidade & Guia -> Corrida ao vivo -> Arquitetura em Alto Nível."""
     page.goto(URL, wait_until="networkidle", timeout=45000)
     page.wait_for_selector('.nav-pill[data-view="bottlenecks"]', timeout=15000)
     page.click('.nav-pill[data-view="bottlenecks"]')
@@ -390,34 +390,46 @@ def clip3_gargalos_infografico(page: Page, t_ctx: float) -> float:
     t0 = time.monotonic()
     trim_start = max(0.0, t0 - t_ctx - 0.15)
 
-    # 0.0s - 8.2s: Mostra KPIs nacionais (8.453.552 imóveis, 93,6% agricultura familiar, 6.268.393 na fila, 7,9 anos) + gráficos
-    wait_until(t0, 8.2, page)
+    # 0.0s - 5.8s: Mostra KPIs nacionais (8.453.552 imóveis, 93,6% agricultura familiar, 6.268.393 na fila, 7,9 anos) + gráficos
+    wait_until(t0, 5.8, page)
 
-    # 8.2s - 13.8s: Rola suavemente para mostrar os gráficos + tabela Agricultura Familiar vs Grandes + Top Municípios
-    smooth_scroll(page, 390, duration_ms=1100)
-    wait_until(t0, 14.0, page)
+    # 5.8s - 9.4s: Rola suavemente para mostrar gráficos + tabela Agricultura Familiar vs Grandes + Top Municípios
+    smooth_scroll(page, 390, duration_ms=1000)
+    wait_until(t0, 9.4, page)
 
-    # 14.0s: Volta para o topo rapidamente e clica em "Velocidade & Guia"
-    smooth_scroll(page, 0, duration_ms=550)
-    click_locator_smooth(page, '.nav-pill[data-view="speed"]', steps=22, pause_before=120)
+    # 9.4s: Volta para o topo rapidamente e clica em "Velocidade & Guia"
+    smooth_scroll(page, 0, duration_ms=480)
+    click_locator_smooth(page, '.nav-pill[data-view="speed"]', steps=20, pause_before=100)
     page.wait_for_selector("#btn-sim-race", timeout=15000)
-    page.wait_for_timeout(350)
+    page.wait_for_timeout(260)
 
-    # 15.6s: Centraliza perfeitamente o infográfico na tela
+    # 11.2s: Centraliza perfeitamente o infográfico do carrinho na tela
     card_y = page.evaluate(
         """() => {
             const el = document.querySelector(".explainer-card");
-            if (!el) return 180;
+            if (!el) return 200;
             const rect = el.getBoundingClientRect();
-            return Math.max(0, Math.round(window.scrollY + rect.top - 78));
+            return Math.max(0, Math.round(window.scrollY + rect.top - 72));
         }"""
     )
-    smooth_scroll(page, int(card_y), duration_ms=700)
-    wait_until(t0, 16.9, page)
+    smooth_scroll(page, int(card_y), duration_ms=600)
+    wait_until(t0, 12.0, page)
 
-    # 16.9s: Clica em "▶ Simular diferença ao vivo" e grava toda a corrida animada de 6s + resumo!
-    click_locator_smooth(page, "#btn-sim-race", steps=22, pause_before=140)
-    wait_until(t0, 27.2, page)
+    # 12.0s: Clica em "▶ Simular diferença ao vivo" e grava toda a corrida animada de 6s!
+    click_locator_smooth(page, "#btn-sim-race", steps=20, pause_before=120)
+    wait_until(t0, 19.2, page)
+
+    # 19.2s: Rola suavemente para revelar a faixa de Arquitetura em Alto Nível (#arch-band) logo abaixo do carrinho
+    arch_y = page.evaluate(
+        """() => {
+            const el = document.getElementById("arch-band");
+            if (!el) return 780;
+            const rect = el.getBoundingClientRect();
+            return Math.max(0, Math.round(window.scrollY + rect.top - 220));
+        }"""
+    )
+    smooth_scroll(page, int(arch_y), duration_ms=1100)
+    wait_until(t0, 26.2, page)
     return trim_start
 
 
@@ -428,7 +440,7 @@ def main() -> None:
     clips = [
         ("clip1_mapa_zoom", clip1_mapa_zoom, 25.5),
         ("clip2_datas_credito", clip2_datas_credito, 22.5),
-        ("clip3_gargalos_infografico", clip3_gargalos_infografico, 27.0),
+        ("clip3_gargalos_infografico", clip3_gargalos_infografico, 26.0),
     ]
     print("Iniciando gravação dos clipes reais em 1920x1080...", flush=True)
     for name, fn, dur in clips:

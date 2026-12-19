@@ -1668,6 +1668,200 @@ body {
 }
 .sim-verdict strong { color: #a7d7b8; }
 
+/* HIGH-LEVEL ARCHITECTURE BAND (INSIDE EXPLAINER CARD) */
+.arch-band {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.arch-band-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.arch-band-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.arch-plug-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--canopy-soft);
+  border: 1px solid var(--canopy-line);
+  color: var(--canopy);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.arch-row {
+  border-radius: 12px;
+  padding: 13px 15px 15px;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.arch-row-old {
+  background: #faf9f7;
+  border-color: #e4ddd7;
+}
+.arch-row-new {
+  background: #f4faf6;
+  border-color: var(--canopy-line);
+}
+.arch-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.4px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.arch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.arch-dot-old { background: var(--crimson); }
+.arch-dot-new { background: var(--canopy); }
+
+.arch-old-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+.arch-new-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+.arch-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  user-select: none;
+}
+.arch-arrow-new { color: var(--canopy); }
+
+.arch-node {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.arch-node-old {
+  border-color: #e6dad6;
+}
+.arch-node-result-old {
+  background: #fdf6f6;
+  border-color: var(--crimson-line);
+}
+.arch-node-new {
+  border-color: var(--canopy-line);
+}
+.arch-node-result-new {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #edf2ef;
+}
+.arch-step {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--canopy-soft);
+  color: var(--canopy);
+  border: 1px solid var(--canopy-line);
+}
+.arch-node-result-new .arch-step {
+  background: rgba(167, 215, 184, 0.16);
+  color: #a7d7b8;
+  border-color: rgba(167, 215, 184, 0.35);
+}
+.arch-node-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  padding-right: 28px;
+}
+.arch-node-result-old .arch-node-tag { color: var(--crimson); }
+.arch-node-result-new .arch-node-tag { color: #a7d7b8; }
+
+.arch-node strong {
+  font-family: var(--font-display);
+  font-size: 13.8px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.22;
+}
+.arch-node-result-old strong { color: var(--crimson); }
+.arch-node-result-new strong { color: #ffffff; }
+
+.arch-node p {
+  margin: 2px 0 0;
+  font-size: 11.6px;
+  line-height: 1.42;
+  color: var(--ink-mid);
+}
+.arch-node-result-new p { color: #d5e2da; }
+.arch-node-result-new p strong {
+  font-family: var(--font-body);
+  font-size: 11.6px;
+  color: #a7d7b8;
+}
+.arch-node p code {
+  font-family: var(--font-mono);
+  font-size: 10.6px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.arch-node-result-new p code {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+@media (max-width: 1080px) {
+  .arch-old-flow, .arch-new-flow {
+    grid-template-columns: 1fr;
+  }
+  .arch-arrow {
+    transform: rotate(90deg);
+    height: 16px;
+  }
+}
+
 @media (max-width: 960px) {
   .explainer-grid { grid-template-columns: 1fr; }
   .sim-steps { grid-template-columns: 1fr; }

@@ -1,6 +1,10 @@
-"""Gera narração v3 em português brasileiro natural, clara, persuasiva e 100% livre
-de sopa de siglas ou palavras inglesas mal pronunciadas, com legendas pontuadas
-e trilha ambiente suave (escala nacional: 27 UFs · 8,45M imóveis · 840M ha).
+"""Gera narração v5 em português brasileiro natural, clara, persuasiva e 100% livre
+de pronúncias truncadas de siglas ou termos em inglês, usando dois textos por cena:
+  - spoken_text: texto otimizado para pronúncia impecável no edge-tts (pt-BR-AntonioNeural)
+  - caption_text: texto técnico limpo para legendas na tela (GeoParquet ZSTD, DuckDB Spatial, etc.)
+
+Inclui explicação técnica em alto nível na cena do carrinho e na cena dedicada de arquitetura
+(por que o fluxo atual trava e como as 4 camadas do CAR-ZeroLoad entregam ~8.000x mais velocidade).
 """
 
 from __future__ import annotations
@@ -23,18 +27,23 @@ AUDIO_DIR = BASE / "assets" / "audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 VOICE = "pt-BR-AntonioNeural"
-RATE = "+15%"
+RATE = "+16%"
 FPS = 30
 
-# Texto 100% português fluido, enxuto (~165s), zero siglas/termos ingleses mal pronunciados
+# Cada cena tem spoken_text (fonética limpa pt-BR) e caption_text (grafia técnica correta na tela).
 SCENES: list[dict[str, str]] = [
     {
         "id": "01_dor",
         "chapter": "01 · O Desafio em Escala Nacional",
         "title": "8,45 Milhões de Imóveis que Travam no Acesso",
-        "text": (
+        "spoken_text": (
             "O Cadastro Ambiental Rural reúne oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados — "
-            "oitocentos e quarenta milhões de hectares vitais para o crédito rural e a fiscalização. "
+            "oitocentos e quarenta milhões de hectares. "
+            "Mas hoje, consultar uma única fazenda ainda trava pesquisadores, fiscais e bancos."
+        ),
+        "caption_text": (
+            "O Cadastro Ambiental Rural reúne 8,45 milhões de imóveis nas 27 UFs — "
+            "840 milhões de hectares. "
             "Mas hoje, consultar uma única fazenda ainda trava pesquisadores, fiscais e bancos."
         ),
     },
@@ -42,75 +51,137 @@ SCENES: list[dict[str, str]] = [
         "id": "02_diferencial",
         "chapter": "02 · O Salto Frente ao que Já Existe",
         "title": "O que o Governo Já Tem vs. Motor Zero Carga",
-        "text": (
-            "O governo já possui duas frentes: uma integração fechada para órgãos públicos conveniados, "
-            "com burocracia e consulta de um imóvel por vez; "
-            "e um portal público de pacotes por estado ou município, sem filtros antes de baixar, "
-            "carregando arquivos gigantes na memória e pressionando o servidor de mapas. "
-            "Nosso diferencial acopla direto à nuvem que o governo já usa: "
-            "organizamos todos os oito vírgula quarenta e cinco milhões de imóveis dos vinte e sete estados em blocos leves com zoom automático, "
-            "filtros por data, porte e sobreposição antes de baixar, "
-            "verificação bancária em lote sem expor CPF e link direto de auditoria oficial."
+        "spoken_text": (
+            "O governo já tem duas frentes: uma integração fechada para órgãos conveniados, um imóvel por vez; "
+            "e um portal público de pacotes por estado, sem filtros antes de baixar. "
+            "Nós acoplamos direto no armazenamento ésse três oficial, "
+            "entregando filtros instantâneos, lote bancário sem CPF e link oficial de auditoria."
+        ),
+        "caption_text": (
+            "O governo já tem duas frentes: integração fechada para órgãos conveniados (1 imóvel por vez) "
+            "e portal público de pacotes por estado, sem pré-filtros. "
+            "Nós acoplamos direto ao SeaweedFS S3 oficial: "
+            "filtros instantâneos, lote bancário (0 CPF) e link oficial de auditoria."
         ),
     },
     {
         "id": "03_demo_mapa",
         "chapter": "03 · Navegação Real no Mapa do Brasil",
         "title": "27 Estados, Zoom Suave, Satélite e Origem Oficial",
-        "text": (
+        "spoken_text": (
             "Veja ao vivo na escala do Brasil inteiro. "
             "Vinte e sete bolhas proporcionais reúnem os oito vírgula quarenta e cinco milhões de imóveis reais. "
             "Ao clicar em Mato Grosso, com duzentos e dezessete mil imóveis, o mapa dá zoom suave e desenha centenas de polígonos reais. "
             "Trocamos para satélite e abrimos o inspetor lateral: "
             "lá estão a nota de crédito verde, o código anônimo sem CPF e o link oficial de auditoria."
         ),
+        "caption_text": (
+            "Veja ao vivo na escala do Brasil inteiro. "
+            "27 bolhas proporcionais reúnem os 8,45 milhões de imóveis reais. "
+            "Ao clicar em Mato Grosso (217 mil imóveis), o mapa dá zoom suave e desenha centenas de polígonos reais. "
+            "Trocamos para satélite e abrimos o inspetor lateral: "
+            "nota de Crédito Verde, GeoID anônimo (0 CPF) e link oficial de auditoria."
+        ),
     },
     {
         "id": "04_demo_credito",
         "chapter": "04 · Filtros por Data & Crédito Verde",
         "title": "Recorte Instantâneo e Carteira Bancária sem CPF",
-        "text": (
+        "spoken_text": (
             "Um clique no filtro desde dois mil e vinte e quatro recorta o mapa em milissegundos antes de baixar qualquer arquivo. "
             "Na aba de crédito verde, bancos validam cinco imóveis reais de uma vez — da nota A, pronta para crédito, à nota D, bloqueada — "
             "com código anônimo dentro da Lei Geral de Proteção de Dados. "
             "Clicando em ver no mapa, a câmera voa direto para a fazenda."
         ),
+        "caption_text": (
+            "Um clique no filtro Desde 2024 recorta o mapa em milissegundos antes de baixar qualquer arquivo. "
+            "Na aba Crédito Verde, bancos validam 5 imóveis reais de uma vez — da Nota A (pronta) à Nota D (risco) — "
+            "com GeoID anônimo dentro da LGPD. "
+            "Clicando em Ver no mapa, a câmera voa direto para a fazenda."
+        ),
     },
     {
         "id": "05_demo_gargalos",
-        "chapter": "05 · Gargalos do CAR & Corrida ao Vivo",
-        "title": "Painel do Gestor Público + Simulação de Velocidade",
-        "text": (
-            "Para o Ministério da Gestão e o Serviço Florestal Brasileiro, o painel de gargalos mostra o retrato real: "
-            "oito milhões quatrocentos e cinquenta e três mil imóveis, seis vírgula vinte e sete milhões na fila há sete vírgula oitenta e nove anos em média, "
-            "mais de noventa e três por cento agricultura familiar. "
-            "E na simulação ao vivo, enquanto o fluxo atual trava em dois vírgula dezesseis gigabytes e trinta minutos, "
-            "o motor Zero Carga entrega cento e quinze kilobytes em zero vírgula dois segundos."
+        "chapter": "05 · Gargalos do CAR & Por que Antes Travava",
+        "title": "Painel do Gestor Público + Corrida ao Vivo",
+        "spoken_text": (
+            "No painel de gargalos para o Ministério da Gestão e o Serviço Florestal: "
+            "oito vírgula quarenta e cinco milhões de imóveis, seis vírgula vinte e sete milhões na fila há quase oito anos, "
+            "noventa e três por cento agricultura familiar. "
+            "E na corrida ao vivo, veja por que o modelo atual trava em dois gigabytes e trinta minutos: "
+            "ele ainda depende de chamadas pesadas no Géo Sérver e carrega o arquivo inteiro do estado na memória do servidor, "
+            "sem fatiamento colunar nem índice espacial."
+        ),
+        "caption_text": (
+            "No painel de gargalos para MGI e SFB: "
+            "8,45 milhões de imóveis, 6,27 milhões na fila há 7,89 anos, "
+            "93,6% agricultura familiar. "
+            "Na corrida ao vivo, veja por que o fluxo atual trava em 2,16 GB e 30 min: "
+            "ele ainda chama o GeoServer WFS e carrega o arquivo estadual inteiro na RAM (byte[]), "
+            "sem fatiamento colunar nem índice espacial."
+        ),
+    },
+    {
+        "id": "05b_arquitetura",
+        "chapter": "06 · Arquitetura em Alto Nível (4 Camadas)",
+        "title": "Como o CAR-ZeroLoad Fica ~8.000× Mais Rápido",
+        "spoken_text": (
+            "Para entregar cento e quinze kilobytes em zero vírgula dois segundos, "
+            "usamos uma arquitetura em quatro camadas sobre o armazenamento ésse três do governo. "
+            "Primeiro: arquivos colunares Geo Parquê nos vinte e sete estados, "
+            "reduzindo o Brasil inteiro de quatorze vírgula seis para três vírgula quatro gigabytes. "
+            "Segundo: índice espacial por blocos com leitura parcial por faixa de bytes, "
+            "pulando noventa e nove vírgula noventa e nove por cento do arquivo. "
+            "Terceiro: motor espacial Dâck Dê Bê com cache inteligente em memória e simplificação no servidor. "
+            "Quarto: padrão aberto Ó Gê Cê com código anônimo sem CPF."
+        ),
+        "caption_text": (
+            "Para entregar 115 KB em 0,2 s, "
+            "usamos uma arquitetura em 4 camadas sobre o SeaweedFS S3 do governo. "
+            "1º: GeoParquet ZSTD colunar nas 27 UFs — "
+            "Brasil inteiro de 14,6 GB para 3,4 GB. "
+            "2º: Índice BBOX (Row-Group Pruning) com HTTP Range, "
+            "pulando 99,99% dos blocos. "
+            "3º: DuckDB Spatial + Cache LRU + simplificação (Canvas). "
+            "4º: OGC API Features e GeoID anônimo (LGPD, 0 CPF)."
         ),
     },
     {
         "id": "06_benchmarks",
-        "chapter": "06 · Resultados na Escala Brasil",
-        "title": "Quase 8.000× Mais Rápido · Todo o Brasil em 3,4 GB",
-        "text": (
-            "Os testes nos vinte e sete estados provam o salto. "
-            "Em Minas Gerais, uma consulta caiu de dois gigabytes e trinta minutos "
-            "para cento e quinze kilobytes em duzentos e trinta e dois milissegundos — "
-            "noventa e nove vírgula noventa e nove por cento menos tráfego, quase oito mil vezes mais rápido. "
-            "Busca por ponto em Mato Grosso: sessenta e um milissegundos, cinco mil e quinhentas vezes mais rápida. "
-            "Carteira de cinquenta fazendas: duzentos e quarenta milissegundos, nove mil e duzentas vezes mais rápida, zero CPFs expostos. "
-            "Todo o Brasil em apenas três vírgula quatro gigabytes."
+        "chapter": "07 · Resultados na Escala Brasil",
+        "title": "Quase 8.000× Mais Rápido · 40 Acessos em 0,8 s",
+        "spoken_text": (
+            "Os testes comprovam o salto na escala nacional. "
+            "Em Minas Gerais, caiu para cento e quinze kilobytes em duzentos e trinta e dois milissegundos — "
+            "quase oito mil vezes mais rápido. "
+            "Busca por ponto em Mato Grosso: sessenta e um milissegundos. "
+            "Carteira de cinquenta fazendas: duzentos e quarenta milissegundos, "
+            "nove mil e duzentas vezes mais rápida, zero CPF. "
+            "E quarenta consultas simultâneas em zero vírgula oito segundo."
+        ),
+        "caption_text": (
+            "Os testes comprovam o salto na escala nacional. "
+            "Em Minas Gerais: 115 KB em 232 ms — "
+            "7.905× mais rápido (-99,99% tráfego). "
+            "Busca por ponto em Mato Grosso: 61 ms (5.568×). "
+            "Carteira de 50 fazendas: 240 ms, "
+            "9.197× mais rápida, 0 CPF. "
+            "E 40 consultas simultâneas em 0,8 s."
         ),
     },
     {
         "id": "07_escala",
-        "chapter": "07 · Bem Público Digital Pronto para Escalar",
-        "title": "Código Aberto, Gratuito e Acoplável ao Governo",
-        "text": (
-            "Cem por cento código aberto e gratuito, pronto para acoplar à nuvem oficial do governo. "
+        "chapter": "08 · Bem Público Digital Pronto para Escalar",
+        "title": "Código Aberto GPL-3.0, Gratuito e Acoplável ao Governo",
+        "spoken_text": (
+            "Cem por cento código aberto e gratuito, plugável na nuvem oficial do governo. "
             "Já no ar com os vinte e sete estados e oitocentos e quarenta milhões de hectares, "
-            "o motor Zero Carga leva velocidade, transparência e privacidade ao Cadastro Ambiental Rural do Brasil e do mundo como Bem Público Digital. "
-            "Teste ao vivo agora."
+            "como Bem Público Digital. Teste ao vivo agora."
+        ),
+        "caption_text": (
+            "100% código aberto GPL-3.0 e gratuito, plugável ao SeaweedFS S3 oficial do governo. "
+            "Já no ar com as 27 UFs e 840 milhões de hectares, "
+            "como Bem Público Digital. Teste ao vivo agora."
         ),
     },
 ]
@@ -127,8 +198,14 @@ def _get_duration_sec(path: Path) -> float:
     raise RuntimeError(f"Could not read duration for {path}")
 
 
-def _make_clean_captions(text: str, duration_s: float, max_chars: int = 76) -> list[dict[str, Any]]:
-    raw_parts = re.split(r"(?<=[.!?;:])\s+|(?<=—)\s+|(?<=,)\s+", text.strip())
+def _split_sentences(text: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
+
+
+def _split_long_caption(text: str, max_chars: int = 86) -> list[str]:
+    if len(text) <= max_chars:
+        return [text]
+    raw_parts = re.split(r"(?<=[;:])\s+|(?<=—)\s+|(?<=,)\s+", text.strip())
     chunks: list[str] = []
     buf = ""
     for part in raw_parts:
@@ -139,28 +216,55 @@ def _make_clean_captions(text: str, duration_s: float, max_chars: int = 76) -> l
             buf = f"{buf} {part}".strip() if buf else part
     if buf:
         chunks.append(buf)
+    return chunks
 
-    total_chars = sum(len(c) for c in chunks)
+
+def _make_clean_captions(
+    caption_text: str,
+    duration_s: float,
+    spoken_text: str | None = None,
+    max_chars: int = 86,
+) -> list[dict[str, Any]]:
+    cap_sents = _split_sentences(caption_text)
+    spk_sents = _split_sentences(spoken_text) if spoken_text else cap_sents
+
+    if len(cap_sents) == len(spk_sents) and len(cap_sents) > 0:
+        weights = [max(1, len(s)) for s in spk_sents]
+    else:
+        weights = [max(1, len(s)) for s in cap_sents]
+
+    total_w = sum(weights)
     cur = 0.0
     caps: list[dict[str, Any]] = []
-    for c in chunks:
-        seg = duration_s * (len(c) / max(1, total_chars))
-        caps.append({"start": round(cur, 3), "end": round(cur + seg, 3), "text": c})
-        cur += seg
+    for cap_s, w in zip(cap_sents, weights):
+        sent_dur = duration_s * (w / max(1, total_w))
+        sub_chunks = _split_long_caption(cap_s, max_chars=max_chars)
+        sub_total = sum(len(c) for c in sub_chunks)
+        for c in sub_chunks:
+            seg = sent_dur * (len(c) / max(1, sub_total))
+            caps.append({"start": round(cur, 3), "end": round(cur + seg, 3), "text": c})
+            cur += seg
     return caps
 
 
 async def synth_scene(scene: dict[str, str]) -> dict[str, Any]:
     out_mp3 = AUDIO_DIR / f"{scene['id']}.mp3"
-    comm = edge_tts.Communicate(scene["text"], voice=VOICE, rate=RATE)
+    spoken = scene["spoken_text"]
+    caption = scene["caption_text"]
+    comm = edge_tts.Communicate(spoken, voice=VOICE, rate=RATE)
     await comm.save(str(out_mp3))
     dur = _get_duration_sec(out_mp3)
-    captions = _make_clean_captions(scene["text"], dur)
+    captions = _make_clean_captions(caption, dur, spoken_text=spoken)
     return {
-        **scene,
+        "id": scene["id"],
+        "chapter": scene["chapter"],
+        "title": scene["title"],
+        "spoken_text": spoken,
+        "caption_text": caption,
+        "text": caption,
         "audio_file": f"audio/{scene['id']}.mp3",
         "duration_s": round(dur, 3),
-        "pad_after_s": 0.35,
+        "pad_after_s": 0.28,
         "captions": captions,
     }
 
@@ -226,11 +330,11 @@ async def main() -> None:
 
     total_s = round(cursor_s + 0.5, 2)
     total_frames = int(round(total_s * FPS))
-    print(f"\nDuração total do vídeo v3: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
-    if total_s >= 179.0:
-        raise RuntimeError(f"ALERTA: vídeo passou de 3min ({total_s:.2f}s)!")
-    if total_s < 155.0 or total_s > 175.0:
-        print(f"AVISO: alvo é 155s..175s, atual = {total_s:.2f}s")
+    print(f"\nDuração total do vídeo v5: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
+    if total_s >= 178.0:
+        raise RuntimeError(f"ALERTA: vídeo passou de 178s ({total_s:.2f}s)!")
+    if total_s < 160.0 or total_s > 175.0:
+        print(f"AVISO: alvo é 165s..174s, atual = {total_s:.2f}s")
 
     bgm_path = AUDIO_DIR / "bgm.wav"
     generate_ambient_bgm(total_s, bgm_path)
@@ -247,7 +351,7 @@ async def main() -> None:
     (BASE / "assets" / "timeline.json").write_text(
         json.dumps(timeline, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print("timeline.json v3 salvo com sucesso!")
+    print("timeline.json v5 salvo com sucesso!")
 
 
 if __name__ == "__main__":

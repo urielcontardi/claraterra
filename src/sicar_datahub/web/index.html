@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261219c" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261219d" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
@@ -618,6 +618,81 @@
             Clique em <strong>“▶ Simular diferença ao vivo”</strong> para assistir à corrida passo a passo.
           </div>
         </div>
+
+        <!-- HIGH-LEVEL ARCHITECTURE BREAKDOWN (WHY IT WAS SLOW VS 4-LAYER STACK) -->
+        <div class="arch-band" id="arch-band" aria-label="Arquitetura em alto nível do CAR-ZeroLoad">
+          <div class="arch-band-head">
+            <div>
+              <span class="kicker">Arquitetura em alto nível · Por que fica ~8.000× mais rápido</span>
+              <h4 class="arch-band-title">Por que o fluxo atual trava e como as 4 camadas do CAR-ZeroLoad resolvem</h4>
+            </div>
+            <span class="arch-plug-pill mono">GPL-3.0 · Plugável direto no SeaweedFS S3 oficial</span>
+          </div>
+
+          <!-- Row 1: Why today is slow -->
+          <div class="arch-row arch-row-old">
+            <div class="arch-row-label">
+              <span class="arch-dot arch-dot-old"></span>
+              <span>Por que hoje é lento</span>
+            </div>
+            <div class="arch-old-flow">
+              <div class="arch-node arch-node-old">
+                <span class="arch-node-tag mono">Gargalo 1 · S3 Monolítico</span>
+                <strong>Arquivo completo por estado</strong>
+                <p>CSV e GeoPackage pré-gerados por UF sem fatiamento colunar nem índice espacial por blocos.</p>
+              </div>
+              <span class="arch-arrow" aria-hidden="true">→</span>
+              <div class="arch-node arch-node-old">
+                <span class="arch-node-tag mono">Gargalo 2 · RAM + WFS</span>
+                <strong>Heap JVM + GeoServer WFS</strong>
+                <p>Carrega o arquivo estadual inteiro na memória RAM (<code>byte[]</code>) e dispara consultas WFS pesadas (<code>countFeatures</code>).</p>
+              </div>
+              <span class="arch-arrow" aria-hidden="true">→</span>
+              <div class="arch-node arch-node-old arch-node-result-old">
+                <span class="arch-node-tag mono">Resultado em MG</span>
+                <strong>2,16 GB trafegados (~30 min)</strong>
+                <p>Mesmo para consultar 1 fazenda ou um recorte simples, trafega o estado inteiro sem pré-filtro.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: How CAR-ZeroLoad solves it (4 layers) -->
+          <div class="arch-row arch-row-new">
+            <div class="arch-row-label">
+              <span class="arch-dot arch-dot-new"></span>
+              <span>Como o CAR-ZeroLoad resolve (4 camadas)</span>
+            </div>
+            <div class="arch-new-flow">
+              <div class="arch-node arch-node-new">
+                <span class="arch-step mono">01</span>
+                <span class="arch-node-tag mono">Object Storage Oficial</span>
+                <strong>SeaweedFS S3</strong>
+                <p>Acopla direto ao bucket S3 já usado pelo governo (RER-DSP), sem criar sistema paralelo.</p>
+              </div>
+              <span class="arch-arrow arch-arrow-new" aria-hidden="true">→</span>
+              <div class="arch-node arch-node-new">
+                <span class="arch-step mono">02</span>
+                <span class="arch-node-tag mono">Formato Colunar</span>
+                <strong>GeoParquet ZSTD (27 UFs)</strong>
+                <p>Particionado por estado; compacta 8,45M imóveis (Brasil todo) de ~14,6&nbsp;GB para <strong>3,4&nbsp;GB</strong>.</p>
+              </div>
+              <span class="arch-arrow arch-arrow-new" aria-hidden="true">→</span>
+              <div class="arch-node arch-node-new">
+                <span class="arch-step mono">03</span>
+                <span class="arch-node-tag mono">Leitura Parcial S3</span>
+                <strong>Índice BBOX + HTTP Range</strong>
+                <p>Ordenação espacial e <em>Row-Group Pruning</em> pulam <strong>99,99%</strong> dos blocos — lê só os KB exatos.</p>
+              </div>
+              <span class="arch-arrow arch-arrow-new" aria-hidden="true">→</span>
+              <div class="arch-node arch-node-new arch-node-result-new">
+                <span class="arch-step mono">04</span>
+                <span class="arch-node-tag mono">Motor + API Aberta</span>
+                <strong>DuckDB + Cache LRU + OGC</strong>
+                <p>Motor C++ vetorizado, simplificação (<code>Canvas</code>), OGC API e GeoID (0&nbsp;CPF): <strong>115&nbsp;KB em 0,2&nbsp;s</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div id="bench-cards" class="bench-cards"></div>
@@ -642,6 +717,6 @@
     </div>
   </section>
 
-  <script src="/static/app.js?v=20261219c"></script>
+  <script src="/static/app.js?v=20261219d"></script>
 </body>
 </html>

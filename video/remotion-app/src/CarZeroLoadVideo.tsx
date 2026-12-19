@@ -17,6 +17,7 @@ import {
   Scene03DemoMapa,
   Scene04DemoCredito,
   Scene05DemoGargalos,
+  Scene05bArquitetura,
   Scene06Benchmarks,
   Scene07Escala,
 } from "./scenes";
@@ -35,6 +36,7 @@ const SCENE_MAP: Record<string, React.FC> = {
   "03_demo_mapa": Scene03DemoMapa,
   "04_demo_credito": Scene04DemoCredito,
   "05_demo_gargalos": Scene05DemoGargalos,
+  "05b_arquitetura": Scene05bArquitetura,
   "06_benchmarks": Scene06Benchmarks,
   "07_escala": Scene07Escala,
 };
