@@ -9,6 +9,49 @@ const CLUSTER_COLORS = ["#166534", "#0284c7", "#d97706", "#7c3aed", "#dc2626"];
 const SICAR_PORTAL_URL = "https://consulta.car.gov.br/";
 const SICAR_WFS_BASE_URL = "https://geoserver.car.gov.br/geoserver/sicar/wfs";
 const SOURCE_COOP_URL = "https://source.coop/tristangruppwri/cadastral";
+const DATASET_MAX_DATE = "2026-07-01";
+
+function formatIsoDate(dateObj) {
+  const y = dateObj.getUTCFullYear();
+  const m = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getPresetRefDate() {
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const capped = todayIso > DATASET_MAX_DATE ? DATASET_MAX_DATE : todayIso;
+  return new Date(`${capped}T00:00:00Z`);
+}
+
+function applyDatePreset(preset) {
+  const sinceEl = document.getElementById("f-updated-since");
+  const beforeEl = document.getElementById("f-updated-before");
+  if (!sinceEl || !beforeEl) return;
+
+  const ref = getPresetRefDate();
+  if (preset === "30d") {
+    const start = new Date(ref.getTime());
+    start.setUTCDate(start.getUTCDate() - 30);
+    sinceEl.value = formatIsoDate(start);
+    beforeEl.value = formatIsoDate(ref);
+  } else if (preset === "1y") {
+    const start = new Date(ref.getTime());
+    start.setUTCFullYear(start.getUTCFullYear() - 1);
+    sinceEl.value = formatIsoDate(start);
+    beforeEl.value = formatIsoDate(ref);
+  } else if (preset === "2024") {
+    sinceEl.value = "2024-01-01";
+    beforeEl.value = "";
+  }
+
+  document.querySelectorAll(".date-pill").forEach((b) => {
+    b.classList.toggle("active", b.dataset.datePreset === preset);
+  });
+  document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+  document.getElementById("nl-banner").classList.add("hidden");
+  runMapSearch(false);
+}
 
 function buildSicarWfsUrl(uf, codImovel) {
   const ufLower = String(uf || String(codImovel || "").slice(0, 2)).trim().toLowerCase();
@@ -150,6 +193,8 @@ function getFilterParams(useMapBbox = false) {
     has_overlap: "f-overlap",
     municipio: "f-municipio",
     max_mf: "f-max-mf",
+    updated_since: "f-updated-since",
+    updated_before: "f-updated-before",
   };
   Object.entries(fields).forEach(([k, id]) => {
     const v = document.getElementById(id).value.trim();
@@ -398,6 +443,9 @@ async function runNaturalQuery(question) {
     document.getElementById("f-max-mf").value = f.max_mf ?? "";
     document.getElementById("f-overlap").value =
       f.has_overlap === true ? "true" : f.has_overlap === false ? "false" : "";
+    document.getElementById("f-updated-since").value = f.updated_since || "";
+    document.getElementById("f-updated-before").value = f.updated_before || "";
+    document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
     runMapSearch(false);
   }
 }
@@ -405,9 +453,10 @@ async function runNaturalQuery(question) {
 function applyScenario(key) {
   document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.scenario === key));
   document.getElementById("nl-banner").classList.add("hidden");
-  ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf"].forEach(
+  ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf", "f-updated-since", "f-updated-before"].forEach(
     (id) => (document.getElementById(id).value = "")
   );
+  document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
 
   if (key === "amapa-overlap") {
     document.getElementById("f-uf").value = "AP";
@@ -626,6 +675,154 @@ async function loadSpeedView() {
     .join("");
 }
 
+let simRafId = null;
+
+function setSimStep(activeNum) {
+  document.querySelectorAll("[data-sim-step]").forEach((el) => {
+    const n = Number(el.dataset.simStep);
+    el.classList.toggle("active", n === activeNum);
+    el.classList.toggle("done", n < activeNum);
+  });
+}
+
+function runInfographicSimulation() {
+  if (simRafId !== null) {
+    cancelAnimationFrame(simRafId);
+    simRafId = null;
+  }
+
+  const btn = document.getElementById("btn-sim-race");
+  const laneOld = document.getElementById("lane-old");
+  const laneNew = document.getElementById("lane-new");
+  const truck = document.getElementById("sim-truck-group");
+  const packet = document.getElementById("sim-packet-group");
+  const oldBar = document.getElementById("sim-old-bar");
+  const newBar = document.getElementById("sim-new-bar");
+  const oldStatus = document.getElementById("sim-old-status");
+  const newStatus = document.getElementById("sim-new-status");
+  const oldMetric = document.getElementById("sim-old-metric");
+  const newMetric = document.getElementById("sim-new-metric");
+  const verdict = document.getElementById("sim-verdict");
+  const rcpts = [
+    document.getElementById("sim-rcpt-1"),
+    document.getElementById("sim-rcpt-2"),
+    document.getElementById("sim-rcpt-3"),
+  ].filter(Boolean);
+
+  if (!btn || !truck || !packet) return;
+
+  btn.classList.add("is-running");
+  btn.textContent = "⏳ Simulando corrida...";
+  laneOld.classList.add("is-simulating");
+  laneOld.classList.remove("sim-stalled");
+  laneNew.classList.remove("sim-done");
+  rcpts.forEach((r) => r.classList.remove("delivered"));
+
+  truck.setAttribute("transform", "translate(0, 0)");
+  packet.setAttribute("transform", "translate(0, 0)");
+  oldBar.style.width = "1%";
+  newBar.style.width = "0%";
+  oldStatus.textContent = "Entrando na fila do GeoServer / SICAR...";
+  newStatus.textContent = "Localizando bloco exato no índice em nuvem...";
+  oldMetric.textContent = "0 MB / 2.160 MB";
+  newMetric.textContent = "0 KB · 0,0 s";
+  setSimStep(1);
+  verdict.innerHTML =
+    "<strong>Passo 1:</strong> O mesmo pedido saiu agora — consultar <strong>1 fazenda</strong> e validar Crédito Verde.";
+
+  const totalDurationMs = 6000;
+  const newFinishMs = 420;
+  const startTime = performance.now();
+  let step2Done = false;
+  let step3Done = false;
+
+  function tick(now) {
+    const elapsed = now - startTime;
+    const tNorm = Math.min(1, elapsed / totalDurationMs);
+
+    // LADO B: CAR-ZeroLoad finishes almost instantaneously (0,2s visualizados em 0,42s suaves)
+    const pNew = Math.min(1, elapsed / newFinishMs);
+    const easedNew = 1 - Math.pow(1 - pNew, 3);
+    packet.setAttribute("transform", `translate(${(easedNew * 76).toFixed(1)}, 0)`);
+    newBar.style.width = `${Math.max(4, Math.round(easedNew * 100))}%`;
+
+    if (pNew < 1) {
+      const kb = Math.round(easedNew * 115);
+      const sec = (easedNew * 0.2).toFixed(2).replace(".", ",");
+      newMetric.textContent = `${kb} KB · ${sec} s`;
+    } else if (!step2Done) {
+      step2Done = true;
+      laneNew.classList.add("sim-done");
+      newMetric.textContent = "115 KB · 0,2 s ✓";
+      newStatus.textContent = "Entregue! Pesquisador, banco (0 CPF) e gestor já receberam.";
+      rcpts.forEach((r, idx) => {
+        setTimeout(() => r.classList.add("delivered"), idx * 70);
+      });
+      setSimStep(2);
+      verdict.innerHTML =
+        "<strong>Passo 2 (0,2s):</strong> O <strong>CAR-ZeroLoad já terminou!</strong> Entregou só os <strong>115 KB</strong> da fazenda exata (sem expor CPF), enquanto o fluxo tradicional mal saiu do lugar.";
+    } else {
+      const doneAgo = ((elapsed - newFinishMs) / 1000).toFixed(1).replace(".", ",");
+      newStatus.textContent = `Concluído há ${doneAgo}s — análise já finalizada.`;
+    }
+
+    // LADO A: Fluxo Tradicional (2,16 GB / 30 min) crawls & stalls in queue
+    let truckX = 0;
+    let barPct = 1;
+    let mbDownloaded = 0;
+    if (elapsed < 700) {
+      truckX = 0;
+      barPct = 1.5;
+      mbDownloaded = 0;
+      oldStatus.textContent = "Na fila do GeoServer (servidor sobrecarregado)...";
+    } else if (elapsed < 2600) {
+      const seg = (elapsed - 700) / 1900;
+      truckX = seg * 26;
+      barPct = 1.5 + seg * 5.5;
+      mbDownloaded = Math.round(seg * 42);
+      oldStatus.textContent = "Baixando estado inteiro (milhares de fazendas extras)...";
+    } else if (elapsed < 4000) {
+      // Stalled jitter in queue
+      const jitter = Math.sin(elapsed * 0.03) * 1.4;
+      truckX = 26 + jitter;
+      barPct = 7;
+      mbDownloaded = 42;
+      laneOld.classList.add("sim-stalled");
+      oldStatus.textContent = "⚠ Travado na fila do servidor — conexão congestionada";
+    } else {
+      const seg = (elapsed - 4000) / 2000;
+      truckX = 26 + seg * 20;
+      barPct = 7 + seg * 4.5;
+      mbDownloaded = 42 + Math.round(seg * 44);
+      oldStatus.textContent = "Ainda baixando arquivo estadual gigante (~29 min restantes)...";
+    }
+
+    truck.setAttribute("transform", `translate(${truckX.toFixed(1)}, 0)`);
+    oldBar.style.width = `${barPct.toFixed(1)}%`;
+    oldMetric.textContent = `${mbDownloaded} MB / 2.160 MB`;
+
+    if (elapsed >= 2200 && !step3Done) {
+      step3Done = true;
+      setSimStep(3);
+      verdict.innerHTML =
+        "<strong>Passo 3:</strong> Você já abriu o mapa e aprovou o crédito — e o fluxo tradicional ainda baixou menos de <strong>4%</strong> dos <strong>2,16 GB</strong> do estado (faltam ~29 min).";
+    }
+
+    if (tNorm < 1) {
+      simRafId = requestAnimationFrame(tick);
+    } else {
+      simRafId = null;
+      laneOld.classList.remove("is-simulating");
+      btn.classList.remove("is-running");
+      btn.textContent = "↻ Simular diferença novamente";
+      verdict.innerHTML =
+        "<strong>Resumo da corrida:</strong> O CAR-ZeroLoad trafegou <strong>19.000× menos dados</strong> (115 KB vs 2,16 GB) e respondeu <strong>9.000× mais rápido</strong> (0,2s vs ~30 min), usando o armazenamento em nuvem que o governo já tem.";
+    }
+  }
+
+  simRafId = requestAnimationFrame(tick);
+}
+
 async function runLiveBenchmarkNow() {
   const el = document.getElementById("live-bench-result");
   el.classList.remove("hidden");
@@ -684,12 +881,25 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-bbox").addEventListener("click", () => runMapSearch(true));
   document.getElementById("btn-reset").addEventListener("click", () => {
     document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
     document.getElementById("nl-banner").classList.add("hidden");
     document.getElementById("nl-input").value = "";
-    ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf"].forEach(
+    ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf", "f-updated-since", "f-updated-before"].forEach(
       (id) => (document.getElementById(id).value = "")
     );
     runMapSearch(false);
+  });
+
+  document.querySelectorAll(".date-pill").forEach((btn) => {
+    btn.addEventListener("click", () => applyDatePreset(btn.dataset.datePreset));
+  });
+  ["f-updated-since", "f-updated-before"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("change", () => {
+        document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
+      });
+    }
   });
   document.getElementById("f-colorby").addEventListener("change", () => renderPolygons(lastItems));
   document.getElementById("btn-close-insp").addEventListener("click", () => {
@@ -716,6 +926,12 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("tl-uf").addEventListener("change", loadBottlenecksView);
   document.getElementById("btn-live-bench").addEventListener("click", runLiveBenchmarkNow);
+  const simBtn = document.getElementById("btn-sim-race");
+  if (simBtn) simBtn.addEventListener("click", runInfographicSimulation);
+  ["sim-rcpt-1", "sim-rcpt-2", "sim-rcpt-3"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("delivered");
+  });
 
   // Carrega metadados nacionais (todas as UFs) e cenário inicial no DF
   initNationalMetadata().then(() => runMapSearch(false));

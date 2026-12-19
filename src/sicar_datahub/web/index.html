@@ -136,6 +136,24 @@
               <input id="f-max-mf" type="number" step="0.5" placeholder="4 = familiar" />
             </label>
           </div>
+          <div class="date-filter-block">
+            <div class="date-filter-head">
+              <span class="date-filter-label">Período de atualização</span>
+              <div class="date-quick-pills" role="group" aria-label="Atalhos de período de atualização">
+                <button type="button" class="date-pill" data-date-preset="30d">Últimos 30 dias</button>
+                <button type="button" class="date-pill" data-date-preset="1y">Último ano</button>
+                <button type="button" class="date-pill" data-date-preset="2024">Desde 2024</button>
+              </div>
+            </div>
+            <div class="date-input-row">
+              <label>Atualizado de
+                <input id="f-updated-since" type="date" />
+              </label>
+              <label>Até
+                <input id="f-updated-before" type="date" />
+              </label>
+            </div>
+          </div>
           <div class="filter-actions">
             <button id="btn-apply" class="btn-primary">Aplicar no mapa</button>
             <button id="btn-bbox" class="btn-subtle" title="Consultar somente a área visível na tela">Área visível</button>
@@ -368,6 +386,229 @@
       </div>
 
       <div id="live-bench-result" class="live-bench-banner hidden"></div>
+
+      <!-- INTERACTIVE VISUAL INFOGRAPHIC FOR NON-TECHNICAL AUDIENCES -->
+      <section class="explainer-card" aria-label="Comparativo visual: Fluxo atual vs CAR-ZeroLoad">
+        <div class="explainer-head">
+          <div>
+            <span class="kicker">Entenda em 5 segundos</span>
+            <h3 class="explainer-title">Como é hoje vs. Com o CAR-ZeroLoad</h3>
+            <p class="explainer-sub">
+              A diferença entre baixar um estado inteiro para olhar uma única fazenda ou receber só o pedaço exato que você pediu.
+            </p>
+          </div>
+          <button type="button" id="btn-sim-race" class="btn-primary explainer-cta">
+            ▶ Simular diferença ao vivo
+          </button>
+        </div>
+
+        <div class="explainer-grid">
+          <!-- LADO A: HOJE (FLUXO TRADICIONAL) -->
+          <article class="explainer-lane lane-old" id="lane-old">
+            <div class="lane-top">
+              <span class="lane-badge badge-old">Hoje · Fluxo Tradicional</span>
+              <span class="lane-stat mono stat-old">2,16 GB · 30 min</span>
+            </div>
+            <h4 class="lane-headline">“Para consultar 1 fazenda, você precisa baixar o estado inteiro.”</h4>
+
+            <div class="lane-stage" aria-hidden="true">
+              <svg class="lane-svg" viewBox="0 0 460 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0.75" y="0.75" width="458.5" height="154.5" rx="11.25" fill="#fdf6f6" stroke="#f2d5d5" stroke-width="1.5"/>
+                <!-- Subtle cartographic grid -->
+                <path d="M92 1v154M184 1v154M276 1v154M368 1v154M1 52h458M1 104h458" stroke="#f6e3e3" stroke-width="1"/>
+
+                <!-- Overloaded GeoServer / SICAR -->
+                <g id="sim-server-overload">
+                  <rect x="14" y="26" width="104" height="96" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+                  <rect x="24" y="43" width="84" height="13" rx="3" fill="#fee2e2" stroke="#fca5a5"/>
+                  <circle cx="33" cy="49.5" r="2.8" fill="#dc2626" class="led-blink"/>
+                  <line x1="42" y1="49.5" x2="98" y2="49.5" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+
+                  <rect x="24" y="60" width="84" height="13" rx="3" fill="#fee2e2" stroke="#fca5a5"/>
+                  <circle cx="33" cy="66.5" r="2.8" fill="#dc2626" class="led-blink"/>
+                  <line x1="42" y1="66.5" x2="98" y2="66.5" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+
+                  <rect x="24" y="77" width="84" height="13" rx="3" fill="#fee2e2" stroke="#fca5a5"/>
+                  <circle cx="33" cy="83.5" r="2.8" fill="#dc2626" class="led-blink"/>
+                  <line x1="42" y1="83.5" x2="98" y2="83.5" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+
+                  <rect x="23" y="16" width="86" height="18" rx="9" fill="#b91c1c"/>
+                  <text x="66" y="28" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">FILA CHEIA</text>
+
+                  <text x="66" y="105" text-anchor="middle" fill="#991b1b" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="700">GeoServer / SICAR</text>
+                  <text x="66" y="116" text-anchor="middle" fill="#b91c1c" font-family="DM Sans, sans-serif" font-size="8.2" font-weight="600">sobrecarregado</text>
+                </g>
+
+                <!-- Road & queue sign -->
+                <line x1="122" y1="108" x2="352" y2="108" stroke="#e5b8b8" stroke-width="2" stroke-dasharray="6 5"/>
+                <g id="sim-queue-badge">
+                  <rect x="256" y="20" width="86" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+                  <text x="299" y="33" text-anchor="middle" fill="#92400e" font-family="DM Sans, sans-serif" font-size="9" font-weight="700">⚠ Trava na fila</text>
+                </g>
+
+                <!-- Giant 2,16 GB Truck / Cargo Block -->
+                <g id="sim-truck-group" class="sim-truck">
+                  <rect x="128" y="50" width="88" height="48" rx="7" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.4"/>
+                  <text x="172" y="72" text-anchor="middle" fill="#ffffff" font-family="Bricolage Grotesque, sans-serif" font-size="14.5" font-weight="800">2,16 GB</text>
+                  <text x="172" y="86" text-anchor="middle" fill="#fecaca" font-family="JetBrains Mono, monospace" font-size="7.6" font-weight="600">ESTADO INTEIRO</text>
+                  <rect x="216" y="64" width="22" height="34" rx="4" fill="#991b1b"/>
+                  <rect x="222" y="69" width="12" height="11" rx="2" fill="#fee2e2"/>
+                  <circle cx="146" cy="101" r="6.8" fill="#0f241c"/>
+                  <circle cx="146" cy="101" r="2.6" fill="#fca5a5"/>
+                  <circle cx="196" cy="101" r="6.8" fill="#0f241c"/>
+                  <circle cx="196" cy="101" r="2.6" fill="#fca5a5"/>
+                  <circle cx="226" cy="101" r="6.8" fill="#0f241c"/>
+                  <circle cx="226" cy="101" r="2.6" fill="#fca5a5"/>
+                </g>
+
+                <!-- Waiting User -->
+                <rect x="356" y="34" width="90" height="88" rx="10" fill="#ffffff" stroke="#e2c7c7" stroke-width="1.4"/>
+                <path d="M392 49h18M392 75h18M395 49c0 8 6 10 6 13s-6 5-6 13M407 49c0 8-6 10-6 13s6 5 6 13" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="401" y="95" text-anchor="middle" fill="#0f241c" font-family="DM Sans, sans-serif" font-size="10" font-weight="700">Usuário espera</text>
+                <text x="401" y="109" text-anchor="middle" fill="#b91c1c" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">~30 min</text>
+
+                <text x="230" y="143" text-anchor="middle" fill="#991b1b" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="600">Baixa centenas de milhares de fazendas que você não pediu</text>
+              </svg>
+            </div>
+
+            <div class="race-track-wrap">
+              <div class="race-meta">
+                <span class="race-label" id="sim-old-status">Aguardando fila do GeoServer / SICAR...</span>
+                <span class="mono race-clock stat-old" id="sim-old-metric">2,16 GB · 30 min</span>
+              </div>
+              <div class="race-bar">
+                <div class="race-fill fill-old" id="sim-old-bar" style="width: 14%"></div>
+              </div>
+            </div>
+
+            <ul class="lane-points">
+              <li><strong>Servidor sobrecarregado:</strong> todo acesso disputa fila no mesmo GeoServer/SICAR.</li>
+              <li><strong>Tráfego desperdiçado:</strong> transfere o estado inteiro só para abrir 1 propriedade.</li>
+            </ul>
+          </article>
+
+          <!-- LADO B: COM O CAR-ZEROLOAD -->
+          <article class="explainer-lane lane-new" id="lane-new">
+            <div class="lane-top">
+              <span class="lane-badge badge-new">Com o CAR-ZeroLoad</span>
+              <span class="lane-stat mono stat-new">115 KB · 0,2 s</span>
+            </div>
+            <h4 class="lane-headline">“Índice inteligente em blocos leves — entrega só a fazenda exata.”</h4>
+
+            <div class="lane-stage" aria-hidden="true">
+              <svg class="lane-svg" viewBox="0 0 460 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0.75" y="0.75" width="458.5" height="154.5" rx="11.25" fill="#f3faf5" stroke="#c8e6d1" stroke-width="1.5"/>
+                <!-- Subtle cartographic grid -->
+                <path d="M92 1v154M184 1v154M276 1v154M368 1v154M1 52h458M1 104h458" stroke="#e2f1e6" stroke-width="1"/>
+
+                <!-- Cloud Storage Sliced Map Blocks -->
+                <rect x="14" y="22" width="120" height="104" rx="10" fill="#ffffff" stroke="#166534" stroke-width="1.5"/>
+                <rect x="22" y="13" width="104" height="18" rx="9" fill="#166534"/>
+                <text x="74" y="25" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">NUVEM DO GOVERNO</text>
+
+                <!-- 3x3 sliced map grid (1 exact block highlighted) -->
+                <rect x="26" y="38" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+                <rect x="60" y="38" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+                <rect x="94" y="38" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+
+                <rect x="26" y="58" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+                <rect id="sim-active-tile" x="60" y="58" width="28" height="16" rx="3" fill="#166534" stroke="#0f241c" stroke-width="1.4"/>
+                <polygon points="69,62 79,61 81,69 71,71" fill="#86efac"/>
+                <rect x="94" y="58" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+
+                <rect x="26" y="78" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+                <rect x="60" y="78" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+                <rect x="94" y="78" width="28" height="16" rx="3" fill="#eaf2ec" stroke="#b7d4c0"/>
+
+                <text x="74" y="109" text-anchor="middle" fill="#166534" font-family="DM Sans, sans-serif" font-size="9" font-weight="700">Mapa fatiado em blocos</text>
+                <text x="74" y="120" text-anchor="middle" fill="#3a4f46" font-family="DM Sans, sans-serif" font-size="8" font-weight="600">lê só o bloco exato</text>
+
+                <!-- Fast lane & branching lines -->
+                <line x1="136" y1="74" x2="298" y2="74" stroke="#86efac" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <path d="M298 74 C306 74 308 36 318 36 M298 74 L318 74 M298 74 C306 74 308 112 318 112" stroke="#166534" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+
+                <!-- Tiny 115 KB Packet -->
+                <g id="sim-packet-group" class="sim-packet">
+                  <line x1="138" y1="69" x2="147" y2="69" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+                  <line x1="141" y1="79" x2="147" y2="79" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+                  <rect x="150" y="56" width="68" height="36" rx="9" fill="#166534" stroke="#0f241c" stroke-width="1.2"/>
+                  <text x="184" y="72" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">115 KB</text>
+                  <text x="184" y="84" text-anchor="middle" fill="#bbf7d0" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600">0,2s · exato</text>
+                </g>
+
+                <!-- 3 Recipients -->
+                <g id="sim-rcpt-1" class="sim-rcpt">
+                  <rect x="318" y="21" width="128" height="30" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+                  <circle cx="332" cy="36" r="5" fill="#eaf6ee" stroke="#166534" stroke-width="1.4"/>
+                  <text x="343" y="39.5" fill="#0f241c" font-family="DM Sans, sans-serif" font-size="10.2" font-weight="700">Pesquisador</text>
+                  <text class="rcpt-check" x="435" y="39.5" text-anchor="end" fill="#166534" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">✓</text>
+                </g>
+
+                <g id="sim-rcpt-2" class="sim-rcpt">
+                  <rect x="318" y="59" width="128" height="30" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+                  <circle cx="332" cy="74" r="5" fill="#eaf6ee" stroke="#166534" stroke-width="1.4"/>
+                  <text x="343" y="77.5" fill="#0f241c" font-family="DM Sans, sans-serif" font-size="10.2" font-weight="700">Banco · 0 CPF</text>
+                  <text class="rcpt-check" x="435" y="77.5" text-anchor="end" fill="#166534" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">✓</text>
+                </g>
+
+                <g id="sim-rcpt-3" class="sim-rcpt">
+                  <rect x="318" y="97" width="128" height="30" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+                  <circle cx="332" cy="112" r="5" fill="#eaf6ee" stroke="#166534" stroke-width="1.4"/>
+                  <text x="343" y="115.5" fill="#0f241c" font-family="DM Sans, sans-serif" font-size="10.2" font-weight="700">Gestor Público</text>
+                  <text class="rcpt-check" x="435" y="115.5" text-anchor="end" fill="#166534" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">✓</text>
+                </g>
+
+                <text x="230" y="144" text-anchor="middle" fill="#166534" font-family="DM Sans, sans-serif" font-size="9.5" font-weight="700">Sem travar o SICAR · entrega instantânea · zero CPF exposto (LGPD)</text>
+              </svg>
+            </div>
+
+            <div class="race-track-wrap">
+              <div class="race-meta">
+                <span class="race-label" id="sim-new-status">Entrega cirúrgica direto da nuvem</span>
+                <span class="mono race-clock stat-new" id="sim-new-metric">115 KB · 0,2 s</span>
+              </div>
+              <div class="race-bar">
+                <div class="race-fill fill-new" id="sim-new-bar" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <ul class="lane-points">
+              <li><strong>Nuvem que o governo já usa:</strong> blocos leves em armazenamento de objetos, sem fila no GeoServer.</li>
+              <li><strong>Pronto para todos:</strong> pesquisador, banco (<strong>sem expor CPF</strong>) e gestor público em 0,2s.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Step-by-step live narrator -->
+        <div class="sim-narrator" id="sim-narrator" aria-live="polite">
+          <div class="sim-steps">
+            <div class="sim-step active" data-sim-step="1">
+              <span class="step-num mono">1</span>
+              <div>
+                <strong>Pedido feito</strong>
+                <span>“Quero consultar 1 fazenda e checar Crédito Verde”</span>
+              </div>
+            </div>
+            <div class="sim-step" data-sim-step="2">
+              <span class="step-num mono">2</span>
+              <div>
+                <strong>0,2s · CAR-ZeroLoad entrega</strong>
+                <span>Só o bloco exato (115 KB) · 0 CPFs expostos</span>
+              </div>
+            </div>
+            <div class="sim-step" data-sim-step="3">
+              <span class="step-num mono">3</span>
+              <div>
+                <strong>Fluxo atual ainda na fila</strong>
+                <span>Baixando 2,16 GB do estado inteiro (~30 min)</span>
+              </div>
+            </div>
+          </div>
+          <div class="sim-verdict" id="sim-verdict">
+            Clique em <strong>“▶ Simular diferença ao vivo”</strong> para assistir à corrida passo a passo.
+          </div>
+        </div>
+      </section>
 
       <div id="bench-cards" class="bench-cards"></div>
 

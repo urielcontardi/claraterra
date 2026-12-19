@@ -41,7 +41,9 @@ class QueryFilters:
     min_mf: float | None = None
     max_mf: float | None = None
     updated_since: str | None = None
+    updated_before: str | None = None
     created_after: str | None = None
+    created_before: str | None = None
     esg_grade: str | None = None
     cluster_name: str | None = None
     has_overlap: bool | None = None
@@ -132,6 +134,13 @@ class CarQueryEngine:
             while len(self._cache) > self._cache_max:
                 self._cache.popitem(last=False)
 
+    @staticmethod
+    def _normalize_date_upper(value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) == 10:
+            return f"{cleaned}T23:59:59Z"
+        return cleaned
+
     def _build_where(self, f: QueryFilters) -> tuple[str, list[Any]]:
         clauses: list[str] = ["1=1"]
         params: list[Any] = []
@@ -174,10 +183,16 @@ class CarQueryEngine:
             params.append(float(f.max_mf))
         if f.updated_since:
             clauses.append("data_atualizacao >= ?")
-            params.append(f.updated_since)
+            params.append(f.updated_since.strip())
+        if f.updated_before:
+            clauses.append("data_atualizacao <= ?")
+            params.append(self._normalize_date_upper(f.updated_before))
         if f.created_after:
             clauses.append("dat_criacao >= ?")
-            params.append(f.created_after)
+            params.append(f.created_after.strip())
+        if f.created_before:
+            clauses.append("dat_criacao <= ?")
+            params.append(self._normalize_date_upper(f.created_before))
         if f.esg_grade:
             clauses.append("esg_grade = ?")
             params.append(f.esg_grade.upper())

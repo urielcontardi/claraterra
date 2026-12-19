@@ -86,6 +86,60 @@ def test_exports_geojson_csv_geoparquet() -> None:
         assert len(r.content) > 100
 
 
+def test_date_range_filters_query_and_export() -> None:
+    r = client.get(
+        "/api/v1/imoveis",
+        params={
+            "uf": "DF",
+            "updated_since": "2024-01-01",
+            "updated_before": "2024-12-31",
+            "limit": 50,
+        },
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_matched"] > 0
+    assert body["returned"] > 0
+    for item in body["items"]:
+        dt = item["data_atualizacao"][:10]
+        assert "2024-01-01" <= dt <= "2024-12-31"
+
+    r_created = client.get(
+        "/api/v1/imoveis",
+        params={
+            "uf": "DF",
+            "created_after": "2020-01-01",
+            "created_before": "2021-12-31",
+            "limit": 30,
+        },
+    )
+    assert r_created.status_code == 200
+    c_body = r_created.json()
+    assert c_body["total_matched"] > 0
+    for item in c_body["items"]:
+        cdt = item["dat_criacao"][:10]
+        assert "2020-01-01" <= cdt <= "2021-12-31"
+
+    r_exp = client.get(
+        "/api/v1/export",
+        params={
+            "uf": "DF",
+            "format": "geojson",
+            "updated_since": "2024-01-01",
+            "updated_before": "2024-12-31",
+            "limit": 15,
+        },
+    )
+    assert r_exp.status_code == 200
+    fc = r_exp.json()
+    assert fc["type"] == "FeatureCollection"
+    assert fc["numberMatched"] == body["total_matched"]
+    assert 0 < len(fc["features"]) <= 15
+    for feat in fc["features"]:
+        dt = feat["properties"]["data_atualizacao"][:10]
+        assert "2024-01-01" <= dt <= "2024-12-31"
+
+
 def test_ogc_api_features() -> None:
     assert client.get("/ogc").status_code == 200
     conf = client.get("/ogc/conformance")
