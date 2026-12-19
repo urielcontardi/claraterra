@@ -2,8 +2,8 @@
   "fps": 30,
   "width": 1920,
   "height": 1080,
-  "total_seconds": 174.05,
-  "total_frames": 5222,
+  "total_seconds": 168.79,
+  "total_frames": 5064,
   "bgm_file": "audio/bgm.wav",
   "scenes": [
     {
@@ -81,48 +81,53 @@
     {
       "id": "03_demo_mapa",
       "chapter": "03 · Navegação Real no Mapa do Brasil",
-      "title": "27 Estados, Zoom Suave, Satélite e Origem Oficial",
-      "spoken_text": "Veja ao vivo na escala do Brasil inteiro. Vinte e sete bolhas proporcionais reúnem os oito vírgula quarenta e cinco milhões de imóveis reais. Ao clicar em Mato Grosso, com duzentos e dezessete mil imóveis, o mapa dá zoom suave e desenha centenas de polígonos reais. Trocamos para satélite e abrimos o inspetor lateral: lá estão a nota de crédito verde, o código anônimo sem CPF e o link oficial de auditoria.",
-      "caption_text": "Veja ao vivo na escala do Brasil inteiro. 27 bolhas proporcionais reúnem os 8,45 milhões de imóveis reais. Ao clicar em Mato Grosso (217 mil imóveis), o mapa dá zoom suave e desenha centenas de polígonos reais. Trocamos para satélite e abrimos o inspetor lateral: nota de Crédito Verde, GeoID anônimo (0 CPF) e link oficial de auditoria.",
-      "text": "Veja ao vivo na escala do Brasil inteiro. 27 bolhas proporcionais reúnem os 8,45 milhões de imóveis reais. Ao clicar em Mato Grosso (217 mil imóveis), o mapa dá zoom suave e desenha centenas de polígonos reais. Trocamos para satélite e abrimos o inspetor lateral: nota de Crédito Verde, GeoID anônimo (0 CPF) e link oficial de auditoria.",
+      "title": "27 Estados, Zoom Profundo Granular, Satélite e Origem Oficial",
+      "spoken_text": "Veja ao vivo no Brasil inteiro: vinte e sete bolhas reúnem oito vírgula quarenta e cinco milhões de imóveis. Em Mato Grosso, damos zoom profundo até as divisas granulares de cada fazenda. No modo satélite, os polígonos encaixam com precisão cirúrgica sobre pivôs, lavouras e rios — só oitenta e cinco kilobytes. No inspetor lateral em Sorriso: área exata, nota A, código anônimo sem CPF e link oficial de auditoria.",
+      "caption_text": "Veja ao vivo no Brasil inteiro: 27 bolhas reúnem 8,45 milhões de imóveis. Em Mato Grosso, damos zoom profundo (z10→z14) até as divisas granulares de cada fazenda. No modo Satélite, os polígonos encaixam com precisão sobre pivôs, lavouras e rios — só 85 KB em 85 ms. No Inspetor em Sorriso (MT): 569 ha, Nota A, GeoID anônimo (0 CPF) e origem oficial SICAR.",
+      "text": "Veja ao vivo no Brasil inteiro: 27 bolhas reúnem 8,45 milhões de imóveis. Em Mato Grosso, damos zoom profundo (z10→z14) até as divisas granulares de cada fazenda. No modo Satélite, os polígonos encaixam com precisão sobre pivôs, lavouras e rios — só 85 KB em 85 ms. No Inspetor em Sorriso (MT): 569 ha, Nota A, GeoID anônimo (0 CPF) e origem oficial SICAR.",
       "audio_file": "audio/03_demo_mapa.mp3",
-      "duration_s": 23.54,
+      "duration_s": 24.67,
       "pad_after_s": 0.28,
       "captions": [
         {
           "start": 0.0,
-          "end": 2.383,
-          "text": "Veja ao vivo na escala do Brasil inteiro."
+          "end": 6.467,
+          "text": "Veja ao vivo no Brasil inteiro: 27 bolhas reúnem 8,45 milhões de imóveis."
         },
         {
-          "start": 2.383,
-          "end": 8.137,
-          "text": "27 bolhas proporcionais reúnem os 8,45 milhões de imóveis reais."
+          "start": 6.467,
+          "end": 7.272,
+          "text": "Em Mato Grosso,"
         },
         {
-          "start": 8.137,
-          "end": 11.151,
-          "text": "Ao clicar em Mato Grosso (217 mil imóveis),"
+          "start": 7.272,
+          "end": 11.137,
+          "text": "damos zoom profundo (z10→z14) até as divisas granulares de cada fazenda."
         },
         {
-          "start": 11.151,
-          "end": 15.286,
-          "text": "o mapa dá zoom suave e desenha centenas de polígonos reais."
+          "start": 11.137,
+          "end": 17.19,
+          "text": "No modo Satélite, os polígonos encaixam com precisão sobre pivôs, lavouras e rios —"
         },
         {
-          "start": 15.286,
-          "end": 20.239,
-          "text": "Trocamos para satélite e abrimos o inspetor lateral: nota de Crédito Verde,"
+          "start": 17.19,
+          "end": 18.503,
+          "text": "só 85 KB em 85 ms."
         },
         {
-          "start": 20.239,
-          "end": 23.54,
-          "text": "GeoID anônimo (0 CPF) e link oficial de auditoria."
+          "start": 18.503,
+          "end": 21.552,
+          "text": "No Inspetor em Sorriso (MT): 569 ha, Nota A,"
+        },
+        {
+          "start": 21.552,
+          "end": 24.67,
+          "text": "GeoID anônimo (0 CPF) e origem oficial SICAR."
         }
       ],
       "start_s": 32.21,
       "start_frame": 966,
-      "duration_frames": 715
+      "duration_frames": 749
     },
     {
       "id": "04_demo_credito",
@@ -156,100 +161,116 @@
           "text": "Clicando em Ver no mapa, a câmera voa direto para a fazenda."
         }
       ],
-      "start_s": 56.03,
-      "start_frame": 1681,
+      "start_s": 57.16,
+      "start_frame": 1715,
       "duration_frames": 623
     },
     {
       "id": "05_demo_gargalos",
-      "chapter": "05 · Gargalos do CAR & Por que Antes Travava",
-      "title": "Painel do Gestor Público + Corrida ao Vivo",
-      "spoken_text": "No painel de gargalos para o Ministério da Gestão e o Serviço Florestal: oito vírgula quarenta e cinco milhões de imóveis, seis vírgula vinte e sete milhões na fila há quase oito anos, noventa e três por cento agricultura familiar. E na corrida ao vivo, veja por que o modelo atual trava em dois gigabytes e trinta minutos: ele ainda depende de chamadas pesadas no Géo Sérver e carrega o arquivo inteiro do estado na memória do servidor, sem fatiamento colunar nem índice espacial.",
-      "caption_text": "No painel de gargalos para MGI e SFB: 8,45 milhões de imóveis, 6,27 milhões na fila há 7,89 anos, 93,6% agricultura familiar. Na corrida ao vivo, veja por que o fluxo atual trava em 2,16 GB e 30 min: ele ainda chama o GeoServer WFS e carrega o arquivo estadual inteiro na RAM (byte[]), sem fatiamento colunar nem índice espacial.",
-      "text": "No painel de gargalos para MGI e SFB: 8,45 milhões de imóveis, 6,27 milhões na fila há 7,89 anos, 93,6% agricultura familiar. Na corrida ao vivo, veja por que o fluxo atual trava em 2,16 GB e 30 min: ele ainda chama o GeoServer WFS e carrega o arquivo estadual inteiro na RAM (byte[]), sem fatiamento colunar nem índice espacial.",
+      "chapter": "05 · Gargalos do CAR & Corrida ao Vivo",
+      "title": "Painel do Gestor Público + Simulação em Tempo Real",
+      "spoken_text": "No painel de gargalos para o Ministério da Gestão e o Serviço Florestal: oito vírgula quarenta e cinco milhões de imóveis, seis vírgula vinte e sete milhões na fila há quase oito anos, noventa e três por cento agricultura familiar. E na corrida ao vivo, veja a diferença real: dois vírgula dezesseis gigabytes em trinta minutos contra cento e quinze kilobytes em zero vírgula dois segundo.",
+      "caption_text": "No painel de gargalos para MGI e SFB: 8,45 milhões de imóveis, 6,27 milhões na fila há 7,89 anos, 93,6% agricultura familiar. Na corrida ao vivo, veja a diferença real: 2,16 GB em 30 min contra 115 KB em 0,2 s.",
+      "text": "No painel de gargalos para MGI e SFB: 8,45 milhões de imóveis, 6,27 milhões na fila há 7,89 anos, 93,6% agricultura familiar. Na corrida ao vivo, veja a diferença real: 2,16 GB em 30 min contra 115 KB em 0,2 s.",
       "audio_file": "audio/05_demo_gargalos.mp3",
-      "duration_s": 24.36,
+      "duration_s": 20.02,
       "pad_after_s": 0.28,
       "captions": [
         {
           "start": 0.0,
-          "end": 5.862,
+          "end": 5.96,
           "text": "No painel de gargalos para MGI e SFB: 8,45 milhões de imóveis,"
         },
         {
-          "start": 5.862,
-          "end": 11.723,
+          "start": 5.96,
+          "end": 11.919,
           "text": "6,27 milhões na fila há 7,89 anos, 93,6% agricultura familiar."
         },
         {
-          "start": 11.723,
-          "end": 16.313,
-          "text": "Na corrida ao vivo, veja por que o fluxo atual trava em 2,16 GB e 30 min:"
-        },
-        {
-          "start": 16.313,
-          "end": 21.657,
-          "text": "ele ainda chama o GeoServer WFS e carrega o arquivo estadual inteiro na RAM (byte[]),"
-        },
-        {
-          "start": 21.657,
-          "end": 24.36,
-          "text": "sem fatiamento colunar nem índice espacial."
+          "start": 11.919,
+          "end": 20.02,
+          "text": "Na corrida ao vivo, veja a diferença real: 2,16 GB em 30 min contra 115 KB em 0,2 s."
         }
       ],
-      "start_s": 76.81,
-      "start_frame": 2304,
-      "duration_frames": 739
+      "start_s": 77.94,
+      "start_frame": 2338,
+      "duration_frames": 609
     },
     {
-      "id": "05b_arquitetura",
-      "chapter": "06 · Arquitetura em Alto Nível (4 Camadas)",
-      "title": "Como o CAR-ZeroLoad Fica ~8.000× Mais Rápido",
-      "spoken_text": "Para entregar cento e quinze kilobytes em zero vírgula dois segundos, usamos uma arquitetura em quatro camadas sobre o armazenamento ésse três do governo. Primeiro: arquivos colunares Geo Parquê nos vinte e sete estados, reduzindo o Brasil inteiro de quatorze vírgula seis para três vírgula quatro gigabytes. Segundo: índice espacial por blocos com leitura parcial por faixa de bytes, pulando noventa e nove vírgula noventa e nove por cento do arquivo. Terceiro: motor espacial Dâck Dê Bê com cache inteligente em memória e simplificação no servidor. Quarto: padrão aberto Ó Gê Cê com código anônimo sem CPF.",
-      "caption_text": "Para entregar 115 KB em 0,2 s, usamos uma arquitetura em 4 camadas sobre o SeaweedFS S3 do governo. 1º: GeoParquet ZSTD colunar nas 27 UFs — Brasil inteiro de 14,6 GB para 3,4 GB. 2º: Índice BBOX (Row-Group Pruning) com HTTP Range, pulando 99,99% dos blocos. 3º: DuckDB Spatial + Cache LRU + simplificação (Canvas). 4º: OGC API Features e GeoID anônimo (LGPD, 0 CPF).",
-      "text": "Para entregar 115 KB em 0,2 s, usamos uma arquitetura em 4 camadas sobre o SeaweedFS S3 do governo. 1º: GeoParquet ZSTD colunar nas 27 UFs — Brasil inteiro de 14,6 GB para 3,4 GB. 2º: Índice BBOX (Row-Group Pruning) com HTTP Range, pulando 99,99% dos blocos. 3º: DuckDB Spatial + Cache LRU + simplificação (Canvas). 4º: OGC API Features e GeoID anônimo (LGPD, 0 CPF).",
-      "audio_file": "audio/05b_arquitetura.mp3",
-      "duration_s": 33.74,
+      "id": "05b_hoje_gargalo",
+      "chapter": "06 · Como Funciona Hoje (O Gargalo)",
+      "title": "Por que o Fluxo Atual Trava em 2,16 GB e 30 Minutos",
+      "spoken_text": "Por que hoje é tão lento? Mesmo para consultar uma única fazenda, o fluxo atual chama o Géo Sérver e carrega o pacote inteiro do estado na memória do servidor — sem colunas nem índice espacial — travando em dois gigabytes e trinta minutos.",
+      "caption_text": "Por que hoje é tão lento? Mesmo para 1 única fazenda, o fluxo atual chama o GeoServer WFS e carrega o pacote estadual inteiro na RAM (byte[]) — sem colunas nem índice BBOX — travando em 2,16 GB e ~30 min.",
+      "text": "Por que hoje é tão lento? Mesmo para 1 única fazenda, o fluxo atual chama o GeoServer WFS e carrega o pacote estadual inteiro na RAM (byte[]) — sem colunas nem índice BBOX — travando em 2,16 GB e ~30 min.",
+      "audio_file": "audio/05b_hoje_gargalo.mp3",
+      "duration_s": 13.51,
       "pad_after_s": 0.28,
       "captions": [
         {
           "start": 0.0,
-          "end": 2.633,
-          "text": "Para entregar 115 KB em 0,2 s,"
+          "end": 1.419,
+          "text": "Por que hoje é tão lento?"
         },
         {
-          "start": 2.633,
-          "end": 8.603,
-          "text": "usamos uma arquitetura em 4 camadas sobre o SeaweedFS S3 do governo."
+          "start": 1.419,
+          "end": 3.274,
+          "text": "Mesmo para 1 única fazenda,"
         },
         {
-          "start": 8.603,
-          "end": 17.149,
-          "text": "1º: GeoParquet ZSTD colunar nas 27 UFs — Brasil inteiro de 14,6 GB para 3,4 GB."
+          "start": 3.274,
+          "end": 9.388,
+          "text": "o fluxo atual chama o GeoServer WFS e carrega o pacote estadual inteiro na RAM (byte[]) —"
         },
         {
-          "start": 17.149,
-          "end": 25.137,
-          "text": "2º: Índice BBOX (Row-Group Pruning) com HTTP Range, pulando 99,99% dos blocos."
-        },
-        {
-          "start": 25.137,
-          "end": 30.556,
-          "text": "3º: DuckDB Spatial + Cache LRU + simplificação (Canvas)."
-        },
-        {
-          "start": 30.556,
-          "end": 33.74,
-          "text": "4º: OGC API Features e GeoID anônimo (LGPD, 0 CPF)."
+          "start": 9.388,
+          "end": 13.51,
+          "text": "sem colunas nem índice BBOX — travando em 2,16 GB e ~30 min."
         }
       ],
-      "start_s": 101.45,
-      "start_frame": 3044,
-      "duration_frames": 1021
+      "start_s": 98.24,
+      "start_frame": 2947,
+      "duration_frames": 414
+    },
+    {
+      "id": "05c_arquitetura_solucao",
+      "chapter": "07 · Nossa Arquitetura (4 Camadas)",
+      "title": "4 Camadas sobre o S3 Oficial: 115 KB em 0,2 s",
+      "spoken_text": "Nossa arquitetura atua em quatro camadas sobre o ésse três oficial. Partições por estado; Geo Parquê colunar reduzindo o país para três vírgula quatro gigabytes; índice espacial por blocos granulares pinçando cento e quinze kilobytes por faixa de bytes; e motor Dâck Dê Bê com cache em memória e padrão Ó Gê Cê sem CPF.",
+      "caption_text": "Nossa arquitetura atua em 4 camadas sobre o SeaweedFS S3 oficial. 1º: Partições por UF · 2º: GeoParquet ZSTD colunar (14,6 → 3,4 GB). 3º: Índice BBOX granular + HTTP Range pinçando 115 KB (-99,99%). 4º: DuckDB Spatial + Cache LRU + OGC API Features (0 CPF).",
+      "text": "Nossa arquitetura atua em 4 camadas sobre o SeaweedFS S3 oficial. 1º: Partições por UF · 2º: GeoParquet ZSTD colunar (14,6 → 3,4 GB). 3º: Índice BBOX granular + HTTP Range pinçando 115 KB (-99,99%). 4º: DuckDB Spatial + Cache LRU + OGC API Features (0 CPF).",
+      "audio_file": "audio/05c_arquitetura_solucao.mp3",
+      "duration_s": 17.9,
+      "pad_after_s": 0.28,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 4.581,
+          "text": "Nossa arquitetura atua em 4 camadas sobre o SeaweedFS S3 oficial."
+        },
+        {
+          "start": 4.581,
+          "end": 9.302,
+          "text": "1º: Partições por UF · 2º: GeoParquet ZSTD colunar (14,6 → 3,4 GB)."
+        },
+        {
+          "start": 9.302,
+          "end": 13.813,
+          "text": "3º: Índice BBOX granular + HTTP Range pinçando 115 KB (-99,99%)."
+        },
+        {
+          "start": 13.813,
+          "end": 17.9,
+          "text": "4º: DuckDB Spatial + Cache LRU + OGC API Features (0 CPF)."
+        }
+      ],
+      "start_s": 112.03,
+      "start_frame": 3361,
+      "duration_frames": 545
     },
     {
       "id": "06_benchmarks",
-      "chapter": "07 · Resultados na Escala Brasil",
+      "chapter": "08 · Resultados na Escala Brasil",
       "title": "Quase 8.000× Mais Rápido · 40 Acessos em 0,8 s",
       "spoken_text": "Os testes comprovam o salto na escala nacional. Em Minas Gerais, caiu para cento e quinze kilobytes em duzentos e trinta e dois milissegundos — quase oito mil vezes mais rápido. Busca por ponto em Mato Grosso: sessenta e um milissegundos. Carteira de cinquenta fazendas: duzentos e quarenta milissegundos, nove mil e duzentas vezes mais rápida, zero CPF. E quarenta consultas simultâneas em zero vírgula oito segundo.",
       "caption_text": "Os testes comprovam o salto na escala nacional. Em Minas Gerais: 115 KB em 232 ms — 7.905× mais rápido (-99,99% tráfego). Busca por ponto em Mato Grosso: 61 ms (5.568×). Carteira de 50 fazendas: 240 ms, 9.197× mais rápida, 0 CPF. E 40 consultas simultâneas em 0,8 s.",
@@ -284,13 +305,13 @@
           "text": "E 40 consultas simultâneas em 0,8 s."
         }
       ],
-      "start_s": 135.47,
-      "start_frame": 4064,
+      "start_s": 130.21,
+      "start_frame": 3906,
       "duration_frames": 753
     },
     {
       "id": "07_escala",
-      "chapter": "08 · Bem Público Digital Pronto para Escalar",
+      "chapter": "09 · Bem Público Digital Pronto para Escalar",
       "title": "Código Aberto GPL-3.0, Gratuito e Acoplável ao Governo",
       "spoken_text": "Cem por cento código aberto e gratuito, plugável na nuvem oficial do governo. Já no ar com os vinte e sete estados e oitocentos e quarenta milhões de hectares, como Bem Público Digital. Teste ao vivo agora.",
       "caption_text": "100% código aberto GPL-3.0 e gratuito, plugável ao SeaweedFS S3 oficial do governo. Já no ar com as 27 UFs e 840 milhões de hectares, como Bem Público Digital. Teste ao vivo agora.",
@@ -315,8 +336,8 @@
           "text": "Teste ao vivo agora."
         }
       ],
-      "start_s": 160.57,
-      "start_frame": 4817,
+      "start_s": 155.31,
+      "start_frame": 4659,
       "duration_frames": 389
     }
   ]

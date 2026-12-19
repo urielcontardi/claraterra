@@ -15,6 +15,17 @@ import {
   SHADOWS,
   TopographicWatermark,
 } from "./theme";
+import {
+  DiagramBboxRange,
+  DiagramBucketS3,
+  DiagramDuckDbOutput,
+  DiagramGeoParquet,
+  DiagramOldMonolithWfs,
+  DiagramOldRamOverflow,
+  DiagramOldRequest,
+  DiagramOldWaitResult,
+  PipelineArrow,
+} from "./ArchitectureDiagrams";
 
 const Eyebrow: React.FC<{
   text: string;
@@ -906,14 +917,14 @@ export const Scene02Diferencial: React.FC = () => {
 };
 
 /* ============================================================================
- * CENA 3: DEMO REAL 1 — MAPA NACIONAL, ZOOM MT, SATÉLITE E INSPETOR
+ * CENA 3: DEMO REAL 1 — MAPA NACIONAL, ZOOM PROFUNDO GRANULAR, SATÉLITE E INSPETOR
  * ============================================================================ */
 export const Scene03DemoMapa: React.FC = () => (
   <VideoBrowserShowcase
     videoSrc="captures/clip1_mapa_zoom.mp4"
     url="proposal.contardi.dev  /  atlas-nacional-27-ufs"
-    headline="Ao vivo: 8,45M imóveis, zoom real e auditoria oficial"
-    subline="Clique em Mato Grosso (217 mil), polígonos em tempo real e modo satélite"
+    headline="Ao vivo: 8,45M imóveis, zoom granular e precisão no satélite"
+    subline="Brasil inteiro → zoom profundo z10→z14 em Mato Grosso · divisas cirúrgicas sobre lavouras e rios"
     callouts={[
       {
         label: "Visão Nacional",
@@ -923,25 +934,25 @@ export const Scene03DemoMapa: React.FC = () => (
         delay: 14,
       },
       {
-        label: "Zoom em Mato Grosso",
-        value: "217 mil imóveis",
-        sub: "Centenas de polígonos desenhados na hora + imagem de satélite",
+        label: "Zoom Profundo · Satélite",
+        value: "85 KB · 85 ms",
+        sub: "Boxes granulares exatos sobre pivôs, matas e rios (-99,98%)",
         tone: "brand",
-        delay: 240,
+        delay: 280,
       },
       {
-        label: "Inspetor Lateral",
-        value: "0 CPFs · Oficial",
-        sub: "Nota de crédito verde, código anônimo e link de auditoria",
+        label: "Inspetor · Sorriso (MT)",
+        value: "Nota A · 0 CPF",
+        sub: "569 ha, 0% sobreposição, GeoID anônimo e origem oficial",
         tone: "default",
-        delay: 520,
+        delay: 560,
       },
     ]}
     steps={[
-      { title: "27 bolhas proporcionais (8,45M imóveis)", startSec: 0, endSec: 8.1 },
-      { title: "Clique em MT (217k) → zoom nos polígonos", startSec: 8.1, endSec: 14.8 },
-      { title: "Alternância para imagem de satélite", startSec: 14.8, endSec: 17.8 },
-      { title: "Inspetor: Nota, 0 CPF e origem oficial", startSec: 17.8, endSec: 30 },
+      { title: "27 bolhas proporcionais (8,45M imóveis)", startSec: 0, endSec: 5.8 },
+      { title: "Zoom profundo em MT (z10 → z13 · boxes granulares)", startSec: 5.8, endSec: 12.9 },
+      { title: "Satélite + zoom z14: precisão sobre lavouras e rios", startSec: 12.9, endSec: 18.8 },
+      { title: "Inspetor: Nota A, 0 CPF e origem oficial SICAR", startSec: 18.8, endSec: 30 },
     ]}
   />
 );
@@ -1027,441 +1038,307 @@ export const Scene05DemoGargalos: React.FC = () => (
 );
 
 /* ============================================================================
- * CENA 5B: ARQUITETURA EM ALTO NÍVEL — ANTES vs. 4 CAMADAS DO CAR-ZEROLOAD
+ * CENA 5B: SLIDE A — COMO FUNCIONA HOJE E POR QUE É LENTO (TELA INTEIRA)
  * ============================================================================ */
-export const Scene05bArquitetura: React.FC = () => {
+export const Scene05bHojeGargalo: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
+
   const enter = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
-  const oldBandSp = spring({ frame: frame - 10, fps, config: { damping: 20, stiffness: 105 } });
-  const footerSp = spring({ frame: frame - 84, fps, config: { damping: 20, stiffness: 105 } });
+  const footerSp = spring({ frame: frame - 52, fps, config: { damping: 20, stiffness: 105 } });
 
-  const oldNodes = [
-    {
-      tag: "GARGALO 1 · S3 MONOLÍTICO",
-      title: "Pacote completo por estado",
-      desc: "CSV e GeoPackage pré-gerados por UF sem fatiamento colunar nem índice por blocos.",
-    },
-    {
-      tag: "GARGALO 2 · MEMÓRIA + WFS",
-      title: "Heap JVM (byte[]) + GeoServer WFS",
-      desc: "Lê o estado inteiro na RAM do servidor e dispara chamadas pesadas (countFeatures).",
-    },
-    {
-      tag: "IMPACTO EM MINAS GERAIS",
-      title: "2,16 GB trafegados · ~30 min",
-      desc: "Mesmo para consultar 1 fazenda ou um recorte simples, trafega o estado inteiro.",
-      alert: true,
-    },
-  ];
-
-  const layers = [
+  const stages = [
     {
       num: "01",
-      tag: "ARMAZENAMENTO COLUNAR",
-      title: "GeoParquet ZSTD",
-      sub: "Particionado nas 27 UFs · SeaweedFS S3",
-      metric: "14,6 → 3,4 GB",
-      metricSub: "Brasil inteiro · 8,45M imóveis",
-      desc: "Plugado direto no mesmo bucket S3 oficial do governo (RER-DSP), substituindo arquivos monolíticos.",
-      startSec: 8.4,
-      endSec: 17.1,
-      delay: 24,
+      title: "Pedido simples",
+      subtitle: "1 fazenda ou 1 filtro",
+      metric: "~115 KB",
+      metricDetail: "dado realmente útil",
+      delay: 8,
+      startSec: 0.0,
+      endSec: 3.1,
+      alert: false,
+      renderDiagram: (active: boolean) => <DiagramOldRequest active={active} />,
     },
     {
       num: "02",
-      tag: "LEITURA PARCIAL NO S3",
-      title: "Índice BBOX + HTTP Range",
-      sub: "Ordenação espacial · Row-Group Pruning",
-      metric: "99,99% pulados",
-      metricSub: "Lê só os KB do recorte",
-      desc: "Em vez de baixar o estado todo, salta blocos fora da região e busca só os bytes exatos pedidos.",
-      startSec: 17.1,
-      endSec: 25.1,
-      delay: 40,
+      title: "Pacote + GeoServer",
+      subtitle: "CSV/GPKG inteiro · WFS",
+      metric: "2,16 GB",
+      metricDetail: "sem índice espacial",
+      delay: 18,
+      startSec: 3.1,
+      endSec: 6.4,
+      alert: false,
+      renderDiagram: (active: boolean) => <DiagramOldMonolithWfs active={active} />,
     },
     {
       num: "03",
-      tag: "MOTOR SQL VETORIZADO",
-      title: "DuckDB Spatial + LRU",
-      sub: "C++ vetorizado · Simplificação Canvas",
-      metric: "232 ms · 0,2 s",
-      metricSub: "40 acessos simultâneos em 0,8 s",
-      desc: "Processa filtros espaciais e temporais em memória com cache LRU e simplificação topológica.",
-      startSec: 25.1,
-      endSec: 30.5,
-      delay: 56,
+      title: "RAM estourando",
+      subtitle: "JVM Heap · byte[]",
+      metric: "99% RAM",
+      metricDetail: "lê 100% na memória",
+      delay: 28,
+      startSec: 6.4,
+      endSec: 9.6,
+      alert: false,
+      renderDiagram: (active: boolean) => <DiagramOldRamOverflow active={active} />,
     },
     {
       num: "04",
-      tag: "API ABERTA & PRIVACIDADE",
-      title: "OGC API + GeoID",
-      sub: "OGC API Features 1.0 · QGIS · Python",
-      metric: "115 KB · 0 CPF",
-      metricSub: "LGPD · Auditoria oficial",
-      desc: "Padrão aberto interoperável com código anônimo do polígono (sem expor CPF de produtores).",
-      startSec: 30.5,
-      endSec: 40.0,
-      delay: 72,
+      title: "Espera na ponta",
+      subtitle: "Resultado de 1 consulta",
+      metric: "~30 min",
+      metricDetail: "2,16 GB trafegados",
+      delay: 38,
+      startSec: 9.6,
+      endSec: 25.0,
+      alert: true,
+      renderDiagram: (active: boolean) => <DiagramOldWaitResult active={active} />,
     },
   ];
 
   return (
     <AbsoluteFill
       style={{
-        padding: "78px 72px 118px",
+        padding: "86px 76px 120px",
         fontFamily: FONTS.body,
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
+        gap: 20,
       }}
     >
-      {/* Header */}
+      {/* ZONE 1: Clean Editorial Header */}
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "flex-end",
-          gap: 28,
+          alignItems: "center",
+          gap: 24,
           opacity: enter,
-          transform: `translateY(${interpolate(enter, [0, 1], [12, 0])}px)`,
+          transform: `translateY(${interpolate(enter, [0, 1], [10, 0])}px)`,
         }}
       >
         <div>
-          <Eyebrow text="ARQUITETURA EM ALTO NÍVEL · PLUGÁVEL AO SEAWEEDFS S3 OFICIAL DO GOVERNO" />
+          <Eyebrow
+            text="DIAGNÓSTICO DO FLUXO ATUAL · AUDITORIA RER-DSP"
+            dotColor="#B91C1C"
+          />
           <h2
             style={{
               fontFamily: FONTS.display,
               fontSize: 44,
               fontWeight: 800,
               color: COLORS.ink,
-              margin: "10px 0 6px",
+              margin: "8px 0 0",
               letterSpacing: -1.3,
-              lineHeight: 1.08,
+              lineHeight: 1.06,
             }}
           >
-            De{" "}
-            <span style={{ color: COLORS.problem }}>2,16 GB (30 min)</span>{" "}
-            para{" "}
-            <span style={{ color: COLORS.brand }}>115 KB (0,2 s)</span> em 4 camadas
+            Como funciona hoje e{" "}
+            <span style={{ color: "#B91C1C" }}>por que é lento</span>
           </h2>
-          <p
-            style={{
-              fontSize: 17.5,
-              color: COLORS.inkMuted,
-              margin: 0,
-              lineHeight: 1.38,
-            }}
-          >
-            Zero sistema paralelo: camada open-source GPL-3.0 acoplada direto ao Object Storage S3 do RER-DSP.
-          </p>
         </div>
 
+        {/* High-Contrast Bottleneck Summary Pill */}
         <div
           style={{
-            background: COLORS.brandTint,
-            border: `1px solid ${COLORS.brandLine}`,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 12,
+            background: "#FEF2F2",
+            border: "1.5px solid rgba(185, 28, 28, 0.30)",
             borderRadius: 999,
-            padding: "8px 18px",
+            padding: "10px 22px",
+            boxShadow: SHADOWS.card,
             fontFamily: FONTS.mono,
-            fontSize: 12.5,
+            fontSize: 14.5,
             fontWeight: 700,
-            color: COLORS.brand,
-            whiteSpace: "nowrap",
+            color: "#B91C1C",
           }}
         >
-          SEAWEEDFS S3 → GEOPARQUET → HTTP RANGE → DUCKDB
+          <span style={{ width: 8, height: 8, borderRadius: 99, background: "#B91C1C" }} />
+          1 consulta → 2,16 GB · ~30 min
         </div>
       </div>
 
-      {/* Compact Top Band: Por que antes travava */}
+      {/* ZONE 2: Full-Height 4 Illustrated Bottleneck Cards */}
       <div
         style={{
-          background: COLORS.problemTint,
-          border: `1px solid ${COLORS.problemLine}`,
-          borderLeft: `4px solid ${COLORS.problem}`,
-          borderRadius: 12,
-          padding: "14px 20px",
-          opacity: oldBandSp,
-          transform: `translateY(${interpolate(oldBandSp, [0, 1], [10, 0])}px)`,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            fontFamily: FONTS.mono,
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: 1.2,
-            textTransform: "uppercase",
-            color: COLORS.problem,
-            marginBottom: 10,
-          }}
-        >
-          <span
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: 99,
-              background: COLORS.problem,
-            }}
-          />
-          POR QUE O FLUXO ATUAL TRAVA (AUDITORIA RER-DSP)
-        </div>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 24px 1fr 24px 1fr",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-          {oldNodes.map((n, idx) => (
-            <React.Fragment key={idx}>
-              <div
-                style={{
-                  background: n.alert ? "#FFFFFF" : "rgba(255,255,255,0.85)",
-                  border: `1px solid ${n.alert ? COLORS.problem : COLORS.problemLine}`,
-                  borderRadius: 10,
-                  padding: "11px 15px",
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 10.5,
-                    fontWeight: 700,
-                    color: n.alert ? COLORS.problem : COLORS.inkMuted,
-                    letterSpacing: 0.8,
-                  }}
-                >
-                  {n.tag}
-                </div>
-                <div
-                  style={{
-                    fontFamily: FONTS.display,
-                    fontSize: 17.5,
-                    fontWeight: 800,
-                    color: n.alert ? COLORS.problem : COLORS.ink,
-                    marginTop: 3,
-                    letterSpacing: -0.3,
-                  }}
-                >
-                  {n.title}
-                </div>
-                <div
-                  style={{
-                    fontSize: 13.2,
-                    color: COLORS.inkMid,
-                    marginTop: 3,
-                    lineHeight: 1.32,
-                  }}
-                >
-                  {n.desc}
-                </div>
-              </div>
-              {idx < oldNodes.length - 1 && (
-                <div
-                  style={{
-                    textAlign: "center",
-                    fontFamily: FONTS.mono,
-                    fontSize: 20,
-                    fontWeight: 700,
-                    color: COLORS.problem,
-                    opacity: 0.7,
-                  }}
-                >
-                  →
-                </div>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-
-      {/* Main 4-Layer Architecture Pipeline */}
-      <div
-        style={{
+          flex: 1,
           display: "grid",
-          gridTemplateColumns: "1fr 26px 1fr 26px 1fr 26px 1fr",
+          gridTemplateColumns: "1fr 34px 1fr 34px 1fr 34px 1fr",
           alignItems: "stretch",
           gap: 8,
+          minHeight: 0,
         }}
       >
-        {layers.map((layer, idx) => {
+        {stages.map((stage, idx) => {
           const sp = spring({
-            frame: frame - layer.delay,
+            frame: frame - stage.delay,
             fps,
             config: { damping: 20, stiffness: 105 },
           });
-          const isActive = sec >= layer.startSec && sec < layer.endSec;
-          const isDone = sec >= layer.endSec;
+          const isActive = sec >= stage.startSec && sec < stage.endSec;
+          const isDone = sec >= stage.endSec;
           return (
-            <React.Fragment key={idx}>
+            <React.Fragment key={stage.num}>
               <div
                 style={{
                   position: "relative",
                   overflow: "hidden",
-                  background: isActive ? "#FFFFFF" : COLORS.surface,
-                  border: isActive
-                    ? `2px solid ${COLORS.brand}`
-                    : isDone
-                    ? `1.5px solid ${COLORS.brandLine}`
-                    : `1px solid ${COLORS.line}`,
-                  borderRadius: 14,
-                  padding: "22px 22px 20px",
+                  background: COLORS.surface,
+                  border:
+                    isActive || stage.alert
+                      ? "2px solid #B91C1C"
+                      : isDone
+                      ? "1.5px solid rgba(185, 28, 28, 0.36)"
+                      : `1px solid ${COLORS.lineStrong}`,
+                  borderRadius: 16,
+                  padding: "18px 18px 16px",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
-                  gap: 14,
+                  gap: 12,
                   boxShadow: isActive ? SHADOWS.cardElevated : SHADOWS.card,
                   opacity: sp,
-                  transform: `translateY(${interpolate(sp, [0, 1], [14, 0]) + (isActive ? -4 : 0)}px)`,
+                  transform: `translateY(${interpolate(sp, [0, 1], [14, 0]) + (isActive ? -3 : 0)}px)`,
                 }}
               >
-                {/* Top accent bar */}
+                {/* Top slim crimson accent hairline */}
                 <div
                   style={{
                     position: "absolute",
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: isActive ? 5 : 3,
-                    background: isActive || isDone ? COLORS.brand : COLORS.line,
+                    height: isActive || stage.alert ? 4 : 3,
+                    background: isActive || isDone || stage.alert ? "#B91C1C" : "#FCA5A5",
                   }}
                 />
 
-                <div>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 8,
-                    }}
-                  >
-                    <span
+                {/* Card Header */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    paddingTop: 2,
+                  }}
+                >
+                  <div>
+                    <div
                       style={{
-                        fontFamily: FONTS.mono,
-                        fontSize: 10.8,
-                        fontWeight: 700,
-                        letterSpacing: 1.0,
-                        color: isActive ? COLORS.brand : COLORS.inkMuted,
+                        fontFamily: FONTS.display,
+                        fontSize: 25,
+                        fontWeight: 800,
+                        color: stage.alert ? "#B91C1C" : COLORS.ink,
+                        letterSpacing: -0.6,
+                        lineHeight: 1.08,
                       }}
                     >
-                      {layer.tag}
-                    </span>
-                    <span
+                      {stage.title}
+                    </div>
+                    <div
                       style={{
-                        fontFamily: FONTS.mono,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        padding: "2px 9px",
-                        borderRadius: 999,
-                        background: isActive
-                          ? COLORS.brand
-                          : isDone
-                          ? COLORS.brandTint
-                          : COLORS.surfaceTint,
-                        color: isActive
-                          ? "#FFFFFF"
-                          : isDone
-                          ? COLORS.brand
-                          : COLORS.inkMid,
+                        fontSize: 14.5,
+                        fontWeight: 600,
+                        color: "#64748B",
+                        marginTop: 3,
                       }}
                     >
-                      {layer.num}
-                    </span>
+                      {stage.subtitle}
+                    </div>
                   </div>
 
                   <div
                     style={{
-                      fontFamily: FONTS.display,
-                      fontSize: 24,
-                      fontWeight: 800,
-                      color: COLORS.ink,
-                      letterSpacing: -0.6,
-                      marginTop: 10,
-                      lineHeight: 1.12,
-                    }}
-                  >
-                    {layer.title}
-                  </div>
-                  <div
-                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 9,
+                      flexShrink: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                       fontFamily: FONTS.mono,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: COLORS.brand,
-                      marginTop: 5,
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      background: isActive || stage.alert ? "#B91C1C" : "#FEE2E2",
+                      color: isActive || stage.alert ? "#FFFFFF" : "#B91C1C",
                     }}
                   >
-                    {layer.sub}
+                    {stage.num}
                   </div>
                 </div>
 
-                {/* Key Metric Plate */}
+                {/* Large Bespoke SVG Illustration Canvas */}
                 <div
                   style={{
-                    background: isActive ? COLORS.ink : COLORS.surfaceTint,
-                    border: `1px solid ${isActive ? COLORS.ink : COLORS.line}`,
-                    borderRadius: 10,
-                    padding: "12px 14px",
+                    flex: 1,
+                    background: "#FDF8F8",
+                    border: "1px solid rgba(185, 28, 28, 0.14)",
+                    borderRadius: 12,
+                    padding: "4px 4px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minHeight: 0,
                   }}
                 >
-                  <div
+                  {stage.renderDiagram(isActive)}
+                </div>
+
+                {/* Compact Bottom Metric Strip */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    background: isActive || stage.alert ? "#FEE2E2" : "#FEF2F2",
+                    border:
+                      isActive || stage.alert
+                        ? "1px solid #FCA5A5"
+                        : "1px solid rgba(185, 28, 28, 0.16)",
+                    borderRadius: 10,
+                    padding: "10px 14px",
+                  }}
+                >
+                  <span
                     style={{
                       fontFamily: FONTS.mono,
                       fontVariantNumeric: "tabular-nums",
-                      fontSize: 24,
+                      fontSize: 16.5,
                       fontWeight: 700,
-                      color: isActive ? "#A7D7B8" : COLORS.brand,
-                      letterSpacing: -0.6,
-                      lineHeight: 1.1,
+                      color: "#B91C1C",
                     }}
                   >
-                    {layer.metric}
-                  </div>
-                  <div
+                    {stage.metric}
+                  </span>
+                  <span
                     style={{
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: 600,
-                      color: isActive ? COLORS.chalkMuted : COLORS.inkMuted,
-                      marginTop: 3,
+                      color: "#334155",
                     }}
                   >
-                    {layer.metricSub}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    fontSize: 14.2,
-                    color: COLORS.inkMid,
-                    lineHeight: 1.4,
-                  }}
-                >
-                  {layer.desc}
+                    {stage.metricDetail}
+                  </span>
                 </div>
               </div>
 
-              {idx < layers.length - 1 && (
+              {idx < stages.length - 1 && (
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontFamily: FONTS.mono,
-                    fontSize: 22,
-                    fontWeight: 700,
-                    color:
-                      sec >= layer.startSec ? COLORS.brand : COLORS.lineStrong,
                   }}
                 >
-                  →
+                  <PipelineArrow red />
                 </div>
               )}
             </React.Fragment>
@@ -1469,36 +1346,377 @@ export const Scene05bArquitetura: React.FC = () => {
         })}
       </div>
 
-      {/* Bottom Quiet Editorial Datum Bar */}
+      {/* ZONE 3: Clean 1-Line Footer */}
       <div
         style={{
-          background: COLORS.ink,
-          color: COLORS.chalk,
-          borderRadius: 11,
-          padding: "13px 24px",
+          background: COLORS.surface,
+          border: "1px solid rgba(185, 28, 28, 0.24)",
+          borderRadius: 10,
+          padding: "11px 24px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 18,
+          fontFamily: FONTS.mono,
+          fontSize: 13.5,
+          fontWeight: 600,
+          color: COLORS.inkMid,
+          opacity: footerSp,
+          transform: `translateY(${interpolate(footerSp, [0, 1], [6, 0])}px)`,
+        }}
+      >
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <span style={{ width: 7, height: 7, borderRadius: 99, background: "#B91C1C" }} />
+          <strong style={{ color: "#B91C1C" }}>Raiz do gargalo:</strong> sem fatiamento colunar
+        </span>
+        <span style={{ color: COLORS.lineStrong }}>·</span>
+        <span>sem índice espacial BBOX</span>
+        <span style={{ color: COLORS.lineStrong }}>·</span>
+        <span>
+          <strong style={{ color: COLORS.ink }}>100% do estado</strong> carregado por consulta
+        </span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ============================================================================
+ * CENA 5C: SLIDE B — NOSSA ARQUITETURA: 4 CAMADAS SOBRE O S3 OFICIAL (TELA INTEIRA)
+ * ============================================================================ */
+export const Scene05cArquiteturaSolucao: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const sec = frame / fps;
+
+  const enter = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
+  const footerSp = spring({ frame: frame - 58, fps, config: { damping: 20, stiffness: 105 } });
+
+  const stages = [
+    {
+      num: "01",
+      title: "Bucket S3",
+      subtitle: "27 UFs particionadas",
+      metric: "27 partições",
+      metricDetail: "ignora 26 estados",
+      delay: 8,
+      startSec: 0.0,
+      endSec: 4.0,
+      renderDiagram: (active: boolean) => <DiagramBucketS3 active={active} />,
+    },
+    {
+      num: "02",
+      title: "GeoParquet",
+      subtitle: "Colunar ZSTD",
+      metric: "14,6 → 3,4 GB",
+      metricDetail: "lê só colunas úteis",
+      delay: 18,
+      startSec: 4.0,
+      endSec: 8.2,
+      renderDiagram: (active: boolean) => <DiagramGeoParquet active={active} />,
+    },
+    {
+      num: "03",
+      title: "BBOX + Range",
+      subtitle: "Zoom granular duplo",
+      metric: "Pula 99,99%",
+      metricDetail: "pinça só 115 KB",
+      delay: 28,
+      startSec: 8.2,
+      endSec: 12.8,
+      renderDiagram: (active: boolean) => <DiagramBboxRange active={active} />,
+    },
+    {
+      num: "04",
+      title: "DuckDB + Cache",
+      subtitle: "Motor vetorial → Saída",
+      metric: "0,2 s · 0 CPF",
+      metricDetail: "40 acessos em 0,8 s",
+      delay: 38,
+      startSec: 12.8,
+      endSec: 30.0,
+      renderDiagram: (active: boolean) => <DiagramDuckDbOutput active={active} />,
+    },
+  ];
+
+  return (
+    <AbsoluteFill
+      style={{
+        padding: "86px 76px 120px",
+        fontFamily: FONTS.body,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        gap: 20,
+      }}
+    >
+      {/* ZONE 1: Clean Editorial Header */}
+      <div
+        style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          fontFamily: FONTS.mono,
-          fontSize: 13.5,
-          opacity: footerSp,
-          transform: `translateY(${interpolate(footerSp, [0, 1], [8, 0])}px)`,
+          gap: 24,
+          opacity: enter,
+          transform: `translateY(${interpolate(enter, [0, 1], [10, 0])}px)`,
         }}
       >
-        <span>
-          <strong style={{ color: "#A7D7B8" }}>BASE REAL:</strong> 8.453.552 imóveis · 27 UFs · 840,6M ha
+        <div>
+          <Eyebrow
+            text="ARQUITETURA CAR-ZEROLOAD · DO BUCKET S3 À TELA EM 0,2 SEGUNDOS"
+            dotColor={COLORS.brand}
+          />
+          <h2
+            style={{
+              fontFamily: FONTS.display,
+              fontSize: 44,
+              fontWeight: 800,
+              color: COLORS.ink,
+              margin: "8px 0 0",
+              letterSpacing: -1.3,
+              lineHeight: 1.06,
+            }}
+          >
+            Nossa arquitetura:{" "}
+            <span style={{ color: COLORS.brand }}>4 camadas sobre o S3 oficial</span>
+          </h2>
+        </div>
+
+        {/* Crisp Performance Contrast Pill */}
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 12,
+            background: COLORS.surface,
+            border: `1.5px solid ${COLORS.brandLine}`,
+            borderRadius: 999,
+            padding: "10px 22px",
+            boxShadow: SHADOWS.card,
+            fontFamily: FONTS.mono,
+            fontSize: 14.5,
+            fontWeight: 700,
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#B91C1C" }}>
+            <span style={{ width: 7, height: 7, borderRadius: 99, background: "#B91C1C" }} />
+            2,16 GB · 30 min
+          </span>
+          <span style={{ color: "#94A3B8" }}>→</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: COLORS.brand }}>
+            <span style={{ width: 7, height: 7, borderRadius: 99, background: COLORS.brand }} />
+            115 KB · 0,2 s
+          </span>
+        </div>
+      </div>
+
+      {/* ZONE 2: Full-Height Spacious 4 Illustrated Solution Cards */}
+      <div
+        style={{
+          flex: 1,
+          display: "grid",
+          gridTemplateColumns: "1fr 34px 1fr 34px 1fr 34px 1fr",
+          alignItems: "stretch",
+          gap: 8,
+          minHeight: 0,
+        }}
+      >
+        {stages.map((stage, idx) => {
+          const sp = spring({
+            frame: frame - stage.delay,
+            fps,
+            config: { damping: 20, stiffness: 105 },
+          });
+          const isActive = sec >= stage.startSec && sec < stage.endSec;
+          const isDone = sec >= stage.endSec;
+          return (
+            <React.Fragment key={stage.num}>
+              <div
+                style={{
+                  position: "relative",
+                  overflow: "hidden",
+                  background: COLORS.surface,
+                  border: isActive
+                    ? `2px solid ${COLORS.brand}`
+                    : isDone
+                    ? "1.5px solid rgba(22, 101, 52, 0.35)"
+                    : `1px solid ${COLORS.lineStrong}`,
+                  borderRadius: 16,
+                  padding: "18px 18px 16px",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  boxShadow: isActive ? SHADOWS.cardElevated : SHADOWS.card,
+                  opacity: sp,
+                  transform: `translateY(${interpolate(sp, [0, 1], [14, 0]) + (isActive ? -3 : 0)}px)`,
+                }}
+              >
+                {/* Top slim forest-green accent hairline */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: isActive ? 4 : 3,
+                    background: isActive || isDone ? COLORS.brand : "#BBF7D0",
+                  }}
+                />
+
+                {/* Card Header */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    paddingTop: 2,
+                  }}
+                >
+                  <div>
+                    <div
+                      style={{
+                        fontFamily: FONTS.display,
+                        fontSize: 25,
+                        fontWeight: 800,
+                        color: COLORS.ink,
+                        letterSpacing: -0.6,
+                        lineHeight: 1.08,
+                      }}
+                    >
+                      {stage.title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 14.5,
+                        fontWeight: 600,
+                        color: "#64748B",
+                        marginTop: 3,
+                      }}
+                    >
+                      {stage.subtitle}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 9,
+                      flexShrink: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontFamily: FONTS.mono,
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      background: isActive ? COLORS.brand : "#DCFCE7",
+                      color: isActive ? "#FFFFFF" : COLORS.brand,
+                    }}
+                  >
+                    {stage.num}
+                  </div>
+                </div>
+
+                {/* Large Bespoke SVG Illustration Canvas (now taller & roomier!) */}
+                <div
+                  style={{
+                    flex: 1,
+                    background: "#F7FAF7",
+                    border: "1px solid #E4E9E3",
+                    borderRadius: 12,
+                    padding: "4px 4px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minHeight: 0,
+                  }}
+                >
+                  {stage.renderDiagram(isActive)}
+                </div>
+
+                {/* Compact Bottom Metric Strip */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    background: isActive ? "#DCFCE7" : "#F0F4EF",
+                    border: isActive
+                      ? "1px solid #86EFAC"
+                      : "1px solid #E4E9E3",
+                    borderRadius: 10,
+                    padding: "10px 14px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: FONTS.mono,
+                      fontVariantNumeric: "tabular-nums",
+                      fontSize: 16.5,
+                      fontWeight: 700,
+                      color: COLORS.brand,
+                    }}
+                  >
+                    {stage.metric}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "#334155",
+                    }}
+                  >
+                    {stage.metricDetail}
+                  </span>
+                </div>
+              </div>
+
+              {idx < stages.length - 1 && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <PipelineArrow lit={sec >= stage.startSec || frame > stage.delay + 12} />
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+
+      {/* ZONE 3: Clean 1-Line Editorial Footer */}
+      <div
+        style={{
+          background: COLORS.surface,
+          border: `1px solid ${COLORS.lineStrong}`,
+          borderRadius: 10,
+          padding: "11px 24px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 18,
+          fontFamily: FONTS.mono,
+          fontSize: 13.5,
+          fontWeight: 600,
+          color: COLORS.inkMid,
+          opacity: footerSp,
+          transform: `translateY(${interpolate(footerSp, [0, 1], [6, 0])}px)`,
+        }}
+      >
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <span style={{ width: 7, height: 7, borderRadius: 99, background: COLORS.brand }} />
+          <strong style={{ color: COLORS.ink }}>Plugável</strong> no SeaweedFS S3 oficial
         </span>
-        <span style={{ color: "rgba(244,246,243,0.28)" }}>|</span>
+        <span style={{ color: COLORS.lineStrong }}>·</span>
+        <span>GPL-3.0</span>
+        <span style={{ color: COLORS.lineStrong }}>·</span>
         <span>
-          <strong style={{ color: "#A7D7B8" }}>MG:</strong> 7.905× mais rápido
-        </span>
-        <span style={{ color: "rgba(244,246,243,0.28)" }}>|</span>
-        <span>
-          <strong style={{ color: "#A7D7B8" }}>LOTE BANCÁRIO:</strong> 9.197× mais rápido
-        </span>
-        <span style={{ color: "rgba(244,246,243,0.28)" }}>|</span>
-        <span>
-          <strong style={{ color: "#A7D7B8" }}>CARGA:</strong> 40 consultas em 0,8 s
+          <strong style={{ color: COLORS.brand }}>8,45 milhões</strong> de imóveis (27 UFs)
         </span>
       </div>
     </AbsoluteFill>

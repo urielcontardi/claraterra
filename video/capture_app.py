@@ -217,7 +217,7 @@ def wait_until(t_start: float, target_sec: float, page: Page) -> None:
 
 
 def clip1_mapa_zoom(page: Page, t_ctx: float) -> float:
-    """Visão nacional (27 bolhas) -> clica MT (217k) -> zoom polígonos -> Satélite -> Inspetor Lateral."""
+    """Visão nacional (27 bolhas) -> MT (217k) -> zoom profundo (z10->z12->z13) -> Satélite + z14 granular -> Inspetor Lateral."""
     page.goto(URL, wait_until="networkidle", timeout=45000)
     page.wait_for_selector(".uf-bubble", timeout=20000)
     page.wait_for_timeout(2400)  # garante tiles OSM carregados
@@ -229,46 +229,67 @@ def clip1_mapa_zoom(page: Page, t_ctx: float) -> float:
     t0 = time.monotonic()
     trim_start = max(0.0, t0 - t_ctx - 0.15)
 
-    # 0.0s - 4.0s: Pausa limpa mostrando as 27 bolhas proporcionais (8,45M imóveis)
-    wait_until(t0, 3.6, page)
+    # 0.0s - 2.6s: Pausa limpa mostrando as 27 bolhas proporcionais (8,45M imóveis)
+    wait_until(t0, 2.6, page)
 
-    # 3.6s - 6.8s: Passa suavemente sobre MG e depois sobre MT (mostrando tooltip rico)
+    # 2.6s - 4.6s: Passa suavemente sobre MG mostrando tooltip nacional
     mg_loc = page.locator(".uf-bubble", has_text="MG").first
     if mg_loc.count() > 0:
         b_mg = mg_loc.bounding_box()
         if b_mg:
-            smooth_move(page, b_mg["x"] + b_mg["width"] / 2, b_mg["y"] + b_mg["height"] / 2, steps=26)
-            wait_until(t0, 6.2, page)
+            smooth_move(page, b_mg["x"] + b_mg["width"] / 2, b_mg["y"] + b_mg["height"] / 2, steps=22)
+            wait_until(t0, 4.4, page)
 
-    # 6.2s - 8.1s: Move até bolha MT (217k) e pausa para tooltip aparecer
+    # 4.4s - 5.9s: Move até bolha MT (217k) e pausa breve para tooltip
     mt_loc = page.locator(".uf-bubble", has_text="MT").first
     mt_loc.wait_for(state="visible", timeout=10000)
     b_mt = mt_loc.bounding_box()
     assert b_mt is not None, "Bolha MT não encontrada!"
-    smooth_move(page, b_mt["x"] + b_mt["width"] / 2, b_mt["y"] + b_mt["height"] / 2, steps=28)
-    wait_until(t0, 8.0, page)
+    smooth_move(page, b_mt["x"] + b_mt["width"] / 2, b_mt["y"] + b_mt["height"] / 2, steps=22)
+    wait_until(t0, 5.8, page)
 
-    # 8.0s: Clica na bolha MT (217k) -> flyTo suave para Mato Grosso + renderiza centenas de polígonos em Canvas
+    # 5.8s: Clica na bolha MT (217k) -> flyTo suave para Mato Grosso (z10) + polígonos em Canvas
     page.mouse.down()
-    page.wait_for_timeout(90)
+    page.wait_for_timeout(85)
     page.mouse.up()
+    wait_until(t0, 8.6, page)
 
-    # Aguarda o flyTo + desenho dos polígonos reais em Canvas
-    wait_until(t0, 11.8, page)
+    # 8.4s: Zoom profundo progressivo z10 -> z12 -> z13 centrado na malha densa de fazendas/pivôs/rios (MT)
+    # Move cursor para o botão "+" do Leaflet para dar feedback visual natural do zoom
+    zoom_in = page.locator(".leaflet-control-zoom-in").first
+    zb = zoom_in.bounding_box()
+    if zb:
+        smooth_move(page, zb["x"] + zb["width"] / 2, zb["y"] + zb["height"] / 2, steps=16)
 
-    # 11.8s: Dá um zoom extra suave (+1 nível) para mostrar polígonos ainda mais nítidos
-    click_locator_smooth(page, ".leaflet-control-zoom-in", steps=20, pause_before=120)
-    wait_until(t0, 14.8, page)
+    # Degrau 1: voo suave único para z12 (região agrícola densa de Sorriso/Lucas do Rio Verde compensando painel esquerdo)
+    page.evaluate(
+        """() => {
+            const c = stateClustersMap['MT'];
+            if (c && map) {
+                map.flyTo([c.centroid_lat + 0.004, c.centroid_lon - 0.014], 12, { duration: 0.9 });
+            }
+        }"""
+    )
+    wait_until(t0, 10.6, page)
 
-    # 13.8s: Alterna para Satélite (Esri World Imagery)
-    click_locator_smooth(page, "#base-sat", steps=20, pause_before=110)
-    wait_until(t0, 16.0, page)
+    # Degrau 2: clique limpo no "+" -> z13 mostrando divisas e boxes granulares nítidos lado a lado
+    page.mouse.down()
+    page.wait_for_timeout(70)
+    page.mouse.up()
+    wait_until(t0, 12.9, page)
 
-    # 16.0s: Abre um polígono real visível na tela (escolhe um imóvel real carregado com boa geometria)
+    # 12.9s: Ativa o modo Satélite (Esri World Imagery) em zoom 13 para provar precisão sobre lavouras, matas e rios!
+    click_locator_smooth(page, "#base-sat", steps=16, pause_before=90)
+    wait_until(t0, 15.6, page)
+
+    # 15.6s: Degrau 3 já em Satélite -> clique limpo no "+" indo para z14 ultra-granular (sem duplo disparo!)
+    click_locator_smooth(page, ".leaflet-control-zoom-in", steps=16, pause_before=80)
+    wait_until(t0, 18.8, page)
+
+    # 18.8s: Seleciona uma propriedade nítida no centro visível nesse zoom próximo e abre o Inspetor Lateral
     picked = page.evaluate(
         """() => {
             if (typeof lastItems === 'undefined' || !lastItems.length) return null;
-            // Prefere um imóvel com Nota A ou B e área relevante perto do centro visível
             let best = null;
             let bestScore = -1e9;
             for (const it of lastItems) {
@@ -279,11 +300,12 @@ def clip1_mapa_zoom(page: Page, t_ctx: float) -> float:
                     if (!b.isValid()) continue;
                     const c = b.getCenter();
                     const pt = map.latLngToContainerPoint(c);
-                    // Garante que o polígono está na área livre entre o painel esquerdo (440px) e o inspetor direito (1400px)
-                    if (pt.x < 480 || pt.x > 1320 || pt.y < 140 || pt.y > 880) continue;
-                    const dist = Math.hypot(pt.x - 900, pt.y - 500);
-                    const gradeBonus = it.esg_grade === 'A' ? 220 : it.esg_grade === 'B' ? 120 : 40;
-                    const score = gradeBonus - dist * 0.4;
+                    // Garante que o polígono está na área livre entre o painel esquerdo (440px) e o inspetor direito (1380px)
+                    if (pt.x < 480 || pt.x > 1300 || pt.y < 140 || pt.y > 880) continue;
+                    const dist = Math.hypot(pt.x - 890, pt.y - 500);
+                    const gradeBonus = it.esg_grade === 'A' ? 240 : it.esg_grade === 'B' ? 140 : 40;
+                    const areaBonus = (it.area >= 80 && it.area <= 2500) ? 90 : 0;
+                    const score = gradeBonus + areaBonus - dist * 0.42;
                     if (score > bestScore) {
                         bestScore = score;
                         best = { cod: it.cod_imovel, x: pt.x, y: pt.y };
@@ -291,7 +313,7 @@ def clip1_mapa_zoom(page: Page, t_ctx: float) -> float:
                 } catch (_) {}
             }
             if (!best && lastItems[0]) {
-                return { cod: lastItems[0].cod_imovel, x: 940, y: 500 };
+                return { cod: lastItems[0].cod_imovel, x: 900, y: 500 };
             }
             return best;
         }"""
@@ -300,19 +322,19 @@ def clip1_mapa_zoom(page: Page, t_ctx: float) -> float:
     map_box = page.locator("#map").bounding_box()
     px = (map_box["x"] if map_box else 0) + picked["x"]
     py = (map_box["y"] if map_box else 0) + picked["y"]
-    smooth_move(page, px, py, steps=20)
+    smooth_move(page, px, py, steps=18)
     page.wait_for_timeout(120)
     page.mouse.down()
     page.wait_for_timeout(70)
     page.mouse.up()
-    # Garante abertura determinística do inspetor caso o centroide do polígono seja côncavo
+    # Garante abertura determinística do inspetor caso o centroide seja côncavo
     page.evaluate("(cod) => openInspector(cod, false)", picked["cod"])
     page.wait_for_selector("#inspector:not(.hidden)", timeout=10000)
 
-    # 17.5s - 20.0s: Mostra topo do inspetor (Nota Crédito Verde + Código Anônimo 0 CPF)
-    wait_until(t0, 20.0, page)
+    # 19.6s - 22.0s: Mostra topo do inspetor (área exata, sobreposição, Nota Crédito Verde, GeoID 0 CPF)
+    wait_until(t0, 22.0, page)
 
-    # 20.0s: Rola suavemente o Inspetor Lateral para revelar "Origem Oficial & Rastreabilidade"
+    # 22.0s: Rola suavemente o Inspetor Lateral para revelar "Origem Oficial & Rastreabilidade"
     page.evaluate(
         """() => new Promise((resolve) => {
             const candidates = [document.getElementById("insp-body"), document.getElementById("inspector")].filter(Boolean);
@@ -332,7 +354,7 @@ def clip1_mapa_zoom(page: Page, t_ctx: float) -> float:
         })"""
     )
 
-    wait_until(t0, 25.8, page)
+    wait_until(t0, 26.8, page)
     return trim_start
 
 
@@ -438,7 +460,7 @@ def main() -> None:
 
     only = set(sys.argv[1:])
     clips = [
-        ("clip1_mapa_zoom", clip1_mapa_zoom, 25.5),
+        ("clip1_mapa_zoom", clip1_mapa_zoom, 26.5),
         ("clip2_datas_credito", clip2_datas_credito, 22.5),
         ("clip3_gargalos_infografico", clip3_gargalos_infografico, 26.0),
     ]

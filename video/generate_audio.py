@@ -1,10 +1,13 @@
-"""Gera narração v5 em português brasileiro natural, clara, persuasiva e 100% livre
+"""Gera narração v6 em português brasileiro natural, clara, persuasiva e 100% livre
 de pronúncias truncadas de siglas ou termos em inglês, usando dois textos por cena:
   - spoken_text: texto otimizado para pronúncia impecável no edge-tts (pt-BR-AntonioNeural)
   - caption_text: texto técnico limpo para legendas na tela (GeoParquet ZSTD, DuckDB Spatial, etc.)
 
-Inclui explicação técnica em alto nível na cena do carrinho e na cena dedicada de arquitetura
-(por que o fluxo atual trava e como as 4 camadas do CAR-ZeroLoad entregam ~8.000x mais velocidade).
+Versão v6:
+  - Cena 03 sincronizada com zoom profundo granular (z10->z14) + modo satélite sobre pivôs, lavouras e rios.
+  - Explicação de arquitetura separada em DOIS slides dedicados:
+      * 05b_hoje_gargalo (~12s): como funciona hoje e por que é lento (RER-DSP).
+      * 05c_arquitetura_solucao (~16s): nossa arquitetura em 4 camadas sobre o S3 oficial.
 """
 
 from __future__ import annotations
@@ -67,20 +70,18 @@ SCENES: list[dict[str, str]] = [
     {
         "id": "03_demo_mapa",
         "chapter": "03 · Navegação Real no Mapa do Brasil",
-        "title": "27 Estados, Zoom Suave, Satélite e Origem Oficial",
+        "title": "27 Estados, Zoom Profundo Granular, Satélite e Origem Oficial",
         "spoken_text": (
-            "Veja ao vivo na escala do Brasil inteiro. "
-            "Vinte e sete bolhas proporcionais reúnem os oito vírgula quarenta e cinco milhões de imóveis reais. "
-            "Ao clicar em Mato Grosso, com duzentos e dezessete mil imóveis, o mapa dá zoom suave e desenha centenas de polígonos reais. "
-            "Trocamos para satélite e abrimos o inspetor lateral: "
-            "lá estão a nota de crédito verde, o código anônimo sem CPF e o link oficial de auditoria."
+            "Veja ao vivo no Brasil inteiro: vinte e sete bolhas reúnem oito vírgula quarenta e cinco milhões de imóveis. "
+            "Em Mato Grosso, damos zoom profundo até as divisas granulares de cada fazenda. "
+            "No modo satélite, os polígonos encaixam com precisão cirúrgica sobre pivôs, lavouras e rios — só oitenta e cinco kilobytes. "
+            "No inspetor lateral em Sorriso: área exata, nota A, código anônimo sem CPF e link oficial de auditoria."
         ),
         "caption_text": (
-            "Veja ao vivo na escala do Brasil inteiro. "
-            "27 bolhas proporcionais reúnem os 8,45 milhões de imóveis reais. "
-            "Ao clicar em Mato Grosso (217 mil imóveis), o mapa dá zoom suave e desenha centenas de polígonos reais. "
-            "Trocamos para satélite e abrimos o inspetor lateral: "
-            "nota de Crédito Verde, GeoID anônimo (0 CPF) e link oficial de auditoria."
+            "Veja ao vivo no Brasil inteiro: 27 bolhas reúnem 8,45 milhões de imóveis. "
+            "Em Mato Grosso, damos zoom profundo (z10→z14) até as divisas granulares de cada fazenda. "
+            "No modo Satélite, os polígonos encaixam com precisão sobre pivôs, lavouras e rios — só 85 KB em 85 ms. "
+            "No Inspetor em Sorriso (MT): 569 ha, Nota A, GeoID anônimo (0 CPF) e origem oficial SICAR."
         ),
     },
     {
@@ -102,53 +103,58 @@ SCENES: list[dict[str, str]] = [
     },
     {
         "id": "05_demo_gargalos",
-        "chapter": "05 · Gargalos do CAR & Por que Antes Travava",
-        "title": "Painel do Gestor Público + Corrida ao Vivo",
+        "chapter": "05 · Gargalos do CAR & Corrida ao Vivo",
+        "title": "Painel do Gestor Público + Simulação em Tempo Real",
         "spoken_text": (
             "No painel de gargalos para o Ministério da Gestão e o Serviço Florestal: "
             "oito vírgula quarenta e cinco milhões de imóveis, seis vírgula vinte e sete milhões na fila há quase oito anos, "
             "noventa e três por cento agricultura familiar. "
-            "E na corrida ao vivo, veja por que o modelo atual trava em dois gigabytes e trinta minutos: "
-            "ele ainda depende de chamadas pesadas no Géo Sérver e carrega o arquivo inteiro do estado na memória do servidor, "
-            "sem fatiamento colunar nem índice espacial."
+            "E na corrida ao vivo, veja a diferença real: dois vírgula dezesseis gigabytes em trinta minutos "
+            "contra cento e quinze kilobytes em zero vírgula dois segundo."
         ),
         "caption_text": (
             "No painel de gargalos para MGI e SFB: "
             "8,45 milhões de imóveis, 6,27 milhões na fila há 7,89 anos, "
             "93,6% agricultura familiar. "
-            "Na corrida ao vivo, veja por que o fluxo atual trava em 2,16 GB e 30 min: "
-            "ele ainda chama o GeoServer WFS e carrega o arquivo estadual inteiro na RAM (byte[]), "
-            "sem fatiamento colunar nem índice espacial."
+            "Na corrida ao vivo, veja a diferença real: 2,16 GB em 30 min "
+            "contra 115 KB em 0,2 s."
         ),
     },
     {
-        "id": "05b_arquitetura",
-        "chapter": "06 · Arquitetura em Alto Nível (4 Camadas)",
-        "title": "Como o CAR-ZeroLoad Fica ~8.000× Mais Rápido",
+        "id": "05b_hoje_gargalo",
+        "chapter": "06 · Como Funciona Hoje (O Gargalo)",
+        "title": "Por que o Fluxo Atual Trava em 2,16 GB e 30 Minutos",
         "spoken_text": (
-            "Para entregar cento e quinze kilobytes em zero vírgula dois segundos, "
-            "usamos uma arquitetura em quatro camadas sobre o armazenamento ésse três do governo. "
-            "Primeiro: arquivos colunares Geo Parquê nos vinte e sete estados, "
-            "reduzindo o Brasil inteiro de quatorze vírgula seis para três vírgula quatro gigabytes. "
-            "Segundo: índice espacial por blocos com leitura parcial por faixa de bytes, "
-            "pulando noventa e nove vírgula noventa e nove por cento do arquivo. "
-            "Terceiro: motor espacial Dâck Dê Bê com cache inteligente em memória e simplificação no servidor. "
-            "Quarto: padrão aberto Ó Gê Cê com código anônimo sem CPF."
+            "Por que hoje é tão lento? "
+            "Mesmo para consultar uma única fazenda, o fluxo atual chama o Géo Sérver e carrega o pacote inteiro do estado na memória do servidor — "
+            "sem colunas nem índice espacial — travando em dois gigabytes e trinta minutos."
         ),
         "caption_text": (
-            "Para entregar 115 KB em 0,2 s, "
-            "usamos uma arquitetura em 4 camadas sobre o SeaweedFS S3 do governo. "
-            "1º: GeoParquet ZSTD colunar nas 27 UFs — "
-            "Brasil inteiro de 14,6 GB para 3,4 GB. "
-            "2º: Índice BBOX (Row-Group Pruning) com HTTP Range, "
-            "pulando 99,99% dos blocos. "
-            "3º: DuckDB Spatial + Cache LRU + simplificação (Canvas). "
-            "4º: OGC API Features e GeoID anônimo (LGPD, 0 CPF)."
+            "Por que hoje é tão lento? "
+            "Mesmo para 1 única fazenda, o fluxo atual chama o GeoServer WFS e carrega o pacote estadual inteiro na RAM (byte[]) — "
+            "sem colunas nem índice BBOX — travando em 2,16 GB e ~30 min."
+        ),
+    },
+    {
+        "id": "05c_arquitetura_solucao",
+        "chapter": "07 · Nossa Arquitetura (4 Camadas)",
+        "title": "4 Camadas sobre o S3 Oficial: 115 KB em 0,2 s",
+        "spoken_text": (
+            "Nossa arquitetura atua em quatro camadas sobre o ésse três oficial. "
+            "Partições por estado; Geo Parquê colunar reduzindo o país para três vírgula quatro gigabytes; "
+            "índice espacial por blocos granulares pinçando cento e quinze kilobytes por faixa de bytes; "
+            "e motor Dâck Dê Bê com cache em memória e padrão Ó Gê Cê sem CPF."
+        ),
+        "caption_text": (
+            "Nossa arquitetura atua em 4 camadas sobre o SeaweedFS S3 oficial. "
+            "1º: Partições por UF · 2º: GeoParquet ZSTD colunar (14,6 → 3,4 GB). "
+            "3º: Índice BBOX granular + HTTP Range pinçando 115 KB (-99,99%). "
+            "4º: DuckDB Spatial + Cache LRU + OGC API Features (0 CPF)."
         ),
     },
     {
         "id": "06_benchmarks",
-        "chapter": "07 · Resultados na Escala Brasil",
+        "chapter": "08 · Resultados na Escala Brasil",
         "title": "Quase 8.000× Mais Rápido · 40 Acessos em 0,8 s",
         "spoken_text": (
             "Os testes comprovam o salto na escala nacional. "
@@ -171,7 +177,7 @@ SCENES: list[dict[str, str]] = [
     },
     {
         "id": "07_escala",
-        "chapter": "08 · Bem Público Digital Pronto para Escalar",
+        "chapter": "09 · Bem Público Digital Pronto para Escalar",
         "title": "Código Aberto GPL-3.0, Gratuito e Acoplável ao Governo",
         "spoken_text": (
             "Cem por cento código aberto e gratuito, plugável na nuvem oficial do governo. "
@@ -330,11 +336,11 @@ async def main() -> None:
 
     total_s = round(cursor_s + 0.5, 2)
     total_frames = int(round(total_s * FPS))
-    print(f"\nDuração total do vídeo v5: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
+    print(f"\nDuração total do vídeo v6: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
     if total_s >= 178.0:
         raise RuntimeError(f"ALERTA: vídeo passou de 178s ({total_s:.2f}s)!")
-    if total_s < 160.0 or total_s > 175.0:
-        print(f"AVISO: alvo é 165s..174s, atual = {total_s:.2f}s")
+    if total_s < 164.0 or total_s > 176.0:
+        print(f"AVISO: alvo é 166s..175s, atual = {total_s:.2f}s")
 
     bgm_path = AUDIO_DIR / "bgm.wav"
     generate_ambient_bgm(total_s, bgm_path)
@@ -351,7 +357,7 @@ async def main() -> None:
     (BASE / "assets" / "timeline.json").write_text(
         json.dumps(timeline, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print("timeline.json v5 salvo com sucesso!")
+    print("timeline.json v6 salvo com sucesso!")
 
 
 if __name__ == "__main__":
