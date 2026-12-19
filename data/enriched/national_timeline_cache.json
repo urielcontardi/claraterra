@@ -1,0 +1,376 @@
+{
+  "uf_filter": "TODAS",
+  "kpis": {
+    "total_imoveis": 8453552,
+    "area_total_ha": 840624353.5,
+    "avg_iso19157": 86.2,
+    "avg_esg_score": 66.1,
+    "small_properties": 7910926,
+    "small_properties_pct": 93.6,
+    "with_overlap": 4725254,
+    "critical_overlap": 2354143,
+    "awaiting_analysis": 6268393,
+    "awaiting_rectification": 1284513,
+    "compliant": 595927,
+    "avg_age_years": 7.89,
+    "avg_stale_years": 6.12,
+    "total_historical_rectifications": 2
+  },
+  "timeline": {
+    "years": [
+      "2014",
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026"
+    ],
+    "created": [
+      228750,
+      1238543,
+      1778812,
+      852033,
+      761238,
+      762774,
+      466776,
+      456081,
+      419360,
+      464557,
+      427614,
+      460720,
+      136281
+    ],
+    "updated": [
+      95056,
+      642228,
+      1153441,
+      580215,
+      547374,
+      781419,
+      528682,
+      556909,
+      591268,
+      699067,
+      795635,
+      960825,
+      516113
+    ],
+    "historical_rectifications": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "lifecycle_funnel": [
+    {
+      "stage": "Aguardando analise",
+      "count": 6151618,
+      "avg_years_since_creation": 7.7,
+      "avg_years_since_update": 6.22,
+      "avg_overlap_pct": 26.21
+    },
+    {
+      "stage": "Analisado, aguardando atendimento a notificacao",
+      "count": 1097955,
+      "avg_years_since_creation": 8.12,
+      "avg_years_since_update": 6.96,
+      "avg_overlap_pct": 41.42
+    },
+    {
+      "stage": "Analisado, em conformidade com a Lei n 12.651/2012",
+      "count": 403124,
+      "avg_years_since_creation": 8.49,
+      "avg_years_since_update": 4.84,
+      "avg_overlap_pct": 4.21
+    },
+    {
+      "stage": "Analisado, em conformidade com a Lei n 12.651/2012, com ativos ambientais",
+      "count": 192803,
+      "avg_years_since_creation": 9.11,
+      "avg_years_since_update": 3.78,
+      "avg_overlap_pct": 2.83
+    },
+    {
+      "stage": "Analisado, aguardando regularizacao ambiental (Lei n 12.651/2012)",
+      "count": 186558,
+      "avg_years_since_creation": 8.89,
+      "avg_years_since_update": 3.93,
+      "avg_overlap_pct": 10.04
+    },
+    {
+      "stage": "Cancelado por decisao administrativa",
+      "count": 123616,
+      "avg_years_since_creation": 9.13,
+      "avg_years_since_update": 7.76,
+      "avg_overlap_pct": 0.01
+    },
+    {
+      "stage": "Em analise",
+      "count": 119668,
+      "avg_years_since_creation": 7.86,
+      "avg_years_since_update": 6.16,
+      "avg_overlap_pct": 30.72
+    },
+    {
+      "stage": "Aguardando analise, apos revisao ou atendimento da notificacao",
+      "count": 116775,
+      "avg_years_since_creation": 8.51,
+      "avg_years_since_update": 3.37,
+      "avg_overlap_pct": 12.8
+    },
+    {
+      "stage": "Analisado sem pendencias",
+      "count": 30233,
+      "avg_years_since_creation": 7.81,
+      "avg_years_since_update": 6.68,
+      "avg_overlap_pct": 5.61
+    },
+    {
+      "stage": "Cancelado por duplicidade",
+      "count": 20635,
+      "avg_years_since_creation": 8.81,
+      "avg_years_since_update": 1.78,
+      "avg_overlap_pct": 5.11
+    },
+    {
+      "stage": "Cancelado por solicitacao do proprietario/possuidor",
+      "count": 4257,
+      "avg_years_since_creation": 7.9,
+      "avg_years_since_update": 5.69,
+      "avg_overlap_pct": 0.0
+    },
+    {
+      "stage": "Cancelado por decisao judicial",
+      "count": 3754,
+      "avg_years_since_creation": 9.27,
+      "avg_years_since_update": 8.86,
+      "avg_overlap_pct": 0.0
+    },
+    {
+      "stage": "Analisado, em regularizacao ambiental (Lei n 12.651/2012)",
+      "count": 2470,
+      "avg_years_since_creation": 10.06,
+      "avg_years_since_update": 2.6,
+      "avg_overlap_pct": 13.12
+    },
+    {
+      "stage": "Cancelado por alteracao na base de municipios",
+      "count": 82,
+      "avg_years_since_creation": 8.89,
+      "avg_years_since_update": 8.09,
+      "avg_overlap_pct": 0.0
+    },
+    {
+      "stage": "Analisado pelo Filtro Automatico",
+      "count": 2,
+      "avg_years_since_creation": 6.77,
+      "avg_years_since_update": 0.0,
+      "avg_overlap_pct": 0.0
+    },
+    {
+      "stage": "Analisado, em regularizacao ambiental (Lei n 12.651/2012), com ativos ambientais",
+      "count": 2,
+      "avg_years_since_creation": 10.78,
+      "avg_years_since_update": 4.6,
+      "avg_overlap_pct": 1.63
+    }
+  ],
+  "status_breakdown": [
+    {
+      "status": "AT",
+      "count": 7662051
+    },
+    {
+      "status": "PE",
+      "count": 596615
+    },
+    {
+      "status": "CA",
+      "count": 151489
+    },
+    {
+      "status": "SU",
+      "count": 43397
+    }
+  ],
+  "bottlenecks_by_size": [
+    {
+      "porte": "Pequeno (≤ 4 MF)",
+      "total": 7910926,
+      "aguardando_analise": 5904113,
+      "com_sobreposicao": 4494482,
+      "anos_sem_atualizacao": 6.16,
+      "avg_esg": 66.2
+    },
+    {
+      "porte": "Médio (4 a 15 MF)",
+      "total": 397617,
+      "aguardando_analise": 271691,
+      "com_sobreposicao": 174139,
+      "anos_sem_atualizacao": 5.73,
+      "avg_esg": 65.9
+    },
+    {
+      "porte": "Grande (> 15 MF)",
+      "total": 145009,
+      "aguardando_analise": 92589,
+      "com_sobreposicao": 56633,
+      "anos_sem_atualizacao": 5.02,
+      "avg_esg": 62.7
+    }
+  ],
+  "top_municipios": [
+    {
+      "uf": "RO",
+      "municipio": "Porto Velho",
+      "total": 25250,
+      "aguardando": 16543,
+      "sobreposicoes": 19317,
+      "avg_iso19157": 79.9,
+      "avg_esg": 43.0
+    },
+    {
+      "uf": "BA",
+      "municipio": "Monte Santo",
+      "total": 24049,
+      "aguardando": 24048,
+      "sobreposicoes": 3397,
+      "avg_iso19157": 94.3,
+      "avg_esg": 86.0
+    },
+    {
+      "uf": "DF",
+      "municipio": "Brasilia",
+      "total": 21016,
+      "aguardando": 19787,
+      "sobreposicoes": 18308,
+      "avg_iso19157": 74.3,
+      "avg_esg": 46.9
+    },
+    {
+      "uf": "BA",
+      "municipio": "Pilao Arcado",
+      "total": 16002,
+      "aguardando": 15988,
+      "sobreposicoes": 4553,
+      "avg_iso19157": 91.7,
+      "avg_esg": 80.8
+    },
+    {
+      "uf": "PE",
+      "municipio": "Araripina",
+      "total": 15610,
+      "aguardando": 15527,
+      "sobreposicoes": 10354,
+      "avg_iso19157": 83.8,
+      "avg_esg": 66.7
+    },
+    {
+      "uf": "BA",
+      "municipio": "Euclides da Cunha",
+      "total": 14614,
+      "aguardando": 14604,
+      "sobreposicoes": 1419,
+      "avg_iso19157": 94.6,
+      "avg_esg": 86.5
+    },
+    {
+      "uf": "RS",
+      "municipio": "Cangucu",
+      "total": 14338,
+      "aguardando": 14292,
+      "sobreposicoes": 11273,
+      "avg_iso19157": 83.1,
+      "avg_esg": 66.3
+    },
+    {
+      "uf": "PE",
+      "municipio": "Ouricuri",
+      "total": 14082,
+      "aguardando": 14059,
+      "sobreposicoes": 8562,
+      "avg_iso19157": 84.6,
+      "avg_esg": 69.1
+    },
+    {
+      "uf": "BA",
+      "municipio": "Araci",
+      "total": 14041,
+      "aguardando": 14029,
+      "sobreposicoes": 2140,
+      "avg_iso19157": 95.2,
+      "avg_esg": 87.1
+    },
+    {
+      "uf": "BA",
+      "municipio": "Campo Formoso",
+      "total": 13765,
+      "aguardando": 13706,
+      "sobreposicoes": 1749,
+      "avg_iso19157": 94.9,
+      "avg_esg": 86.7
+    },
+    {
+      "uf": "PI",
+      "municipio": "Teresina",
+      "total": 13612,
+      "aguardando": 5439,
+      "sobreposicoes": 7941,
+      "avg_iso19157": 82.9,
+      "avg_esg": 59.4
+    },
+    {
+      "uf": "BA",
+      "municipio": "Brumado",
+      "total": 13266,
+      "aguardando": 13254,
+      "sobreposicoes": 2953,
+      "avg_iso19157": 93.5,
+      "avg_esg": 85.4
+    },
+    {
+      "uf": "BA",
+      "municipio": "Tucano",
+      "total": 13169,
+      "aguardando": 13151,
+      "sobreposicoes": 1242,
+      "avg_iso19157": 94.5,
+      "avg_esg": 86.5
+    },
+    {
+      "uf": "MG",
+      "municipio": "Montes Claros",
+      "total": 12969,
+      "aguardando": 11933,
+      "sobreposicoes": 9385,
+      "avg_iso19157": 81.2,
+      "avg_esg": 59.4
+    },
+    {
+      "uf": "BA",
+      "municipio": "Casa Nova",
+      "total": 12939,
+      "aguardando": 12915,
+      "sobreposicoes": 2544,
+      "avg_iso19157": 94.7,
+      "avg_esg": 86.0
+    }
+  ]
+}

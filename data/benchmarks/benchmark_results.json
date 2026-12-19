@@ -1,49 +1,56 @@
 {
-  "generated_at": "2026-12-19T01:04:35Z",
+  "generated_at": "2026-12-19T13:22:29Z",
+  "dataset_scale": {
+    "total_imoveis": 8453552,
+    "ufs_count": 27,
+    "total_geoparquet_gb": 3.4,
+    "traditional_wfs_gb": 14.57
+  },
   "headline": {
-    "max_bandwidth_reduction_pct": 99.979,
-    "point_query_ms": 32.73,
-    "batch_50_esg_ms": 20.66,
-    "storage_compression_x": 3.85,
-    "concurrency_40req_total_ms": 296.3,
-    "concurrency_p95_ms": 287.3
+    "max_bandwidth_reduction_pct": 99.9986,
+    "max_speedup_x": 9196.9,
+    "point_query_ms": 232.62,
+    "batch_50_esg_ms": 240.79,
+    "storage_compression_x": 4.28,
+    "concurrency_40req_total_ms": 801.35,
+    "concurrency_p95_ms": 793.59
   },
   "scenarios": [
     {
-      "name": "1. Consulta pontual de imóvel + histórico (DF)",
-      "traditional_bytes": 39109124,
-      "traditional_ms": 33100.0,
-      "zeroload_bytes": 8082,
-      "zeroload_ms": 32.73,
-      "bandwidth_reduction_pct": 99.979,
-      "speedup_x": 1011.3
+      "name": "1. Consulta pontual em MG (1.167.602 imóveis)",
+      "traditional_bytes": 2160063700,
+      "traditional_ms": 1838970.0,
+      "zeroload_bytes": 115451,
+      "zeroload_ms": 232.62,
+      "bandwidth_reduction_pct": 99.9947,
+      "speedup_x": 7905.5
     },
     {
-      "name": "2. Consulta espacial Point-in-Polygon (lat/lon)",
-      "traditional_bytes": 39109124,
-      "traditional_ms": 33100.0,
-      "zeroload_bytes": 8098,
-      "zeroload_ms": 42.3,
-      "bandwidth_reduction_pct": 99.979,
-      "speedup_x": 782.5
+      "name": "2. Busca por ponto no mapa em MT (217.432 imóveis)",
+      "traditional_bytes": 402249200,
+      "traditional_ms": 342460.0,
+      "zeroload_bytes": 14842,
+      "zeroload_ms": 61.51,
+      "bandwidth_reduction_pct": 99.9963,
+      "speedup_x": 5567.5
     },
     {
-      "name": "3. Exportação pré-filtrada GeoParquet (≤4 MF c/ sobrep.)",
-      "traditional_bytes": 24714337,
+      "name": "3. Exportação pré-filtrada GeoParquet (AP ≤4 MF c/ sobrep.)",
+      "traditional_bytes": 32621050,
       "traditional_ms": 27770.0,
-      "zeroload_bytes": 65868,
-      "zeroload_ms": 27.92,
-      "bandwidth_reduction_pct": 99.733,
-      "speedup_x": 994.6
+      "zeroload_bytes": 63972,
+      "zeroload_ms": 25.43,
+      "bandwidth_reduction_pct": 99.8039,
+      "speedup_x": 1092.0
     },
     {
-      "name": "4. Verificação Bancária ESG/GeoID em lote (50 imóveis)",
-      "traditional_bytes": 39109124,
-      "traditional_ms": 33100.0,
-      "zeroload_bytes": 35714,
-      "zeroload_ms": 20.66,
-      "bandwidth_reduction_pct": 99.909,
-      "speedup_x": 1602.1
+      "name": "4. Carteira Bancária Nacional ESG/GeoID (50 imóveis / 3 UFs)",
+      "traditional_bytes": 2601192500,
+      "traditional_ms": 2214530.0,
+      "zeroload_bytes": 37452,
+      "zeroload_ms": 240.79,
+      "bandwidth_reduction_pct": 99.9986,
+      "speedup_x": 9196.9
     }
   ]
 }

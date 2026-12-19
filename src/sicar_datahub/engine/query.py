@@ -334,10 +334,22 @@ class CarQueryEngine:
             "telemetry": self._record_telemetry(elapsed_ms, size_bytes, f.uf, False),
         }
 
+    def _extract_uf_from_code(self, code: str) -> str | None:
+        c = code.strip().upper()
+        if c.startswith("GEOID-BR-") and len(c) >= 12:
+            uf = c[9:11]
+            if uf.isalpha():
+                return uf
+        if len(c) >= 3 and c[2] == "-" and c[:2].isalpha():
+            return c[:2]
+        return None
+
     def get_imovel_detail(self, cod_or_geoid: str) -> dict[str, Any] | None:
         t0 = time.perf_counter()
         key = cod_or_geoid.strip()
+        uf_hint = self._extract_uf_from_code(key)
         f = QueryFilters(
+            uf=uf_hint,
             geoid=key if key.upper().startswith("GEOID-") else None,
             cod_imovel=None if key.upper().startswith("GEOID-") else key,
             limit=1,
@@ -381,14 +393,21 @@ class CarQueryEngine:
         return item
 
     def esg_check_batch(self, codes: list[str]) -> dict[str, Any]:
-        """Verificação bancária / crédito verde em lote (sem dados pessoais — LGPD)."""
+        """Verificação bancária / crédito verde em lote (com Hive partition pruning por UF)."""
         t0 = time.perf_counter()
         cleaned = [c.strip() for c in codes if c and c.strip()][:500]
         if not cleaned:
             return {"count": 0, "results": [], "latency_ms": 0.0}
 
-        src = self._imoveis_glob(None)
-        placeholders = ", ".join(["?"] * len(cleaned))
+        # Agrupa códigos por UF para ler SOMENTE as partições necessárias (escala 8,45M imóveis!)
+        by_uf: dict[str | None, list[str]] = {}
+        for c in cleaned:
+            uf_h = self._extract_uf_from_code(c)
+            if uf_h and (self.enriched_dir / f"uf={uf_h}" / "data.parquet").exists():
+                by_uf.setdefault(uf_h, []).append(c)
+            else:
+                by_uf.setdefault(None, []).append(c)
+
         con = self._get_con()
         cols = [
             "cod_imovel",
@@ -411,18 +430,23 @@ class CarQueryEngine:
             "cluster_name",
             "data_atualizacao",
         ]
+        all_rows = []
         with self._lock:
-            rows = con.execute(
-                f"""
-                SELECT {', '.join(cols)}
-                FROM read_parquet('{src}', hive_partitioning=true)
-                WHERE cod_imovel IN ({placeholders}) OR geoid IN ({placeholders})
-                """,
-                [*cleaned, *cleaned],
-            ).fetchall()
+            for uf_key, group in by_uf.items():
+                src = self._imoveis_glob(uf_key)
+                placeholders = ", ".join(["?"] * len(group))
+                rows = con.execute(
+                    f"""
+                    SELECT {', '.join(cols)}
+                    FROM read_parquet('{src}', hive_partitioning=true)
+                    WHERE cod_imovel IN ({placeholders}) OR geoid IN ({placeholders})
+                    """,
+                    [*group, *group],
+                ).fetchall()
+                all_rows.extend(rows)
 
         results = []
-        for r in rows:
+        for r in all_rows:
             rec = dict(zip(cols, r))
             rec["credit_recommendation"] = (
                 "APROVADO AUTOMÁTICO"

@@ -7,6 +7,7 @@ __pycache__/
 .ruff_cache/
 
 # Dados binários grandes (reproduzíveis via `uv run python scripts/run_pipeline.py --ufs DF AP`)
+data/raw/
 data/lakehouse/imoveis/
 data/lakehouse/historico/
 data/enriched/uf=*/

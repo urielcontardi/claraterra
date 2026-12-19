@@ -15,6 +15,39 @@ const DIVERSE_BANK_SAMPLE = [
   "AP-1600808-18F80A5FB9EF41DD8559DE49F7E44579", // Nota D · Vitória do Jari/AP · 363,8 ha · Cancelado por duplicidade
 ];
 
+const UF_NAMES = {
+  AC: "Acre (Amazônia)", AL: "Alagoas", AM: "Amazonas (Amazônia)", AP: "Amapá (Amazônia)",
+  BA: "Bahia", CE: "Ceará", DF: "Distrito Federal (Cerrado)", ES: "Espírito Santo",
+  GO: "Goiás", MA: "Maranhão", MG: "Minas Gerais", MS: "Mato Grosso do Sul",
+  MT: "Mato Grosso", PA: "Pará (Amazônia)", PB: "Paraíba", PE: "Pernambuco",
+  PI: "Piauí", PR: "Paraná", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
+  RO: "Rondônia (Amazônia)", RR: "Roraima (Amazônia)", RS: "Rio Grande do Sul",
+  SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins",
+};
+
+async function initNationalMetadata() {
+  try {
+    const [tel, tl] = await Promise.all([
+      fetch("/api/v1/telemetry").then((r) => r.json()),
+      fetch("/api/v1/timeline").then((r) => r.json()),
+    ]);
+    const ufs = tel.ufs_loaded || ["DF", "AP"];
+    const total = tl.kpis?.total_imoveis || 0;
+    const scaleEl = document.getElementById("brand-scale");
+    if (scaleEl) scaleEl.textContent = `${fmtInt(total)} imóveis reais · ${ufs.length} UFs`;
+    const cTitle = document.getElementById("credit-scale-title");
+    if (cTitle) cTitle.textContent = `Panorama de ${fmtInt(total)} imóveis reais (${ufs.length} UFs)`;
+
+    const fUf = document.getElementById("f-uf");
+    const tlUf = document.getElementById("tl-uf");
+    const optsHtml = ufs
+      .map((u) => `<option value="${u}">${u} — ${UF_NAMES[u] || u}</option>`)
+      .join("");
+    fUf.innerHTML = `<option value="">Brasil (${ufs.length} UFs)</option>${optsHtml}`;
+    tlUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
+    fUf.value = ufs.includes("DF") ? "DF" : ufs[0] || "";
+  } catch (_) {}
+}
 let map, geoLayer, cleanTiles, satTiles;
 let charts = {};
 let lastItems = [];
@@ -600,7 +633,6 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("tl-uf").addEventListener("change", loadBottlenecksView);
   document.getElementById("btn-live-bench").addEventListener("click", runLiveBenchmarkNow);
 
-  // Carrega cenário inicial atrativo no DF
-  document.getElementById("f-uf").value = "DF";
-  runMapSearch(false);
+  // Carrega metadados nacionais (todas as UFs) e cenário inicial no DF
+  initNationalMetadata().then(() => runMapSearch(false));
 });

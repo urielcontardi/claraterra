@@ -14,7 +14,7 @@ A solução combina três padrões internacionais validados — **Cloud-Native G
 
 Além do motor de alta performance, o **CAR-ZeroLoad** entrega: (1) filtros avançados pré-download e exportação granular (GeoJSON, GeoParquet e CSV); (2) motor de ciência de dados com detecção real de sobreposições (`STRtree`), qualidade cadastral **ISO 19157** (alinhada ao plugin `geo-dataset-readiness` do MGI), classificação de prontidão ESG (A–D) e clusterização K-Means; (3) **Dashboard Gerencial em Linha do Tempo** de gargalos do ciclo de vida do CAR para gestores do MGI/SFB; (4) busca em **Linguagem Natural (NL-to-Spatial-SQL auditável)** 100% offline/open-source; e (5) **Central/Hub de Conhecimento Vivo** com dicionário de dados auto-atualizado.
 
-Validado sobre **38.649 imóveis reais do SICAR (8,38 milhões de hectares em DF e Amapá)**, o protótipo atingiu **redução de 99,73% a 99,98% no volume de banda trafegado** e respostas entre **20,7 ms e 42,3 ms** (aceleração de **782x a 1.602x** frente ao fluxo tradicional de download integral).
+Validado sobre **todo o Brasil — 8.453.552 imóveis reais nas 27 UFs (840,6 milhões de hectares, 100% do território nacional do CAR)** —, o protótipo atingiu **redução de 99,80% a 99,9986% no volume de banda trafegado** e respostas entre **25,4 ms e 240,8 ms** (aceleração de **1.092x a 9.197x** frente ao fluxo tradicional de download estadual integral).
 
 ---
 
@@ -33,18 +33,18 @@ Nossa solução atende integralmente todos os requisitos técnicos do Desafio 3 
 
 ## Critério 2 — Capacidade para o Desenvolvimento da Solução (PESO 2 · 2º Critério de Desempate)
 
-O protótipo do **CAR-ZeroLoad** não é uma maquete ou prova conceitual: trata-se de um **sistema completo, testado, containerizado em Docker e operando hoje sobre dados reais do SICAR** de dois estados de biomas distintos — **Distrito Federal (Cerrado, 21.016 imóveis)** e **Amapá (Amazônia Legal, 17.633 imóveis)** — totalizando **38.649 imóveis reais e 8,38 milhões de hectares**.
+O protótipo do **CAR-ZeroLoad** não é uma maquete nem uma amostra pequena: trata-se de um **sistema completo, testado, containerizado em Docker e operando ao vivo sobre 100% da base nacional do CAR — 8.453.552 imóveis reais nas 27 UFs brasileiras (840,6 milhões de hectares)**, incluindo os três estados co-criadores do edital (**MG / IEF-MG com 1,17M**, **DF / Ibram-DF com 21k** e **RJ / INEA-RJ com 68,7k**).
 
-**Componentes já construídos e validados:**
-1. **Pipeline ETL Cloud-Native (`ingest_wfs.py`):** ingere de fontes oficiais/abertas (GeoServer WFS e GeoParquet S3 via DuckDB HTTPFS), aplica ordenação espacial Morton, escreve metadados GeoParquet 1.1 (`EPSG:4674`) e comprime com ZSTD (**3,85x menor** que GeoJSON bruto: 15,8 MB vs ~60,9 MB).
-2. **Motor de Ciência de Dados (`enrich.py`):** executa sobre os 38.649 polígonos reais em **11,4 segundos**, identificando **30.973 imóveis com sobreposição espacial real ≥1%** (via `Shapely STRtree`), gerando Passaportes GeoID determinísticos, notas ISO 19157 (média 77,1/100), notas ESG (A–D) e 5 clusters K-Means interpretáveis (destacando 9.113 imóveis no perfil *"Agricultura Familiar — Alta Prontidão ESG"* com ISO 19157 médio de 92,6).
-3. **Backend FastAPI + DuckDB Spatial + OGC API Features (`api/` e `engine/`):** validado por suite automatizada **`pytest` (7/7 testes passando em 2,33s)** cobrindo consultas granulares, point-in-polygon, BBOX, exportações, OGC API, ESG/LGPD, linha do tempo, NL-to-SQL e Hub de Conhecimento.
-4. **Benchmarks reais reproduzíveis (`scripts/run_benchmark.py`):**
-   - Consulta pontual de imóvel + histórico (DF): **39,1 MB (33,1s) → 8,1 KB em 32,7 ms** (**-99,979% de banda**, **1.011x mais rápido**).
-   - Consulta espacial Point-in-Polygon (`lat/lon`): **39,1 MB (33,1s) → 8,1 KB em 42,3 ms** (**-99,979% de banda**, **782x mais rápido**).
-   - Exportação pré-filtrada GeoParquet (AP, ≤4 MF com sobreposição): **24,7 MB (27,8s) → 65,9 KB em 27,9 ms** (**-99,733% de banda**, **994x mais rápido**).
-   - Verificação bancária ESG/GeoID em lote (50 imóveis): **39,1 MB (33,1s) → 35,7 KB em 20,7 ms** (**-99,909% de banda**, **1.602x mais rápido**).
-   - Concorrência: **40 requisições simultâneas atendidas em 296,3 ms totais**.
+**Componentes já construídos e validados em escala nacional:**
+1. **Pipeline ETL Nacional Streaming (`build_national.py`):** particiona e ordena espacialmente (código Morton + metadados GeoParquet 1.1 `EPSG:4674`) todas as **27 UFs** em apenas **3,40 GB ZSTD** (**4,28x menor** que os ~14,57 GB equivalentes em GeoJSON WFS bruto).
+2. **Motor de Ciência de Dados Nacional (C/GEOS vetorizado):** executou detecção real de sobreposições (`STRtree`) sobre os **8,45 milhões de polígonos** (identificando **4,72 milhões** de imóveis com sobreposição ≥1% e **2,35 milhões** de conflitos críticos ≥25%), gerou **8,45 milhões de Passaportes GeoID**, notas ISO 19157 (média nacional **86,2/100**), notas ESG (**3,59 milhões Nota A / 237,5M ha prontos para crédito verde**) e 5 perfis territoriais (**4,11 milhões** de imóveis da agricultura familiar com alta prontidão ESG).
+3. **Backend FastAPI + DuckDB Spatial + Hive Partition Pruning + OGC API Features (`api/` e `engine/`):** validado por suite automatizada **`pytest` (7/7 testes passando em 2,10s sobre os 8,45 milhões de imóveis)**.
+4. **Benchmarks reais em escala nacional (`scripts/run_benchmark.py`):**
+   - Consulta pontual em **Minas Gerais (1.167.602 imóveis)**: **2,16 GB (30,6 min) → 115,4 KB em 232,6 ms** (**-99,9947% de banda**, **7.905x mais rápido**).
+   - Busca espacial Point-in-Polygon em **Mato Grosso (217.432 imóveis / 105M ha)**: **402 MB (5,7 min) → 14,8 KB em 61,5 ms** (**-99,9963% de banda**, **5.567x mais rápido**).
+   - Exportação pré-filtrada GeoParquet (**Amapá ≤4 MF c/ sobrep.**): **32,6 MB (27,8s) → 64,0 KB em 25,4 ms** (**-99,8039% de banda**, **1.092x mais rápido**).
+   - Carteira Bancária Nacional ESG/GeoID (**50 imóveis em múltiplos biomas**, 0 CPFs): **2,60 GB (36,9 min) → 37,5 KB em 240,8 ms** (**-99,9986% de banda**, **9.197x mais rápido**).
+   - Concorrência nacional: **40 requisições simultâneas sobre 8,45M imóveis em 801 ms totais**.
 5. **Empacotamento pronto para RER-DSP:** `Dockerfile` e `docker-compose.yml` com perfil opcional **SeaweedFS S3** (mesmo object storage do `dsp-core`), permitindo evolução imediata durante a Fase 2 de aceleração junto ao MGI, FBDS e Dataprev.
 
 ---

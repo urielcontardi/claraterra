@@ -24,7 +24,7 @@
       </div>
       <div>
         <span class="brand-name">CAR-ZeroLoad</span>
-        <span class="brand-sub">38.649 imóveis reais · DF &amp; Amapá</span>
+        <span class="brand-sub" id="brand-scale">Carregando base nacional do CAR...</span>
       </div>
     </div>
 
@@ -101,9 +101,7 @@
           <div class="filter-grid">
             <label>Estado
               <select id="f-uf">
-                <option value="">DF e Amapá</option>
-                <option value="DF">Distrito Federal (Cerrado)</option>
-                <option value="AP">Amapá (Amazônia Legal)</option>
+                <option value="">Brasil inteiro (27 UFs)</option>
               </select>
             </label>
             <label>Situação
@@ -258,8 +256,8 @@
 
         <div class="stack-col">
           <div class="surface-card">
-            <h3>Panorama dos 38.649 imóveis reais</h3>
-            <p class="card-desc">Distribuição de prontidão para crédito sustentável entre DF e Amapá.</p>
+            <h3 id="credit-scale-title">Panorama nacional dos imóveis reais</h3>
+            <p class="card-desc">Distribuição de prontidão para crédito sustentável em todo o país.</p>
             <div class="chart-box-sm">
               <canvas id="chart-esg"></canvas>
             </div>
@@ -309,9 +307,7 @@
           </p>
         </div>
         <select id="tl-uf" class="hero-select" aria-label="Filtrar estado no painel">
-          <option value="">Todos os estados (DF + Amapá)</option>
-          <option value="DF">Distrito Federal (Cerrado)</option>
-          <option value="AP">Amapá (Amazônia Legal)</option>
+          <option value="">Brasil inteiro (todas as 27 UFs)</option>
         </select>
       </div>
 

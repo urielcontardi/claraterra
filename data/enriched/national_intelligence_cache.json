@@ -1,0 +1,330 @@
+{
+  "uf_filter": "TODAS",
+  "clusters": [
+    {
+      "id": 0,
+      "name": "Agricultura Familiar — Alta Prontidão ESG",
+      "count": 4111800,
+      "avg_area_ha": 26.75,
+      "avg_m_fiscal": 0.55,
+      "avg_overlap_pct": 0.81,
+      "avg_iso19157": 94.4,
+      "avg_esg_score": 88.3
+    },
+    {
+      "id": 3,
+      "name": "Risco de Sobreposição Fundiária",
+      "count": 2331604,
+      "avg_area_ha": 104.74,
+      "avg_m_fiscal": 1.64,
+      "avg_overlap_pct": 84.7,
+      "avg_iso19157": 70.5,
+      "avg_esg_score": 35.9
+    },
+    {
+      "id": 1,
+      "name": "Agricultura Familiar — Fila Histórica",
+      "count": 1424461,
+      "avg_area_ha": 36.47,
+      "avg_m_fiscal": 0.68,
+      "avg_overlap_pct": 8.85,
+      "avg_iso19157": 85.5,
+      "avg_esg_score": 55.2
+    },
+    {
+      "id": 2,
+      "name": "Médias e Grandes Propriedades",
+      "count": 390801,
+      "avg_area_ha": 680.11,
+      "avg_m_fiscal": 15.89,
+      "avg_overlap_pct": 1.86,
+      "avg_iso19157": 94.1,
+      "avg_esg_score": 79.3
+    },
+    {
+      "id": 4,
+      "name": "Cancelados / Inativos",
+      "count": 194886,
+      "avg_area_ha": 865.49,
+      "avg_m_fiscal": 10.98,
+      "avg_overlap_pct": 10.93,
+      "avg_iso19157": 91.6,
+      "avg_esg_score": 12.2
+    }
+  ],
+  "esg_distribution": [
+    {
+      "grade": "A",
+      "count": 3592759,
+      "area_ha": 237522121.1
+    },
+    {
+      "grade": "B",
+      "count": 1319282,
+      "area_ha": 110080410.4
+    },
+    {
+      "grade": "C",
+      "count": 1631055,
+      "area_ha": 141286241.4
+    },
+    {
+      "grade": "D",
+      "count": 1910456,
+      "area_ha": 351735580.7
+    }
+  ],
+  "iso19157_distribution": [
+    {
+      "faixa": "Excelente (90-100)",
+      "count": 4235857
+    },
+    {
+      "faixa": "Bom (75-89)",
+      "count": 2890126
+    },
+    {
+      "faixa": "Atenção (60-74)",
+      "count": 1327551
+    },
+    {
+      "faixa": "Crítico (<60)",
+      "count": 18
+    }
+  ],
+  "top_overlaps": [
+    {
+      "cod_imovel": "AM-1304104-CFC3C82E13654D0C8F6F71B025E1FBBA",
+      "geoid": "GEOID-BR-AM-59AE09138AD2283B",
+      "uf": "AM",
+      "municipio": "Tapaua",
+      "status_imovel": "SU",
+      "area": 2696281.044,
+      "m_fiscal": 26962.8109,
+      "overlap_count": 11,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 75.0
+    },
+    {
+      "cod_imovel": "AM-1304104-5035693A7E874D0384211871CFF5AA96",
+      "geoid": "GEOID-BR-AM-3499D6C21A69AEE0",
+      "uf": "AM",
+      "municipio": "Tapaua",
+      "status_imovel": "PE",
+      "area": 2545459.6992,
+      "m_fiscal": 25454.5979,
+      "overlap_count": 12,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 75.0
+    },
+    {
+      "cod_imovel": "AM-1300904-4BBF6BC5B26E4128BE0448F8AE0FECE6",
+      "geoid": "GEOID-BR-AM-D299A53476F5FDD0",
+      "uf": "AM",
+      "municipio": "Canutama",
+      "status_imovel": "AT",
+      "area": 1090715.815,
+      "m_fiscal": 4.0,
+      "overlap_count": 9,
+      "overlap_pct": 100.0,
+      "esg_grade": "C",
+      "iso19157_score": 75.0
+    },
+    {
+      "cod_imovel": "AM-1304104-FA856B5657644C948AE209A9E5F28532",
+      "geoid": "GEOID-BR-AM-C8A8D4C542A14AC3",
+      "uf": "AM",
+      "municipio": "Tapaua",
+      "status_imovel": "SU",
+      "area": 964095.121,
+      "m_fiscal": 9640.9541,
+      "overlap_count": 8,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 75.0
+    },
+    {
+      "cod_imovel": "AM-1304104-285FCF5DC2364C3E9D665FF9FFA91AD2",
+      "geoid": "GEOID-BR-AM-3D9F1640DECDE336",
+      "uf": "AM",
+      "municipio": "Tapaua",
+      "status_imovel": "PE",
+      "area": 888864.676,
+      "m_fiscal": 8888.4642,
+      "overlap_count": 10,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 75.0
+    },
+    {
+      "cod_imovel": "AM-1304104-E6430D02D9A448D49DDE2D1B912A25DE",
+      "geoid": "GEOID-BR-AM-3D9F1640DECDE336",
+      "uf": "AM",
+      "municipio": "Tapaua",
+      "status_imovel": "PE",
+      "area": 888864.676,
+      "m_fiscal": 8888.4642,
+      "overlap_count": 10,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 75.0
+    },
+    {
+      "cod_imovel": "AM-1303304-D36D089A9AED4A82972B702B0A502E34",
+      "geoid": "GEOID-BR-AM-8BD38052F2DF8246",
+      "uf": "AM",
+      "municipio": "Novo Aripuana",
+      "status_imovel": "SU",
+      "area": 794182.6771,
+      "m_fiscal": 99.2728,
+      "overlap_count": 15,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 67.0
+    },
+    {
+      "cod_imovel": "AC-1200500-F313006F35594821B214D26B15652862",
+      "geoid": "GEOID-BR-AC-0CADEE81606F5700",
+      "uf": "AC",
+      "municipio": "Sena Madureira",
+      "status_imovel": "AT",
+      "area": 754855.3778,
+      "m_fiscal": 23.9715,
+      "overlap_count": 2,
+      "overlap_pct": 100.0,
+      "esg_grade": "C",
+      "iso19157_score": 67.0
+    },
+    {
+      "cod_imovel": "AC-1200500-A0F5B40A780544C38A7ECD9BA7DB834B",
+      "geoid": "GEOID-BR-AC-AB2642B31C5D7953",
+      "uf": "AC",
+      "municipio": "Sena Madureira",
+      "status_imovel": "AT",
+      "area": 754855.3778,
+      "m_fiscal": 4.0,
+      "overlap_count": 2,
+      "overlap_pct": 100.0,
+      "esg_grade": "C",
+      "iso19157_score": 67.0
+    },
+    {
+      "cod_imovel": "PA-1503754-D536E81A27F647C1B50ED28BD27A941B",
+      "geoid": "GEOID-BR-PA-A3490F6757297401",
+      "uf": "PA",
+      "municipio": "Jacareacanga",
+      "status_imovel": "AT",
+      "area": 739808.5137,
+      "m_fiscal": 4.0,
+      "overlap_count": 8,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 67.0
+    },
+    {
+      "cod_imovel": "PA-1503754-68D245178CEC450FB47F92FB2B623F6E",
+      "geoid": "GEOID-BR-PA-A3490F6757297401",
+      "uf": "PA",
+      "municipio": "Jacareacanga",
+      "status_imovel": "AT",
+      "area": 739808.5137,
+      "m_fiscal": 9864.1135,
+      "overlap_count": 8,
+      "overlap_pct": 100.0,
+      "esg_grade": "C",
+      "iso19157_score": 75.0
+    },
+    {
+      "cod_imovel": "AM-1302702-DA02EF9BB0294C15B8A5962655982219",
+      "geoid": "GEOID-BR-AM-8D0F03F7774DA765",
+      "uf": "AM",
+      "municipio": "Manicore",
+      "status_imovel": "SU",
+      "area": 549804.9453,
+      "m_fiscal": 5498.0502,
+      "overlap_count": 27,
+      "overlap_pct": 100.0,
+      "esg_grade": "D",
+      "iso19157_score": 75.0
+    }
+  ],
+  "enrichment_meta": {
+    "total_imoveis": 38649,
+    "ufs": [
+      "AP",
+      "DF"
+    ],
+    "overlap_any_count": 30973,
+    "overlap_critical_count": 26896,
+    "avg_iso19157_score": 77.11,
+    "esg_distribution": {
+      "D": 20488,
+      "C": 10254,
+      "A": 5159,
+      "B": 2748
+    },
+    "clusters": {
+      "k": 5,
+      "clusters": [
+        {
+          "id": 0,
+          "name": "Risco de Sobreposição Fundiária",
+          "count": 9728,
+          "pct": 25.17,
+          "avg_area_ha": 35.72,
+          "avg_m_fiscal": 0.82,
+          "avg_overlap_pct": 93.15,
+          "avg_iso19157": 74.8,
+          "avg_esg_score": 40.6
+        },
+        {
+          "id": 1,
+          "name": "Agricultura Familiar — Fila Histórica",
+          "count": 13151,
+          "pct": 34.03,
+          "avg_area_ha": 18.22,
+          "avg_m_fiscal": 0.89,
+          "avg_overlap_pct": 95.7,
+          "avg_iso19157": 67.6,
+          "avg_esg_score": 30.3
+        },
+        {
+          "id": 2,
+          "name": "Agricultura Familiar — Alta Prontidão ESG",
+          "count": 9113,
+          "pct": 23.58,
+          "avg_area_ha": 144.46,
+          "avg_m_fiscal": 1.12,
+          "avg_overlap_pct": 2.58,
+          "avg_iso19157": 92.6,
+          "avg_esg_score": 74.5
+        },
+        {
+          "id": 3,
+          "name": "Cancelados / Inativos",
+          "count": 1044,
+          "pct": 2.7,
+          "avg_area_ha": 1344.38,
+          "avg_m_fiscal": 70.09,
+          "avg_overlap_pct": 0.0,
+          "avg_iso19157": 94.8,
+          "avg_esg_score": 10.0
+        },
+        {
+          "id": 4,
+          "name": "Médias e Grandes Propriedades",
+          "count": 5613,
+          "pct": 14.52,
+          "avg_area_ha": 903.91,
+          "avg_m_fiscal": 39.06,
+          "avg_overlap_pct": 71.58,
+          "avg_iso19157": 74.7,
+          "avg_esg_score": 44.6
+        }
+      ]
+    },
+    "elapsed_seconds": 11.4
+  }
+}

@@ -1,51 +1,344 @@
 {
-  "source": "https://data.source.coop/tristangruppwri/cadastral/brazil-car-area-imovel/brazil_car_area_imovel.parquet",
-  "source_type": "cloud_native_geoparquet_httpfs",
-  "generated_at": "2026-12-19T01:01:59Z",
+  "source": "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data/raw/brazil_car_area_imovel.parquet",
+  "source_type": "national_brazil_car_geoparquet",
+  "generated_at": "2026-12-19T13:09:12Z",
   "ufs": {
-    "DF": {
+    "AC": {
       "imoveis": {
-        "path": "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data/lakehouse/imoveis/uf=DF/data.parquet",
-        "rows": 21016,
-        "parquet_bytes": 10201394,
-        "bbox": [
-          -48.285776363164594,
-          -16.06684647937195,
-          -47.30850822109024,
-          -15.47994
-        ],
-        "raw_geojson_bytes": 39109124,
-        "download_seconds": 33.1,
-        "httpfs_ingest_seconds": 58.15,
-        "compression_ratio_vs_json": 3.83
-      },
-      "historico": {
-        "path": "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data/lakehouse/historico/uf=DF/data.parquet",
-        "rows": 3,
-        "parquet_bytes": 22317,
-        "bbox": [
-          -47.70333108,
-          -15.72936996,
-          -47.45292611,
-          -15.5023938
-        ]
+        "uf": "AC",
+        "rows": 61680,
+        "parquet_bytes": 17653648,
+        "raw_geojson_bytes": 114108000,
+        "download_seconds": 97.15,
+        "compression_ratio_vs_json": 6.46
+      }
+    },
+    "AL": {
+      "imoveis": {
+        "uf": "AL",
+        "rows": 143191,
+        "parquet_bytes": 48997723,
+        "raw_geojson_bytes": 264903350,
+        "download_seconds": 225.53,
+        "compression_ratio_vs_json": 5.41
+      }
+    },
+    "AM": {
+      "imoveis": {
+        "uf": "AM",
+        "rows": 98472,
+        "parquet_bytes": 31756789,
+        "raw_geojson_bytes": 182173200,
+        "download_seconds": 155.09,
+        "compression_ratio_vs_json": 5.74
       }
     },
     "AP": {
       "imoveis": {
-        "path": "/home/urielcontardi/.openclaw/workspace/bot-fd611f0a-85dd-42ca-a082-688f0a305ae5/sicar-datahub/data/lakehouse/imoveis/uf=AP/data.parquet",
+        "uf": "AP",
         "rows": 17633,
-        "parquet_bytes": 6382122,
-        "bbox": [
-          -53.09366419236913,
-          -1.2338959999947583,
-          -49.89181666666594,
-          3.97637137411943
-        ],
-        "raw_geojson_bytes": 24714337,
+        "parquet_bytes": 6762662,
+        "raw_geojson_bytes": 32621050,
         "download_seconds": 27.77,
-        "httpfs_ingest_seconds": 22.78,
-        "compression_ratio_vs_json": 3.87
+        "compression_ratio_vs_json": 4.82
+      }
+    },
+    "BA": {
+      "imoveis": {
+        "uf": "BA",
+        "rows": 1297676,
+        "parquet_bytes": 397550533,
+        "raw_geojson_bytes": 2400700600,
+        "download_seconds": 2043.84,
+        "compression_ratio_vs_json": 6.04
+      }
+    },
+    "CE": {
+      "imoveis": {
+        "uf": "CE",
+        "rows": 407293,
+        "parquet_bytes": 125986157,
+        "raw_geojson_bytes": 753492050,
+        "download_seconds": 641.49,
+        "compression_ratio_vs_json": 5.98
+      }
+    },
+    "DF": {
+      "imoveis": {
+        "uf": "DF",
+        "rows": 21016,
+        "parquet_bytes": 10634594,
+        "raw_geojson_bytes": 38879600,
+        "download_seconds": 33.1,
+        "compression_ratio_vs_json": 3.66
+      }
+    },
+    "ES": {
+      "imoveis": {
+        "uf": "ES",
+        "rows": 129130,
+        "parquet_bytes": 61160810,
+        "raw_geojson_bytes": 238890500,
+        "download_seconds": 203.38,
+        "compression_ratio_vs_json": 3.91
+      }
+    },
+    "GO": {
+      "imoveis": {
+        "uf": "GO",
+        "rows": 241694,
+        "parquet_bytes": 187254592,
+        "raw_geojson_bytes": 447133900,
+        "download_seconds": 380.67,
+        "compression_ratio_vs_json": 2.39
+      }
+    },
+    "MA": {
+      "imoveis": {
+        "uf": "MA",
+        "rows": 413585,
+        "parquet_bytes": 108909722,
+        "raw_geojson_bytes": 765132250,
+        "download_seconds": 651.4,
+        "compression_ratio_vs_json": 7.03
+      }
+    },
+    "MG": {
+      "imoveis": {
+        "uf": "MG",
+        "rows": 1167602,
+        "parquet_bytes": 813280854,
+        "raw_geojson_bytes": 2160063700,
+        "download_seconds": 1838.97,
+        "compression_ratio_vs_json": 2.66,
+        "overlap_any": 562589,
+        "overlap_critical": 304518,
+        "overlap_seconds": 177.21,
+        "total_seconds": 212.56
+      }
+    },
+    "MS": {
+      "imoveis": {
+        "uf": "MS",
+        "rows": 98087,
+        "parquet_bytes": 64177227,
+        "raw_geojson_bytes": 181460950,
+        "download_seconds": 154.49,
+        "compression_ratio_vs_json": 2.83,
+        "overlap_any": 24055,
+        "overlap_critical": 13513,
+        "overlap_seconds": 12.87,
+        "total_seconds": 16.06
+      }
+    },
+    "MT": {
+      "imoveis": {
+        "uf": "MT",
+        "rows": 217432,
+        "parquet_bytes": 117334043,
+        "raw_geojson_bytes": 402249200,
+        "download_seconds": 342.46,
+        "compression_ratio_vs_json": 3.43,
+        "overlap_any": 126775,
+        "overlap_critical": 99827,
+        "overlap_seconds": 27.17,
+        "total_seconds": 32.86
+      }
+    },
+    "PA": {
+      "imoveis": {
+        "uf": "PA",
+        "rows": 383358,
+        "parquet_bytes": 140829139,
+        "raw_geojson_bytes": 709212300,
+        "download_seconds": 603.79,
+        "compression_ratio_vs_json": 5.04,
+        "overlap_any": 253263,
+        "overlap_critical": 195016,
+        "overlap_seconds": 49.81,
+        "total_seconds": 57.16
+      }
+    },
+    "PB": {
+      "imoveis": {
+        "uf": "PB",
+        "rows": 217565,
+        "parquet_bytes": 84104983,
+        "raw_geojson_bytes": 402495250,
+        "download_seconds": 342.66,
+        "compression_ratio_vs_json": 4.79,
+        "overlap_any": 129373,
+        "overlap_critical": 62650,
+        "overlap_seconds": 20.27,
+        "total_seconds": 24.86
+      }
+    },
+    "PE": {
+      "imoveis": {
+        "uf": "PE",
+        "rows": 433105,
+        "parquet_bytes": 142344455,
+        "raw_geojson_bytes": 801244250,
+        "download_seconds": 682.14,
+        "compression_ratio_vs_json": 5.63,
+        "overlap_any": 286001,
+        "overlap_critical": 152505,
+        "overlap_seconds": 37.28,
+        "total_seconds": 45.83
+      }
+    },
+    "PI": {
+      "imoveis": {
+        "uf": "PI",
+        "rows": 334270,
+        "parquet_bytes": 84016544,
+        "raw_geojson_bytes": 618399500,
+        "download_seconds": 526.48,
+        "compression_ratio_vs_json": 7.36,
+        "overlap_any": 211779,
+        "overlap_critical": 127949,
+        "overlap_seconds": 24.11,
+        "total_seconds": 30.11
+      }
+    },
+    "PR": {
+      "imoveis": {
+        "uf": "PR",
+        "rows": 557695,
+        "parquet_bytes": 259121135,
+        "raw_geojson_bytes": 1031735750,
+        "download_seconds": 878.37,
+        "compression_ratio_vs_json": 3.98,
+        "overlap_any": 418238,
+        "overlap_critical": 127508,
+        "overlap_seconds": 80.01,
+        "total_seconds": 94.5
+      }
+    },
+    "RJ": {
+      "imoveis": {
+        "uf": "RJ",
+        "rows": 68699,
+        "parquet_bytes": 42743472,
+        "raw_geojson_bytes": 127093150,
+        "download_seconds": 108.2,
+        "compression_ratio_vs_json": 2.97,
+        "overlap_any": 44047,
+        "overlap_critical": 19421,
+        "overlap_seconds": 7.82,
+        "total_seconds": 9.96
+      }
+    },
+    "RN": {
+      "imoveis": {
+        "uf": "RN",
+        "rows": 116731,
+        "parquet_bytes": 35205613,
+        "raw_geojson_bytes": 215952350,
+        "download_seconds": 183.85,
+        "compression_ratio_vs_json": 6.13,
+        "overlap_any": 72273,
+        "overlap_critical": 40951,
+        "overlap_seconds": 10.9,
+        "total_seconds": 13.09
+      }
+    },
+    "RO": {
+      "imoveis": {
+        "uf": "RO",
+        "rows": 193299,
+        "parquet_bytes": 45388361,
+        "raw_geojson_bytes": 357603150,
+        "download_seconds": 304.45,
+        "compression_ratio_vs_json": 7.88,
+        "overlap_any": 136931,
+        "overlap_critical": 79792,
+        "overlap_seconds": 11.24,
+        "total_seconds": 14.33
+      }
+    },
+    "RR": {
+      "imoveis": {
+        "uf": "RR",
+        "rows": 29972,
+        "parquet_bytes": 7832650,
+        "raw_geojson_bytes": 55448200,
+        "download_seconds": 47.21,
+        "compression_ratio_vs_json": 7.08,
+        "overlap_any": 20088,
+        "overlap_critical": 17474,
+        "overlap_seconds": 2.37,
+        "total_seconds": 2.98
+      }
+    },
+    "RS": {
+      "imoveis": {
+        "uf": "RS",
+        "rows": 672227,
+        "parquet_bytes": 271186273,
+        "raw_geojson_bytes": 1243619950,
+        "download_seconds": 1058.76,
+        "compression_ratio_vs_json": 4.59,
+        "overlap_any": 502057,
+        "overlap_critical": 143429,
+        "overlap_seconds": 66.82,
+        "total_seconds": 82.13
+      }
+    },
+    "SC": {
+      "imoveis": {
+        "uf": "SC",
+        "rows": 430121,
+        "parquet_bytes": 158581121,
+        "raw_geojson_bytes": 795723850,
+        "download_seconds": 677.44,
+        "compression_ratio_vs_json": 5.02,
+        "overlap_any": 325319,
+        "overlap_critical": 110746,
+        "overlap_seconds": 41.65,
+        "total_seconds": 50.69
+      }
+    },
+    "SE": {
+      "imoveis": {
+        "uf": "SE",
+        "rows": 123117,
+        "parquet_bytes": 44875943,
+        "raw_geojson_bytes": 227766450,
+        "download_seconds": 193.91,
+        "compression_ratio_vs_json": 5.08,
+        "overlap_any": 80771,
+        "overlap_critical": 43807,
+        "overlap_seconds": 10.53,
+        "total_seconds": 13.15
+      }
+    },
+    "SP": {
+      "imoveis": {
+        "uf": "SP",
+        "rows": 468571,
+        "parquet_bytes": 265436303,
+        "raw_geojson_bytes": 866856350,
+        "download_seconds": 738.0,
+        "compression_ratio_vs_json": 3.27,
+        "overlap_any": 256142,
+        "overlap_critical": 83747,
+        "overlap_seconds": 59.43,
+        "total_seconds": 72.09
+      }
+    },
+    "TO": {
+      "imoveis": {
+        "uf": "TO",
+        "rows": 110331,
+        "parquet_bytes": 77851239,
+        "raw_geojson_bytes": 204112350,
+        "download_seconds": 173.77,
+        "compression_ratio_vs_json": 2.62,
+        "overlap_any": 29079,
+        "overlap_critical": 13440,
+        "overlap_seconds": 13.88,
+        "total_seconds": 17.34
       }
     }
   }

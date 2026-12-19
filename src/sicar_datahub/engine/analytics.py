@@ -11,7 +11,11 @@ from sicar_datahub.config import ENRICHED_DIR, LAKEHOUSE_DIR
 from sicar_datahub.engine.query import get_engine
 
 
-def get_timeline_dashboard(uf: str | None = None) -> dict[str, Any]:
+def get_timeline_dashboard(uf: str | None = None, use_cache: bool = True) -> dict[str, Any]:
+    if not uf and use_cache:
+        cpath = ENRICHED_DIR / "national_timeline_cache.json"
+        if cpath.exists():
+            return json.loads(cpath.read_text(encoding="utf-8"))
     eng = get_engine()
     src = eng._imoveis_glob(uf)
     con = eng._get_con()
@@ -209,7 +213,11 @@ def get_timeline_dashboard(uf: str | None = None) -> dict[str, Any]:
     }
 
 
-def get_clusters_and_quality(uf: str | None = None) -> dict[str, Any]:
+def get_clusters_and_quality(uf: str | None = None, use_cache: bool = True) -> dict[str, Any]:
+    if not uf and use_cache:
+        cpath = ENRICHED_DIR / "national_intelligence_cache.json"
+        if cpath.exists():
+            return json.loads(cpath.read_text(encoding="utf-8"))
     eng = get_engine()
     src = eng._imoveis_glob(uf)
     con = eng._get_con()

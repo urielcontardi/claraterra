@@ -100,15 +100,46 @@ def answer_natural_language(question: str) -> dict[str, Any]:
     map_filters: dict[str, Any] = {}
     explanation_parts: list[str] = []
 
-    # UF
-    if any(k in q for k in ["amapa", "macapa", "santana", " uf ap", "do ap", "no ap", "em ap"]):
-        where.append("uf = 'AP'")
-        map_filters["uf"] = "AP"
-        explanation_parts.append("UF = AP (Amazônia Legal)")
-    elif any(k in q for k in ["brasilia", "distrito federal", " uf df", "do df", "no df", "em df"]):
-        where.append("uf = 'DF'")
-        map_filters["uf"] = "DF"
-        explanation_parts.append("UF = DF (Cerrado)")
+    # UF (todos os 27 estados do Brasil)
+    uf_keywords = {
+        "AC": ["acre", "rio branco"],
+        "AL": ["alagoas", "maceio"],
+        "AM": ["amazonas", "manaus"],
+        "AP": ["amapa", "macapa", "santana"],
+        "BA": ["bahia", "salvador", "barreiras"],
+        "CE": ["ceara", "fortaleza"],
+        "DF": ["brasilia", "distrito federal"],
+        "ES": ["espirito santo", "vitoria"],
+        "GO": ["goias", "goiania"],
+        "MA": ["maranhao", "sao luis"],
+        "MG": ["minas gerais", "minas", "belo horizonte"],
+        "MS": ["mato grosso do sul", "campo grande"],
+        "MT": ["mato grosso", "cuiaba", "sinop", "sorriso"],
+        "PA": ["para", "belem", "altamira", "santarem"],
+        "PB": ["paraiba", "joao pessoa"],
+        "PE": ["pernambuco", "recife"],
+        "PI": ["piaui", "teresina"],
+        "PR": ["parana", "curitiba"],
+        "RJ": ["rio de janeiro"],
+        "RN": ["rio grande do norte", "natal"],
+        "RO": ["rondonia", "porto velho"],
+        "RR": ["roraima", "boa vista"],
+        "RS": ["rio grande do sul", "porto alegre"],
+        "SC": ["santa catarina", "florianopolis"],
+        "SE": ["sergipe", "aracaju"],
+        "SP": ["sao paulo", "campinas", "ribeirao preto"],
+        "TO": ["tocantins", "palmas"],
+    }
+    matched_uf = None
+    # Checa nomes mais longos primeiro (ex.: "mato grosso do sul" antes de "mato grosso")
+    for code, kws in sorted(uf_keywords.items(), key=lambda kv: -max(len(x) for x in kv[1])):
+        if any(k in q for k in kws) or re.search(rf"\b(?:uf|em|no|na|do|da)\s+{code.lower()}\b", q):
+            matched_uf = code
+            break
+    if matched_uf:
+        where.append(f"uf = '{matched_uf}'")
+        map_filters["uf"] = matched_uf
+        explanation_parts.append(f"UF = {matched_uf}")
 
     # Município específico conhecido
     for muni in ["macapa", "santana", "laranjal do jari", "oiapoque", "porto grande", "tartarugalzinho", "mazagao", "brasilia"]:
