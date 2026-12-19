@@ -54,6 +54,7 @@ class QueryFilters:
     limit: int = 200
     offset: int = 0
     include_geometry: bool = False
+    simplify: bool = False
 
 
 class CarQueryEngine:
@@ -72,7 +73,9 @@ class CarQueryEngine:
             "avg_latency_ms": 0.0,
         }
         self._baseline_uf_bytes: dict[str, int] = {}
+        self._uf_full_bboxes: dict[str, tuple[float, float, float, float]] = {}
         self._load_manifest_baselines()
+        self._load_uf_bboxes_from_cache()
 
     def _load_manifest_baselines(self) -> None:
         mpath = self.lakehouse_dir / "manifest.json"
@@ -84,6 +87,48 @@ class CarQueryEngine:
                     self._baseline_uf_bytes[uf.upper()] = int(raw_b)
             except Exception:
                 pass
+
+    def _load_uf_bboxes_from_cache(self) -> None:
+        cpath = self.enriched_dir / "national_map_clusters_cache.json"
+        if not cpath.exists():
+            return
+        try:
+            data = json.loads(cpath.read_text(encoding="utf-8"))
+            for uf, bb in (data.get("_uf_full_bboxes") or {}).items():
+                if isinstance(bb, list) and len(bb) == 4:
+                    self._uf_full_bboxes[uf.upper()] = (
+                        float(bb[0]),
+                        float(bb[1]),
+                        float(bb[2]),
+                        float(bb[3]),
+                    )
+        except Exception:
+            pass
+
+    def _imoveis_source_sql(
+        self,
+        uf: str | None = None,
+        bbox: tuple[float, float, float, float] | None = None,
+    ) -> str | None:
+        if uf:
+            src = self._imoveis_glob(uf)
+            return f"read_parquet('{src}', hive_partitioning=true)"
+        if bbox is not None and self._uf_full_bboxes:
+            minx, miny, maxx, maxy = bbox
+            matched_paths: list[str] = []
+            for uf_code, (sminx, sminy, smaxx, smaxy) in sorted(self._uf_full_bboxes.items()):
+                if smaxx >= minx and sminx <= maxx and smaxy >= miny and sminy <= maxy:
+                    p = self.enriched_dir / f"uf={uf_code}" / "data.parquet"
+                    if p.exists():
+                        matched_paths.append(str(p))
+            if not matched_paths:
+                return None
+            if len(matched_paths) == 1:
+                return f"read_parquet('{matched_paths[0]}', hive_partitioning=true)"
+            paths_sql = ", ".join(f"'{p}'" for p in matched_paths)
+            return f"read_parquet([{paths_sql}], hive_partitioning=true)"
+        src = self._imoveis_glob(None)
+        return f"read_parquet('{src}', hive_partitioning=true)"
 
     def _get_con(self) -> duckdb.DuckDBPyConnection:
         with self._lock:
@@ -257,7 +302,26 @@ class CarQueryEngine:
             out.pop("_size_bytes", None)
             return out
 
-        src = self._imoveis_glob(f.uf)
+        source_sql = self._imoveis_source_sql(f.uf, f.bbox)
+        limit = max(1, min(2000, int(f.limit)))
+        offset = max(0, int(f.offset))
+
+        if source_sql is None:
+            payload_core = {
+                "total_matched": 0,
+                "returned": 0,
+                "limit": limit,
+                "offset": offset,
+                "items": [],
+            }
+            size_bytes = len(json.dumps(payload_core, default=str).encode("utf-8"))
+            self._cache_set(ckey, {**payload_core, "_size_bytes": size_bytes})
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            return {
+                **payload_core,
+                "telemetry": self._record_telemetry(elapsed_ms, size_bytes, f.uf, False),
+            }
+
         where_sql, params = self._build_where(f)
         cols = [
             "cod_imovel",
@@ -292,25 +356,29 @@ class CarQueryEngine:
             "cluster_name",
         ]
         select_exprs = list(cols)
+        use_simplify = bool(f.include_geometry and f.simplify)
         if f.include_geometry:
             cols.append("geometry")
-            select_exprs.append("ST_AsWKB(geometry) AS geometry")
+            if use_simplify:
+                select_exprs.append(
+                    "ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.0002)) AS geometry"
+                )
+            else:
+                select_exprs.append("ST_AsWKB(geometry) AS geometry")
 
         select_cols = ", ".join(select_exprs)
         con = self._get_con()
 
         with self._lock:
             total = con.execute(
-                f"SELECT COUNT(*) FROM read_parquet('{src}', hive_partitioning=true) WHERE {where_sql}",
+                f"SELECT COUNT(*) FROM {source_sql} WHERE {where_sql}",
                 params,
             ).fetchone()[0]
 
-            limit = max(1, min(2000, int(f.limit)))
-            offset = max(0, int(f.offset))
             rows = con.execute(
                 f"""
                 SELECT {select_cols}
-                FROM read_parquet('{src}', hive_partitioning=true)
+                FROM {source_sql}
                 WHERE {where_sql}
                 ORDER BY esg_score DESC, area DESC
                 LIMIT ? OFFSET ?
@@ -322,10 +390,13 @@ class CarQueryEngine:
         for r in rows:
             rec = dict(zip(cols, r))
             if f.include_geometry:
-                gbytes = rec.pop("geometry", None)
-                if gbytes is not None:
+                raw_geom = rec.pop("geometry", None)
+                if raw_geom is not None:
                     try:
-                        rec["geometry"] = mapping(wkb.loads(bytes(gbytes)))
+                        if use_simplify:
+                            rec["geometry"] = json.loads(raw_geom)
+                        else:
+                            rec["geometry"] = mapping(wkb.loads(bytes(raw_geom)))
                     except Exception:
                         rec["geometry"] = None
                 else:
@@ -573,6 +644,154 @@ class CarQueryEngine:
             cols = [d[0] for d in cur.description]
             rows = cur.fetchmany(limit)
         return [dict(zip(cols, r)) for r in rows]
+
+    def get_map_clusters(self, f: QueryFilters | None = None) -> dict[str, Any]:
+        """Resumo espacial por UF para visão nacional (27 UFs) em < 20 ms."""
+        t0 = time.perf_counter()
+        active_filters = f or QueryFilters()
+        filter_payload = {
+            k: v
+            for k, v in active_filters.__dict__.items()
+            if k not in {"limit", "offset", "include_geometry", "simplify", "bbox", "lat", "lon"}
+            and v is not None
+        }
+        is_unfiltered = len(filter_payload) == 0
+        ckey = "map_clusters:national" if is_unfiltered else self._cache_key("map_clusters", filter_payload)
+
+        cached = self._cache_get(ckey)
+        if cached is not None:
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            out = {k: v for k, v in cached.items() if not k.startswith("_")}
+            out["telemetry"] = self._record_telemetry(elapsed_ms, cached["_size_bytes"], None, True)
+            return out
+
+        disk_cache_path = self.enriched_dir / "national_map_clusters_cache.json"
+        if is_unfiltered and disk_cache_path.exists():
+            try:
+                loaded = json.loads(disk_cache_path.read_text(encoding="utf-8"))
+                ufs_on_disk = sorted([p.name.split("=", 1)[1] for p in self.enriched_dir.glob("uf=*")])
+                clusters_loaded = loaded.get("clusters") or []
+                if len(clusters_loaded) == len(ufs_on_disk) and clusters_loaded:
+                    for uf_code, bb in (loaded.get("_uf_full_bboxes") or {}).items():
+                        if isinstance(bb, list) and len(bb) == 4:
+                            self._uf_full_bboxes[uf_code.upper()] = (
+                                float(bb[0]),
+                                float(bb[1]),
+                                float(bb[2]),
+                                float(bb[3]),
+                            )
+                    payload_core = {
+                        "total_imoveis": int(loaded["total_imoveis"]),
+                        "total_ufs": int(loaded["total_ufs"]),
+                        "area_total_ha": float(loaded["area_total_ha"]),
+                        "clusters": clusters_loaded,
+                    }
+                    size_bytes = len(json.dumps(payload_core, default=str).encode("utf-8"))
+                    self._cache_set(ckey, {**payload_core, "_size_bytes": size_bytes})
+                    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                    return {
+                        **payload_core,
+                        "telemetry": self._record_telemetry(elapsed_ms, size_bytes, None, True),
+                    }
+            except Exception:
+                pass
+
+        src = self._imoveis_glob(active_filters.uf)
+        where_sql, params = self._build_where(active_filters)
+        con = self._get_con()
+
+        with self._lock:
+            rows = con.execute(
+                f"""
+                SELECT
+                    uf,
+                    COUNT(*) AS total_imoveis,
+                    ROUND(COALESCE(SUM(area), 0), 1) AS area_total_ha,
+                    ROUND(AVG(CASE WHEN overlap_count > 0 THEN 100.0 ELSE 0.0 END), 1) AS overlap_pct,
+                    ROUND(AVG(overlap_pct), 2) AS avg_overlap_pct,
+                    ROUND(AVG(esg_score), 1) AS avg_esg_score,
+                    ROUND(AVG(CASE WHEN centroid_lat BETWEEN -34 AND 6 AND centroid_lon BETWEEN -74 AND -34 THEN centroid_lat END), 4) AS centroid_lat,
+                    ROUND(AVG(CASE WHEN centroid_lat BETWEEN -34 AND 6 AND centroid_lon BETWEEN -74 AND -34 THEN centroid_lon END), 4) AS centroid_lon,
+                    ROUND(QUANTILE_CONT(CASE WHEN xmin BETWEEN -74 AND -34 THEN xmin END, 0.01), 4) AS min_lon,
+                    ROUND(QUANTILE_CONT(CASE WHEN ymin BETWEEN -34 AND 6 THEN ymin END, 0.01), 4) AS min_lat,
+                    ROUND(QUANTILE_CONT(CASE WHEN xmax BETWEEN -74 AND -34 THEN xmax END, 0.99), 4) AS max_lon,
+                    ROUND(QUANTILE_CONT(CASE WHEN ymax BETWEEN -34 AND 6 THEN ymax END, 0.99), 4) AS max_lat,
+                    MIN(xmin) AS strict_min_lon,
+                    MIN(ymin) AS strict_min_lat,
+                    MAX(xmax) AS strict_max_lon,
+                    MAX(ymax) AS strict_max_lat
+                FROM read_parquet('{src}', hive_partitioning=true)
+                WHERE {where_sql}
+                GROUP BY uf
+                ORDER BY total_imoveis DESC
+                """,
+                params,
+            ).fetchall()
+
+        clusters: list[dict[str, Any]] = []
+        full_bboxes: dict[str, list[float]] = {}
+        total_imoveis = 0
+        area_total_ha = 0.0
+
+        for r in rows:
+            uf_code = str(r[0]).upper()
+            cnt = int(r[1])
+            area = float(r[2] or 0.0)
+            ov_pct = float(r[3] or 0.0)
+            avg_ov = float(r[4] or 0.0)
+            avg_esg = float(r[5] or 0.0)
+            clat = float(r[6]) if r[6] is not None else -14.235
+            clon = float(r[7]) if r[7] is not None else -51.925
+            min_lon = float(r[8]) if r[8] is not None else clon - 1.0
+            min_lat = float(r[9]) if r[9] is not None else clat - 1.0
+            max_lon = float(r[10]) if r[10] is not None else clon + 1.0
+            max_lat = float(r[11]) if r[11] is not None else clat + 1.0
+            esg_grade = "A" if avg_esg >= 75 else "B" if avg_esg >= 58 else "C" if avg_esg >= 42 else "D"
+
+            clusters.append(
+                {
+                    "uf": uf_code,
+                    "total_imoveis": cnt,
+                    "area_total_ha": area,
+                    "overlap_pct": ov_pct,
+                    "avg_overlap_pct": avg_ov,
+                    "avg_esg_score": avg_esg,
+                    "esg_grade": esg_grade,
+                    "centroid_lat": clat,
+                    "centroid_lon": clon,
+                    "bbox": [min_lon, min_lat, max_lon, max_lat],
+                }
+            )
+            if r[12] is not None and r[13] is not None and r[14] is not None and r[15] is not None:
+                full_bboxes[uf_code] = [float(r[12]), float(r[13]), float(r[14]), float(r[15])]
+            total_imoveis += cnt
+            area_total_ha += area
+
+        payload_core = {
+            "total_imoveis": total_imoveis,
+            "total_ufs": len(clusters),
+            "area_total_ha": round(area_total_ha, 1),
+            "clusters": clusters,
+        }
+        size_bytes = len(json.dumps(payload_core, default=str).encode("utf-8"))
+        self._cache_set(ckey, {**payload_core, "_size_bytes": size_bytes})
+
+        if is_unfiltered and clusters:
+            for uf_code, bb in full_bboxes.items():
+                self._uf_full_bboxes[uf_code] = (bb[0], bb[1], bb[2], bb[3])
+            try:
+                disk_cache_path.write_text(
+                    json.dumps({**payload_core, "_uf_full_bboxes": full_bboxes}, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+            except Exception:
+                pass
+
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        return {
+            **payload_core,
+            "telemetry": self._record_telemetry(elapsed_ms, size_bytes, None, False),
+        }
 
     def get_telemetry(self) -> dict[str, Any]:
         with self._lock:

@@ -119,23 +119,57 @@ async function initNationalMetadata() {
     const optsHtml = ufs
       .map((u) => `<option value="${u}">${u} — ${UF_NAMES[u] || u}</option>`)
       .join("");
-    fUf.innerHTML = `<option value="">Brasil (${ufs.length} UFs)</option>${optsHtml}`;
+    fUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
     tlUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
-    fUf.value = ufs.includes("DF") ? "DF" : ufs[0] || "";
+    fUf.value = "";
   } catch (_) {}
 }
-let map, geoLayer, cleanTiles, satTiles;
+let map, canvasRenderer, clusterLayer, geoLayer, highlightLayer, cleanTiles, satTiles;
 let charts = {};
 let lastItems = [];
+let lastClusters = [];
+let stateClustersMap = {};
+let moveEndTimer = null;
+let suppressMoveEnd = false;
+let suppressResetTimer = null;
+let pendingImmediateViewportLoad = false;
+let pendingFlyFallbackTimer = null;
+let activeMapFetchController = null;
+
+const AUTO_POLYGON_ZOOM = 9;
+const MAX_MAP_POLYGONS = 600;
+const BRAZIL_BOUNDS = [
+  [-33.8, -73.9],
+  [5.3, -34.8],
+];
 
 const fmtInt = (n) => Number(n || 0).toLocaleString("pt-BR");
 const fmtNum = (n, d = 1) =>
   Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtCompact = (n) => {
+  const v = Number(n || 0);
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2).replace(".", ",")}M`;
+  if (v >= 1_000) return `${Math.round(v / 1_000)}k`;
+  return fmtInt(v);
+};
 const fmtBytes = (b) => {
   if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
   if (b >= 1024) return `${(b / 1024).toFixed(1).replace(".", ",")} KB`;
   return `${b} B`;
 };
+
+function suppressNextMoveEnd() {
+  suppressMoveEnd = true;
+  if (suppressResetTimer) clearTimeout(suppressResetTimer);
+  suppressResetTimer = setTimeout(() => {
+    suppressMoveEnd = false;
+  }, 750);
+}
+
+function setLegendTip(text) {
+  const el = document.getElementById("legend-tip");
+  if (el) el.textContent = text;
+}
 
 function switchView(viewId) {
   document.querySelectorAll(".nav-pill").forEach((b) => {
@@ -153,7 +187,12 @@ function switchView(viewId) {
 }
 
 function initMap() {
-  map = L.map("map", { zoomControl: false }).setView([-15.79, -47.88], 10);
+  canvasRenderer = L.canvas({ padding: 0.5 });
+  map = L.map("map", {
+    zoomControl: false,
+    preferCanvas: true,
+    renderer: canvasRenderer,
+  }).setView([-14.6, -54.0], 4);
   L.control.zoom({ position: "bottomright" }).addTo(map);
 
   cleanTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -169,7 +208,194 @@ function initMap() {
     }
   );
 
+  clusterLayer = L.layerGroup().addTo(map);
   geoLayer = L.layerGroup().addTo(map);
+  highlightLayer = L.layerGroup().addTo(map);
+
+  map.on("moveend", () => {
+    if (suppressMoveEnd) {
+      suppressMoveEnd = false;
+      if (suppressResetTimer) clearTimeout(suppressResetTimer);
+      return;
+    }
+
+    if (pendingImmediateViewportLoad) {
+      pendingImmediateViewportLoad = false;
+      if (pendingFlyFallbackTimer) clearTimeout(pendingFlyFallbackTimer);
+      if (moveEndTimer) clearTimeout(moveEndTimer);
+      runMapSearch(true, { fitBounds: false, allowClusters: false });
+      return;
+    }
+
+    if (moveEndTimer) clearTimeout(moveEndTimer);
+    moveEndTimer = setTimeout(() => {
+      const zoom = map.getZoom();
+      const uf = document.getElementById("f-uf").value.trim();
+      const muni = document.getElementById("f-municipio").value.trim();
+      if (zoom >= AUTO_POLYGON_ZOOM) {
+        runMapSearch(true, { fitBounds: false, allowClusters: false });
+      } else if (uf === "" && muni === "") {
+        loadNationalClusters({ fitBrazil: false });
+      }
+    }, 350);
+  });
+}
+
+function fitBrazilView() {
+  if (!map) return;
+  suppressNextMoveEnd();
+  if (window.innerWidth >= 1200) {
+    // Centraliza o Brasil inteiro em zoom 5 compensando o painel flutuante à esquerda
+    map.setView([-14.6, -56.5], 5, { animate: true });
+  } else {
+    const padLeft = window.innerWidth > 960 ? 415 : 20;
+    map.fitBounds(BRAZIL_BOUNDS, {
+      paddingTopLeft: [padLeft, 28],
+      paddingBottomRight: [24, 28],
+      maxZoom: 5,
+      animate: true,
+    });
+  }
+}
+
+function clusterColorsFor(c, mode) {
+  if (mode === "overlap") {
+    if (c.overlap_pct >= 72) return { bg: "#b91c1c", glow: "rgba(185, 28, 28, 0.28)" };
+    if (c.overlap_pct >= 55) return { bg: "#d97706", glow: "rgba(217, 119, 6, 0.26)" };
+    if (c.overlap_pct >= 30) return { bg: "#0284c7", glow: "rgba(2, 132, 199, 0.26)" };
+    return { bg: "#15803d", glow: "rgba(21, 128, 61, 0.26)" };
+  }
+  if (c.avg_esg_score >= 70) return { bg: "#15803d", glow: "rgba(21, 128, 61, 0.26)" };
+  if (c.avg_esg_score >= 58) return { bg: "#0284c7", glow: "rgba(2, 132, 199, 0.26)" };
+  if (c.avg_esg_score >= 46) return { bg: "#d97706", glow: "rgba(217, 119, 6, 0.26)" };
+  return { bg: "#dc2626", glow: "rgba(220, 38, 38, 0.26)" };
+}
+
+function renderNationalClusters(clusters) {
+  geoLayer.clearLayers();
+  clusterLayer.clearLayers();
+  const mode = document.getElementById("f-colorby").value;
+  const maxCount = Math.max(...clusters.map((c) => Number(c.total_imoveis || 0)), 1);
+
+  clusters.forEach((c) => {
+    const ratio = Math.sqrt(Number(c.total_imoveis || 0) / maxCount);
+    const size = Math.round(36 + ratio * 26); // 36px .. 62px
+    const { bg, glow } = clusterColorsFor(c, mode);
+    const isLarge = size >= 52 ? "is-large" : "";
+
+    const icon = L.divIcon({
+      className: "uf-bubble-icon",
+      html: `<div class="uf-bubble ${isLarge}" style="--bubble-bg:${bg};--bubble-glow:${glow}">
+        <span class="uf-bubble-code">${c.uf}</span>
+        <span class="uf-bubble-count">${fmtCompact(c.total_imoveis)}</span>
+      </div>`,
+      iconSize: [size, size],
+      iconAnchor: [Math.round(size / 2), Math.round(size / 2)],
+    });
+
+    const marker = L.marker([c.centroid_lat, c.centroid_lon], {
+      icon,
+      zIndexOffset: Math.round(ratio * 250),
+    });
+
+    marker.bindTooltip(
+      `<strong>${UF_NAMES[c.uf] || c.uf} (${c.uf})</strong><br/>
+       <strong>${fmtInt(c.total_imoveis)}</strong> imóveis · ${fmtNum(c.area_total_ha / 1e6, 1)}M ha<br/>
+       Nota ESG média: <strong>${fmtNum(c.avg_esg_score, 1)}</strong> · Sobreposição: ${fmtNum(c.overlap_pct, 1)}%<br/>
+       <span style="color:#86efac">Clique para dar zoom e ver polígonos reais →</span>`,
+      {
+        direction: "top",
+        offset: [0, -Math.round(size / 2) - 4],
+        className: "uf-tooltip",
+      }
+    );
+
+    marker.on("click", () => zoomIntoState(c.uf));
+    marker.addTo(clusterLayer);
+  });
+
+  setLegendTip("Clique em um estado ou dê zoom (≥ 9)");
+}
+
+async function loadNationalClusters({ fitBrazil = false } = {}) {
+  const params = new URLSearchParams();
+  const clusterFields = {
+    status_imovel: "f-status",
+    esg_grade: "f-esg",
+    has_overlap: "f-overlap",
+    max_mf: "f-max-mf",
+    updated_since: "f-updated-since",
+    updated_before: "f-updated-before",
+  };
+  Object.entries(clusterFields).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (el && el.value.trim() !== "") params.set(k, el.value.trim());
+  });
+
+  const metricsEl = document.getElementById("map-metrics");
+  const qs = params.toString();
+  const resp = await fetch(`/api/v1/map/clusters${qs ? `?${qs}` : ""}`);
+  if (!resp.ok) return;
+  const data = await resp.json();
+
+  lastClusters = data.clusters || [];
+  if (!qs) {
+    stateClustersMap = {};
+    lastClusters.forEach((c) => {
+      stateClustersMap[c.uf] = c;
+    });
+  }
+  updateNavTelemetry(data.telemetry);
+  renderNationalClusters(lastClusters);
+  if (fitBrazil) fitBrazilView();
+
+  const tel = data.telemetry || {};
+  const latLabel = Number(tel.latency_ms || 0) < 0.1 ? "< 0,1 ms" : `${fmtNum(tel.latency_ms, 1)} ms`;
+  metricsEl.innerHTML = `
+    <strong>${fmtInt(data.total_imoveis)} imóveis reais em ${data.total_ufs} UFs</strong> (visão nacional)<br/>
+    Respondido em <strong>${latLabel}</strong> · clique em uma bolha ou dê zoom (≥ 9) para ver polígonos reais
+  `;
+
+  // Mantém a tabela inferior populada com uma amostra leve (sem geometria)
+  try {
+    const sampleParams = new URLSearchParams(params);
+    sampleParams.set("include_geometry", "false");
+    sampleParams.set("limit", "30");
+    const sResp = await fetch(`/api/v1/imoveis?${sampleParams.toString()}`);
+    if (sResp.ok) {
+      const sData = await sResp.json();
+      renderTable(sData.items || [], data.total_imoveis);
+    }
+  } catch (_) {}
+}
+
+function zoomIntoState(ufCode) {
+  if (!ufCode) {
+    loadNationalClusters({ fitBrazil: true });
+    return;
+  }
+  const fUf = document.getElementById("f-uf");
+  if (fUf) fUf.value = ufCode;
+
+  const c = stateClustersMap[ufCode];
+  clusterLayer.clearLayers();
+
+  if (c && map) {
+    const metricsEl = document.getElementById("map-metrics");
+    metricsEl.textContent = `Voando para ${UF_NAMES[ufCode] || ufCode} (${fmtInt(c.total_imoveis)} imóveis)...`;
+    pendingImmediateViewportLoad = true;
+    if (pendingFlyFallbackTimer) clearTimeout(pendingFlyFallbackTimer);
+    const targetZoom = ufCode === "AM" ? 9 : 10;
+    map.flyTo([c.centroid_lat, c.centroid_lon], targetZoom, { duration: 0.85 });
+    pendingFlyFallbackTimer = setTimeout(() => {
+      if (pendingImmediateViewportLoad) {
+        pendingImmediateViewportLoad = false;
+        runMapSearch(true, { fitBounds: false, allowClusters: false });
+      }
+    }, 1200);
+  } else {
+    runMapSearch(false, { fitBounds: true, allowClusters: false });
+  }
 }
 
 function featureColor(item, mode) {
@@ -213,38 +439,73 @@ function getFilterParams(useMapBbox = false) {
 function updateNavTelemetry(tel) {
   if (!tel) return;
   if (tel.latency_ms != null) {
-    document.getElementById("nav-speed").textContent = `${fmtNum(tel.latency_ms, 1)} ms`;
+    const lat = Number(tel.latency_ms);
+    document.getElementById("nav-speed").textContent = lat < 0.1 ? "< 0,1 ms" : `${fmtNum(lat, 1)} ms`;
   }
   if (tel.bandwidth_reduction_pct != null) {
-    document.getElementById("nav-saved").textContent = `-${fmtNum(tel.bandwidth_reduction_pct, 2)}% tráfego`;
+    const pct = Math.min(99.99, Number(tel.bandwidth_reduction_pct));
+    document.getElementById("nav-saved").textContent = `-${fmtNum(pct, 2)}% tráfego`;
   }
 }
 
-async function runMapSearch(useMapBbox = false) {
+async function runMapSearch(useMapBbox = false, options = {}) {
+  const { fitBounds = !useMapBbox, allowClusters = !useMapBbox } = options;
+  const ufVal = document.getElementById("f-uf").value.trim();
+  const muniVal = document.getElementById("f-municipio").value.trim();
+
+  if (allowClusters && !useMapBbox && ufVal === "" && muniVal === "" && map && map.getZoom() < AUTO_POLYGON_ZOOM) {
+    return loadNationalClusters({ fitBrazil: false });
+  }
+
+  if (activeMapFetchController) {
+    activeMapFetchController.abort();
+  }
+  activeMapFetchController = new AbortController();
+
   const params = getFilterParams(useMapBbox);
   params.set("include_geometry", "true");
-  params.set("limit", "160");
+  params.set("simplify", "true");
+  params.set("limit", String(MAX_MAP_POLYGONS));
 
   const metricsEl = document.getElementById("map-metrics");
-  metricsEl.textContent = "Consultando imóveis reais...";
+  metricsEl.textContent = useMapBbox
+    ? "Carregando polígonos reais da área visível..."
+    : "Consultando imóveis reais...";
 
-  const resp = await fetch(`/api/v1/imoveis?${params.toString()}`);
-  const data = await resp.json();
+  let data;
+  try {
+    const resp = await fetch(`/api/v1/imoveis?${params.toString()}`, {
+      signal: activeMapFetchController.signal,
+    });
+    if (!resp.ok) return;
+    data = await resp.json();
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    metricsEl.textContent = "Não foi possível carregar os polígonos agora.";
+    return;
+  }
+
   lastItems = data.items || [];
   updateNavTelemetry(data.telemetry);
 
   const tel = data.telemetry || {};
+  const scopeLabel = useMapBbox ? "imóveis na tela" : "imóveis encontrados";
+  const moreHint =
+    data.total_matched > data.returned
+      ? ` (exibindo ${fmtInt(data.returned)} — aproxime para detalhar)`
+      : ` (exibindo todos os ${fmtInt(data.returned)} polígonos)`;
   metricsEl.innerHTML = `
-    <strong>${fmtInt(data.total_matched)} imóveis encontrados</strong> (exibindo ${data.returned} no mapa)<br/>
+    <strong>${fmtInt(data.total_matched)} ${scopeLabel}</strong>${moreHint}<br/>
     Respondido em <strong>${fmtNum(tel.latency_ms, 1)} ms</strong> · trafegou <strong>${fmtBytes(tel.bytes_served)}</strong>
     em vez de ${fmtBytes(tel.traditional_wfs_bytes)} (<strong>-${fmtNum(tel.bandwidth_reduction_pct, 2)}%</strong>)
   `;
 
-  renderPolygons(lastItems);
+  renderPolygons(lastItems, { fitBounds });
   renderTable(lastItems, data.total_matched);
 }
 
-function renderPolygons(items) {
+function renderPolygons(items, { fitBounds = true } = {}) {
+  clusterLayer.clearLayers();
   geoLayer.clearLayers();
   const mode = document.getElementById("f-colorby").value;
   const bounds = [];
@@ -253,7 +514,8 @@ function renderPolygons(items) {
     if (!item.geometry) return;
     const color = featureColor(item, mode);
     const layer = L.geoJSON(item.geometry, {
-      style: { color, weight: 1.8, fillColor: color, fillOpacity: 0.35 },
+      renderer: canvasRenderer,
+      style: { color, weight: 1.5, fillColor: color, fillOpacity: 0.36 },
     });
     layer.on("click", () => openInspector(item.cod_imovel));
     layer.bindTooltip(
@@ -261,17 +523,23 @@ function renderPolygons(items) {
       { sticky: true }
     );
     layer.addTo(geoLayer);
-    try {
-      bounds.push(layer.getBounds());
-    } catch (_) {}
+    if (fitBounds) {
+      try {
+        bounds.push(layer.getBounds());
+      } catch (_) {}
+    }
   });
 
-  if (bounds.length > 0) {
+  setLegendTip("Arraste ou dê zoom · clique em qualquer propriedade");
+
+  if (fitBounds && bounds.length > 0) {
     let all = bounds[0];
     for (let i = 1; i < bounds.length; i++) all = all.extend(bounds[i]);
     if (all.isValid()) {
+      suppressNextMoveEnd();
+      const padLeft = window.innerWidth > 960 ? 430 : 24;
       map.fitBounds(all, {
-        paddingTopLeft: [430, 70],
+        paddingTopLeft: [padLeft, 70],
         paddingBottomRight: [40, 70],
         maxZoom: 13,
       });
@@ -396,13 +664,24 @@ async function openInspector(cod, flyTo = false) {
 
   document.getElementById("inspector").classList.remove("hidden");
 
-  if (flyTo && d.geometry) {
-    geoLayer.clearLayers();
+  if (d.geometry) {
+    highlightLayer.clearLayers();
     const col = ESG_COLORS[d.esg_grade] || "#15803d";
-    const layer = L.geoJSON(d.geometry, { style: { color: col, weight: 3, fillColor: col, fillOpacity: 0.4 } }).addTo(geoLayer);
-    try {
-      map.fitBounds(layer.getBounds(), { paddingTopLeft: [420, 80], paddingBottomRight: [400, 80], maxZoom: 15 });
-    } catch (_) {}
+    const layer = L.geoJSON(d.geometry, {
+      renderer: canvasRenderer,
+      style: { color: "#0f241c", weight: 3.2, fillColor: col, fillOpacity: 0.5 },
+    }).addTo(highlightLayer);
+    if (flyTo) {
+      clusterLayer.clearLayers();
+      pendingImmediateViewportLoad = true;
+      try {
+        map.fitBounds(layer.getBounds(), {
+          paddingTopLeft: [420, 80],
+          paddingBottomRight: [400, 80],
+          maxZoom: 14,
+        });
+      } catch (_) {}
+    }
   }
 }
 
@@ -877,8 +1156,18 @@ window.addEventListener("DOMContentLoaded", () => {
     c.addEventListener("click", () => applyScenario(c.dataset.scenario));
   });
 
-  document.getElementById("btn-apply").addEventListener("click", () => runMapSearch(false));
-  document.getElementById("btn-bbox").addEventListener("click", () => runMapSearch(true));
+  document.getElementById("btn-apply").addEventListener("click", () => {
+    const uf = document.getElementById("f-uf").value.trim();
+    const muni = document.getElementById("f-municipio").value.trim();
+    if (uf === "" && muni === "" && map && map.getZoom() < AUTO_POLYGON_ZOOM) {
+      loadNationalClusters({ fitBrazil: false });
+    } else {
+      runMapSearch(false, { fitBounds: true, allowClusters: false });
+    }
+  });
+  document.getElementById("btn-bbox").addEventListener("click", () =>
+    runMapSearch(true, { fitBounds: false, allowClusters: false })
+  );
   document.getElementById("btn-reset").addEventListener("click", () => {
     document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
     document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
@@ -887,7 +1176,29 @@ window.addEventListener("DOMContentLoaded", () => {
     ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf", "f-updated-since", "f-updated-before"].forEach(
       (id) => (document.getElementById(id).value = "")
     );
-    runMapSearch(false);
+    highlightLayer.clearLayers();
+    document.getElementById("inspector").classList.add("hidden");
+    loadNationalClusters({ fitBrazil: true });
+  });
+
+  const btnBrazil = document.getElementById("btn-brazil-view");
+  if (btnBrazil) {
+    btnBrazil.addEventListener("click", () => {
+      document.getElementById("f-uf").value = "";
+      document.getElementById("f-municipio").value = "";
+      highlightLayer.clearLayers();
+      loadNationalClusters({ fitBrazil: true });
+    });
+  }
+
+  document.getElementById("f-uf").addEventListener("change", (e) => {
+    const val = e.target.value.trim();
+    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    if (val === "") {
+      loadNationalClusters({ fitBrazil: true });
+    } else {
+      zoomIntoState(val);
+    }
   });
 
   document.querySelectorAll(".date-pill").forEach((btn) => {
@@ -901,9 +1212,16 @@ window.addEventListener("DOMContentLoaded", () => {
       });
     }
   });
-  document.getElementById("f-colorby").addEventListener("change", () => renderPolygons(lastItems));
+  document.getElementById("f-colorby").addEventListener("change", () => {
+    if (clusterLayer && clusterLayer.getLayers().length > 0 && lastClusters.length > 0) {
+      renderNationalClusters(lastClusters);
+    } else {
+      renderPolygons(lastItems, { fitBounds: false });
+    }
+  });
   document.getElementById("btn-close-insp").addEventListener("click", () => {
     document.getElementById("inspector").classList.add("hidden");
+    if (highlightLayer) highlightLayer.clearLayers();
   });
 
   document.querySelectorAll("[data-export]").forEach((btn) => {
@@ -933,6 +1251,6 @@ window.addEventListener("DOMContentLoaded", () => {
     if (el) el.classList.add("delivered");
   });
 
-  // Carrega metadados nacionais (todas as UFs) e cenário inicial no DF
-  initNationalMetadata().then(() => runMapSearch(false));
+  // Carrega metadados nacionais (27 UFs) e abre na visão nacional com bolhas proporcionais
+  initNationalMetadata().then(() => loadNationalClusters({ fitBrazil: true }));
 });

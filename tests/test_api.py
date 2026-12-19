@@ -179,3 +179,50 @@ def test_timeline_intelligence_nlp_and_knowledge() -> None:
     assert kh.status_code == 200
     assert kh.json()["live_dataset"]["total_records"] > 0
     assert len(kh.json()["data_dictionary"]) >= 8
+
+
+def test_map_clusters_and_simplified_bbox_polygons() -> None:
+    r1 = client.get("/api/v1/map/clusters")
+    assert r1.status_code == 200
+    body = r1.json()
+    assert body["total_ufs"] >= 2
+    assert body["total_imoveis"] > 0
+    assert len(body["clusters"]) == body["total_ufs"]
+
+    top = body["clusters"][0]
+    for key in (
+        "uf",
+        "total_imoveis",
+        "area_total_ha",
+        "overlap_pct",
+        "avg_esg_score",
+        "centroid_lat",
+        "centroid_lon",
+        "bbox",
+    ):
+        assert key in top
+    assert len(top["bbox"]) == 4
+
+    # Segunda chamada deve vir do cache em memória em < 20 ms
+    r2 = client.get("/api/v1/map/clusters")
+    assert r2.status_code == 200
+    body2 = r2.json()
+    assert body2["telemetry"]["cache_hit"] is True
+    assert body2["telemetry"]["latency_ms"] < 20.0
+
+    # Consulta espacial com bbox + simplify=true retornando polígonos simplificados
+    r_geo = client.get(
+        "/api/v1/imoveis",
+        params={
+            "uf": "DF",
+            "bbox": "-48.05,-15.90,-47.70,-15.65",
+            "include_geometry": True,
+            "simplify": True,
+            "limit": 200,
+        },
+    )
+    assert r_geo.status_code == 200
+    gbody = r_geo.json()
+    assert gbody["total_matched"] > 0
+    assert gbody["returned"] > 0
+    assert gbody["items"][0]["geometry"]["type"] in {"Polygon", "MultiPolygon"}

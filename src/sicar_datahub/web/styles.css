@@ -534,6 +534,90 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
+.btn-national-reset {
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12.2px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.btn-national-reset:hover {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+/* NATIONAL 27-UF PROPORTIONAL BUBBLES (MAPBIOMAS / FELT STYLE) */
+.uf-bubble-icon {
+  background: transparent;
+  border: none;
+}
+.uf-bubble {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  background: var(--bubble-bg, #15803d);
+  box-shadow: 0 0 0 5px var(--bubble-glow, rgba(21, 128, 61, 0.22)), 0 8px 20px rgba(15, 36, 28, 0.28);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+  line-height: 1.05;
+  padding: 2px;
+}
+.uf-bubble:hover {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 8px var(--bubble-glow, rgba(21, 128, 61, 0.32)), 0 12px 26px rgba(15, 36, 28, 0.36);
+}
+.uf-bubble-code {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.uf-bubble-count {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+  margin-top: 1px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+.uf-bubble.is-large .uf-bubble-code {
+  font-size: 13.5px;
+}
+.uf-bubble.is-large .uf-bubble-count {
+  font-size: 10.2px;
+}
+.leaflet-tooltip.uf-tooltip {
+  background: rgba(15, 36, 28, 0.94);
+  border: 1px solid rgba(134, 239, 172, 0.35);
+  color: #f8fafc;
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 26px rgba(15, 36, 28, 0.28);
+}
+.leaflet-tooltip.uf-tooltip::before {
+  border-top-color: rgba(15, 36, 28, 0.94);
+}
 
 /* BOTTOM-CENTER LEGEND */
 .map-legend-pill {

@@ -62,6 +62,10 @@ def list_imoveis(
     lat: float | None = Query(None, description="Latitude para consulta point-in-polygon"),
     lon: float | None = Query(None, description="Longitude para consulta point-in-polygon"),
     include_geometry: bool = Query(False, description="Incluir polígono GeoJSON"),
+    simplify: bool = Query(
+        False,
+        description="Simplificar levemente geometrias (ST_SimplifyPreserveTopology) para visualização rápida no mapa",
+    ),
     limit: int = Query(150, ge=1, le=2000),
     offset: int = Query(0, ge=0),
 ) -> dict[str, Any]:
@@ -92,8 +96,33 @@ def list_imoveis(
         limit=limit,
         offset=offset,
         include_geometry=include_geometry,
+        simplify=simplify,
     )
     return get_engine().query_imoveis(f)
+
+
+@router.get("/map/clusters", summary="Resumo espacial por UF (27 estados) para visão nacional com bolhas proporcionais")
+def map_clusters(
+    status_imovel: str | None = Query(None, description="AT, PE, SU, CA"),
+    tipo_imovel: str | None = Query(None, description="IRU, AST, PCT"),
+    esg_grade: str | None = Query(None, description="A, B, C ou D"),
+    has_overlap: bool | None = Query(None),
+    min_mf: float | None = Query(None),
+    max_mf: float | None = Query(None),
+    updated_since: str | None = Query(None),
+    updated_before: str | None = Query(None),
+) -> dict[str, Any]:
+    f = QueryFilters(
+        status_imovel=status_imovel,
+        tipo_imovel=tipo_imovel,
+        esg_grade=esg_grade,
+        has_overlap=has_overlap,
+        min_mf=min_mf,
+        max_mf=max_mf,
+        updated_since=updated_since,
+        updated_before=updated_before,
+    )
+    return get_engine().get_map_clusters(f)
 
 
 @router.get("/imoveis/{cod_or_geoid}", summary="Raio-X completo de um imóvel + histórico real de retificações")
