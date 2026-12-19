@@ -1,10 +1,11 @@
-"""Gera narração v6 em português brasileiro natural, clara, persuasiva e 100% livre
+"""Gera narração v7 em português brasileiro natural, clara, persuasiva e 100% livre
 de pronúncias truncadas de siglas ou termos em inglês, usando dois textos por cena:
   - spoken_text: texto otimizado para pronúncia impecável no edge-tts (pt-BR-AntonioNeural)
   - caption_text: texto técnico limpo para legendas na tela (GeoParquet ZSTD, DuckDB Spatial, etc.)
 
-Versão v6:
-  - Cena 03 sincronizada com zoom profundo granular (z10->z14) + modo satélite sobre pivôs, lavouras e rios.
+Versão v7:
+  - Cena 03 sincronizada com zoom profundo granular (z10->z14) + modo satélite + clique direto em
+    imóvel VERMELHO (Nota D · Sorriso/MT · 277,8 ha · 98,8% sobreposição) abrindo o Inspetor Lateral.
   - Explicação de arquitetura separada em DOIS slides dedicados:
       * 05b_hoje_gargalo (~12s): como funciona hoje e por que é lento (RER-DSP).
       * 05c_arquitetura_solucao (~16s): nossa arquitetura em 4 camadas sobre o S3 oficial.
@@ -70,18 +71,16 @@ SCENES: list[dict[str, str]] = [
     {
         "id": "03_demo_mapa",
         "chapter": "03 · Navegação Real no Mapa do Brasil",
-        "title": "27 Estados, Zoom Profundo Granular, Satélite e Origem Oficial",
+        "title": "27 Estados, Zoom no Satélite e Clique em Imóvel Vermelho",
         "spoken_text": (
-            "Veja ao vivo no Brasil inteiro: vinte e sete bolhas reúnem oito vírgula quarenta e cinco milhões de imóveis. "
-            "Em Mato Grosso, damos zoom profundo até as divisas granulares de cada fazenda. "
-            "No modo satélite, os polígonos encaixam com precisão cirúrgica sobre pivôs, lavouras e rios — só oitenta e cinco kilobytes. "
-            "No inspetor lateral em Sorriso: área exata, nota A, código anônimo sem CPF e link oficial de auditoria."
+            "Veja ao vivo: vinte e sete bolhas reúnem oito vírgula quarenta e cinco milhões de imóveis no Brasil. "
+            "Em Mato Grosso, o zoom profundo no satélite encaixa cada divisa sobre pivôs, lavouras e matas — só oitenta e cinco kilobytes. "
+            "Clicando direto num imóvel vermelho em Sorriso, o inspetor revela na hora: nota D, situação ativa no CAR com noventa e oito vírgula oito por cento de sobreposição crítica, código anônimo sem CPF e link direto à base oficial do governo."
         ),
         "caption_text": (
-            "Veja ao vivo no Brasil inteiro: 27 bolhas reúnem 8,45 milhões de imóveis. "
-            "Em Mato Grosso, damos zoom profundo (z10→z14) até as divisas granulares de cada fazenda. "
-            "No modo Satélite, os polígonos encaixam com precisão sobre pivôs, lavouras e rios — só 85 KB em 85 ms. "
-            "No Inspetor em Sorriso (MT): 569 ha, Nota A, GeoID anônimo (0 CPF) e origem oficial SICAR."
+            "Veja ao vivo: 27 bolhas reúnem 8,45 milhões de imóveis no Brasil. "
+            "Em Mato Grosso, o zoom profundo (z10→z14) no Satélite encaixa cada divisa sobre pivôs, lavouras e matas — só 85 KB. "
+            "Clicando direto num imóvel vermelho em Sorriso (MT), o Inspetor revela na hora: Nota D, Ativo no CAR com 98,8% de sobreposição crítica, GeoID anônimo (0 CPF) e link oficial SICAR."
         ),
     },
     {
@@ -336,7 +335,7 @@ async def main() -> None:
 
     total_s = round(cursor_s + 0.5, 2)
     total_frames = int(round(total_s * FPS))
-    print(f"\nDuração total do vídeo v6: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
+    print(f"\nDuração total do vídeo v7: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
     if total_s >= 178.0:
         raise RuntimeError(f"ALERTA: vídeo passou de 178s ({total_s:.2f}s)!")
     if total_s < 164.0 or total_s > 176.0:
@@ -357,7 +356,7 @@ async def main() -> None:
     (BASE / "assets" / "timeline.json").write_text(
         json.dumps(timeline, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print("timeline.json v6 salvo com sucesso!")
+    print("timeline.json v7 salvo com sucesso!")
 
 
 if __name__ == "__main__":

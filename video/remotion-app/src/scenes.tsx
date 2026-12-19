@@ -923,8 +923,8 @@ export const Scene03DemoMapa: React.FC = () => (
   <VideoBrowserShowcase
     videoSrc="captures/clip1_mapa_zoom.mp4"
     url="proposal.contardi.dev  /  atlas-nacional-27-ufs"
-    headline="Ao vivo: 8,45M imóveis, zoom granular e precisão no satélite"
-    subline="Brasil inteiro → zoom profundo z10→z14 em Mato Grosso · divisas cirúrgicas sobre lavouras e rios"
+    headline="Ao vivo: 8,45M imóveis, satélite e clique em imóvel vermelho"
+    subline="Zoom profundo z10→z14 em Mato Grosso · clique no polígono Nota D revela situação, 98,8% sobreposição e origem oficial"
     callouts={[
       {
         label: "Visão Nacional",
@@ -935,24 +935,24 @@ export const Scene03DemoMapa: React.FC = () => (
       },
       {
         label: "Zoom Profundo · Satélite",
-        value: "85 KB · 85 ms",
-        sub: "Boxes granulares exatos sobre pivôs, matas e rios (-99,98%)",
+        value: "85,5 KB · 0,2 ms",
+        sub: "Polígonos verdes e vermelhos sobre pivôs, lavouras e matas (-99,98%)",
         tone: "brand",
-        delay: 280,
+        delay: 260,
       },
       {
-        label: "Inspetor · Sorriso (MT)",
-        value: "Nota A · 0 CPF",
-        sub: "569 ha, 0% sobreposição, GeoID anônimo e origem oficial",
-        tone: "default",
-        delay: 560,
+        label: "Clique no Vermelho · Sorriso",
+        value: "Nota D · 98,8% ov.",
+        sub: "277,8 ha, Ativo c/ sobreposição crítica, GeoID (0 CPF) e link SICAR",
+        tone: "problem",
+        delay: 550,
       },
     ]}
     steps={[
-      { title: "27 bolhas proporcionais (8,45M imóveis)", startSec: 0, endSec: 5.8 },
-      { title: "Zoom profundo em MT (z10 → z13 · boxes granulares)", startSec: 5.8, endSec: 12.9 },
-      { title: "Satélite + zoom z14: precisão sobre lavouras e rios", startSec: 12.9, endSec: 18.8 },
-      { title: "Inspetor: Nota A, 0 CPF e origem oficial SICAR", startSec: 18.8, endSec: 30 },
+      { title: "27 bolhas proporcionais (8,45M imóveis)", startSec: 0, endSec: 5.5 },
+      { title: "Zoom profundo em MT (z10 → z13 · divisas granulares)", startSec: 5.5, endSec: 12.4 },
+      { title: "Satélite + z14: imóveis verdes e vermelhos sobre pivôs", startSec: 12.4, endSec: 18.2 },
+      { title: "Clique no vermelho: Nota D, 98,8% sobreposição e link SICAR", startSec: 18.2, endSec: 30 },
     ]}
   />
 );
