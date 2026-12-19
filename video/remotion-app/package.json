@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "render": "remotion render src/index.ts CarZeroLoadPitch out/CAR-ZeroLoad_Pitch_v3_3min.mp4 --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%"
+    "render": "remotion render src/index.ts CarZeroLoadPitch out/CAR-ZeroLoad_Pitch_v3_3min.mp4 --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%",
+    "render:gpu": "remotion render src/index.ts CarZeroLoadPitch out/CAR-ZeroLoad_Pitch_v3_3min.mp4 --gl=angle-egl --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%"
   },
   "dependencies": {
     "react": "^18.3.1",
