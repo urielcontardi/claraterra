@@ -6,6 +6,39 @@ const STATUS_LABELS = { AT: "Ativo", PE: "Pendente", SU: "Suspenso", CA: "Cancel
 const TIPO_LABELS = { IRU: "Imóvel Rural", AST: "Assentamento", PCT: "Comunidade Tradicional" };
 const CLUSTER_COLORS = ["#166534", "#0284c7", "#d97706", "#7c3aed", "#dc2626"];
 
+const SICAR_PORTAL_URL = "https://consulta.car.gov.br/";
+const SICAR_WFS_BASE_URL = "https://geoserver.car.gov.br/geoserver/sicar/wfs";
+const SOURCE_COOP_URL = "https://source.coop/tristangruppwri/cadastral";
+
+function buildSicarWfsUrl(uf, codImovel) {
+  const ufLower = String(uf || String(codImovel || "").slice(0, 2)).trim().toLowerCase();
+  const safeCod = String(codImovel || "").replace(/'/g, "''").trim();
+  const cql = encodeURIComponent(`cod_imovel='${safeCod}'`).replace(/'/g, "%27");
+  return `${SICAR_WFS_BASE_URL}?service=WFS&version=2.0.0&request=GetFeature&typeNames=sicar:sicar_imoveis_${encodeURIComponent(ufLower)}&CQL_FILTER=${cql}&outputFormat=application/json`;
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {}
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (_) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
 // 5 imóveis REAIS selecionados para demonstrar toda a escala (Aprovado A -> Bloqueado D)
 const DIVERSE_BANK_SAMPLE = [
   "DF-5300108-55C4AFA04B744596A6DAABCF647B5A98", // Nota A · Brasília/DF · 4.402 ha · 0% sobreposição
@@ -263,7 +296,58 @@ async function openInspector(cod, flyTo = false) {
     <div class="insp-kv"><span>Etapa atual da análise</span><strong>${d.condicao || "—"}</strong></div>
     <div class="insp-kv"><span>Parecer explicável</span><div style="font-size:12.5px;margin-top:2px;color:var(--ink-mid)">${d.esg_reason}</div></div>
     <div class="insp-kv"><span>Perfil territorial</span><strong>${d.cluster_name}</strong></div>
+
+    <section class="insp-provenance" aria-label="Origem Oficial e Rastreabilidade">
+      <div class="insp-prov-head">
+        <span class="insp-prov-title">Origem Oficial &amp; Rastreabilidade</span>
+      </div>
+      <div class="insp-prov-split">
+        <div class="insp-prov-row">
+          <span class="prov-badge prov-official">Dado Oficial do SICAR</span>
+          <p>Código CAR, área, situação, etapa e polígono.</p>
+        </div>
+        <div class="insp-prov-row">
+          <span class="prov-badge prov-derived">Análise CAR-ZeroLoad</span>
+          <p>Código anônimo, sobreposição, qualidade e nota crédito verde.</p>
+        </div>
+      </div>
+      <div class="insp-prov-actions">
+        <button type="button" id="btn-copy-car" class="btn-copy-car">
+          <span>Copiar código CAR</span>
+        </button>
+        <div class="insp-prov-links">
+          <a class="prov-link" href="${SICAR_PORTAL_URL}" target="_blank" rel="noopener noreferrer" title="Abra o portal oficial do CAR e cole o código copiado">
+            <span>Abrir no Portal Oficial do CAR</span>
+            <span class="prov-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="prov-link" href="${buildSicarWfsUrl(d.uf, d.cod_imovel)}" target="_blank" rel="noopener noreferrer" title="Consultar feição GeoJSON filtrada no GeoServer oficial do SICAR">
+            <span>Ver feição no GeoServer Oficial (SICAR WFS)</span>
+            <span class="prov-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="prov-link prov-link-muted" href="${SOURCE_COOP_URL}" target="_blank" rel="noopener noreferrer" title="Dataset público em GeoParquet espelhado pelo WRI na Source Cooperative">
+            <span>Base espelho Cloud-Native (Source.coop / WRI)</span>
+            <span class="prov-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
   `;
+
+  const copyBtn = document.getElementById("btn-copy-car");
+  if (copyBtn) {
+    let resetTimer = null;
+    copyBtn.addEventListener("click", async () => {
+      const ok = await copyTextToClipboard(d.cod_imovel);
+      if (!ok) return;
+      copyBtn.classList.add("copied");
+      copyBtn.innerHTML = `<span>✓ Copiado!</span>`;
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        copyBtn.classList.remove("copied");
+        copyBtn.innerHTML = `<span>Copiar código CAR</span>`;
+      }, 2000);
+    });
+  }
 
   document.getElementById("inspector").classList.remove("hidden");
 
