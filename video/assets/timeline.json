@@ -2,312 +2,347 @@
   "fps": 30,
   "width": 1920,
   "height": 1080,
-  "total_seconds": 164.15,
-  "total_frames": 4924,
+  "total_seconds": 173.94,
+  "total_frames": 5218,
   "bgm_file": "audio/bgm.wav",
   "scenes": [
     {
       "id": "01_dor",
-      "chapter": "01 · O Problema na Vida Real",
-      "title": "Por que acessar o CAR hoje trava o Brasil",
-      "text": "O Cadastro Ambiental Rural reúne mais de oito milhões de imóveis e sustenta o crédito rural, a fiscalização e o combate ao desmatamento no Brasil. Só que hoje, se um pesquisador, um fiscal ou um banco precisa verificar uma única fazenda ou um município, o sistema obriga a baixar o estado inteiro. São arquivos gigantes e demorados que derrubam os servidores do governo e atrasam o crédito verde no campo.",
+      "chapter": "01 · O Desafio em Escala Nacional",
+      "title": "8,45 Milhões de Imóveis que Travam no Acesso",
+      "text": "O Cadastro Ambiental Rural reúne oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados — oitocentos e quarenta milhões de hectares vitais para o crédito rural e a fiscalização. Mas hoje, consultar uma única fazenda ainda trava pesquisadores, fiscais e bancos.",
       "audio_file": "audio/01_dor.mp3",
-      "duration_s": 22.61,
-      "pad_after_s": 0.4,
+      "duration_s": 15.14,
+      "pad_after_s": 0.35,
       "captions": [
         {
           "start": 0.0,
-          "end": 5.2,
-          "text": "O Cadastro Ambiental Rural reúne mais de oito milhões de imóveis e sustenta o crédito rural,"
+          "end": 5.924,
+          "text": "O Cadastro Ambiental Rural reúne oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados —"
         },
         {
-          "start": 5.2,
-          "end": 8.931,
-          "text": "a fiscalização e o combate ao desmatamento no Brasil. Só que hoje,"
+          "start": 5.924,
+          "end": 10.697,
+          "text": "oitocentos e quarenta milhões de hectares vitais para o crédito rural e a fiscalização."
         },
         {
-          "start": 8.931,
-          "end": 9.948,
-          "text": "se um pesquisador,"
+          "start": 10.697,
+          "end": 14.207,
+          "text": "Mas hoje, consultar uma única fazenda ainda trava pesquisadores,"
         },
         {
-          "start": 9.948,
-          "end": 14.131,
-          "text": "um fiscal ou um banco precisa verificar uma única fazenda ou um município,"
-        },
-        {
-          "start": 14.131,
-          "end": 16.562,
-          "text": "o sistema obriga a baixar o estado inteiro."
-        },
-        {
-          "start": 16.562,
-          "end": 22.61,
-          "text": "São arquivos gigantes e demorados que derrubam os servidores do governo e atrasam o crédito verde no campo."
+          "start": 14.207,
+          "end": 15.14,
+          "text": "fiscais e bancos."
         }
       ],
       "start_s": 0.35,
       "start_frame": 10,
-      "duration_frames": 690
+      "duration_frames": 465
     },
     {
-      "id": "02_arquitetura",
-      "chapter": "02 · A Solução na Prática",
-      "title": "Só o dado que você precisa, em milissegundos",
-      "text": "A nossa solução, o motor Zero Carga do Cadastro Ambiental Rural, resolve esse gargalo na raiz. Em vez de criar um sistema paralelo, conectamos direto ao armazenamento em nuvem que o governo já utiliza e organizamos o mapa em blocos leves por região. Assim, cada consulta devolve apenas os poucos kilobytes daquela área exata em milissegundos, aliviando mais de noventa e nove por cento da carga nos servidores centrais.",
-      "audio_file": "audio/02_arquitetura.mp3",
-      "duration_s": 23.66,
-      "pad_after_s": 0.4,
+      "id": "02_diferencial",
+      "chapter": "02 · O Salto Frente ao que Já Existe",
+      "title": "O que o Governo Já Tem vs. Motor Zero Carga",
+      "text": "O governo já possui duas frentes: uma integração fechada para órgãos públicos conveniados, com burocracia e consulta de um imóvel por vez; e um portal público de pacotes por estado ou município, sem filtros antes de baixar, carregando arquivos gigantes na memória e pressionando o servidor de mapas. Nosso diferencial acopla direto à nuvem que o governo já usa: organizamos todos os oito vírgula quarenta e cinco milhões de imóveis dos vinte e sete estados em blocos leves com zoom automático, filtros por data, porte e sobreposição antes de baixar, verificação bancária em lote sem expor CPF e link direto de auditoria oficial.",
+      "audio_file": "audio/02_diferencial.mp3",
+      "duration_s": 33.91,
+      "pad_after_s": 0.35,
       "captions": [
         {
           "start": 0.0,
-          "end": 3.658,
-          "text": "A nossa solução, o motor Zero Carga do Cadastro Ambiental Rural,"
+          "end": 1.808,
+          "text": "O governo já possui duas frentes:"
         },
         {
-          "start": 3.658,
-          "end": 7.429,
-          "text": "resolve esse gargalo na raiz. Em vez de criar um sistema paralelo,"
+          "start": 1.808,
+          "end": 4.876,
+          "text": "uma integração fechada para órgãos públicos conveniados,"
         },
         {
-          "start": 7.429,
-          "end": 14.116,
-          "text": "conectamos direto ao armazenamento em nuvem que o governo já utiliza e organizamos o mapa em blocos leves por região."
+          "start": 4.876,
+          "end": 7.45,
+          "text": "com burocracia e consulta de um imóvel por vez;"
         },
         {
-          "start": 14.116,
-          "end": 14.459,
-          "text": "Assim,"
+          "start": 7.45,
+          "end": 10.463,
+          "text": "e um portal público de pacotes por estado ou município,"
         },
         {
-          "start": 14.459,
-          "end": 19.317,
-          "text": "cada consulta devolve apenas os poucos kilobytes daquela área exata em milissegundos,"
+          "start": 10.463,
+          "end": 11.997,
+          "text": "sem filtros antes de baixar,"
         },
         {
-          "start": 19.317,
-          "end": 23.66,
-          "text": "aliviando mais de noventa e nove por cento da carga nos servidores centrais."
+          "start": 11.997,
+          "end": 16.106,
+          "text": "carregando arquivos gigantes na memória e pressionando o servidor de mapas."
+        },
+        {
+          "start": 16.106,
+          "end": 19.448,
+          "text": "Nosso diferencial acopla direto à nuvem que o governo já usa:"
+        },
+        {
+          "start": 19.448,
+          "end": 26.624,
+          "text": "organizamos todos os oito vírgula quarenta e cinco milhões de imóveis dos vinte e sete estados em blocos leves com zoom automático,"
+        },
+        {
+          "start": 26.624,
+          "end": 29.637,
+          "text": "filtros por data, porte e sobreposição antes de baixar,"
+        },
+        {
+          "start": 29.637,
+          "end": 33.91,
+          "text": "verificação bancária em lote sem expor CPF e link direto de auditoria oficial."
         }
       ],
-      "start_s": 23.36,
-      "start_frame": 701,
-      "duration_frames": 722
+      "start_s": 15.84,
+      "start_frame": 475,
+      "duration_frames": 1028
     },
     {
       "id": "03_demo_mapa",
-      "chapter": "03 · Veja Funcionando Agora",
-      "title": "38.649 Imóveis Reais no Mapa Interativo",
-      "text": "Isso não é só uma ideia: já está rodando agora com trinta e oito mil seiscentos e quarenta e nove imóveis reais no Distrito Federal e no Amapá — mais de oito milhões de hectares entre Cerrado e Amazônia Legal. Qualquer pessoa filtra antes de baixar por estado, município, porte ou sobreposição, vê cada propriedade no mapa instantaneamente e exporta só o recorte que precisa em planilha ou mapa.",
+      "chapter": "03 · Navegação Real no Mapa do Brasil",
+      "title": "27 Estados, Zoom Suave, Satélite e Origem Oficial",
+      "text": "Veja ao vivo na escala do Brasil inteiro. Vinte e sete bolhas proporcionais reúnem os oito vírgula quarenta e cinco milhões de imóveis reais. Ao clicar em Mato Grosso, com duzentos e dezessete mil imóveis, o mapa dá zoom suave e desenha centenas de polígonos reais. Trocamos para satélite e abrimos o inspetor lateral: lá estão a nota de crédito verde, o código anônimo sem CPF e o link oficial de auditoria.",
       "audio_file": "audio/03_demo_mapa.mp3",
-      "duration_s": 20.62,
-      "pad_after_s": 0.4,
+      "duration_s": 23.76,
+      "pad_after_s": 0.35,
       "captions": [
         {
           "start": 0.0,
-          "end": 1.269,
-          "text": "Isso não é só uma ideia:"
+          "end": 2.423,
+          "text": "Veja ao vivo na escala do Brasil inteiro."
         },
         {
-          "start": 1.269,
-          "end": 7.561,
-          "text": "já está rodando agora com trinta e oito mil seiscentos e quarenta e nove imóveis reais no Distrito Federal e no Amapá —"
+          "start": 2.423,
+          "end": 8.275,
+          "text": "Vinte e sete bolhas proporcionais reúnem os oito vírgula quarenta e cinco milhões de imóveis reais."
         },
         {
-          "start": 7.561,
-          "end": 10.944,
-          "text": "mais de oito milhões de hectares entre Cerrado e Amazônia Legal."
+          "start": 8.275,
+          "end": 11.998,
+          "text": "Ao clicar em Mato Grosso, com duzentos e dezessete mil imóveis,"
         },
         {
-          "start": 10.944,
-          "end": 14.17,
-          "text": "Qualquer pessoa filtra antes de baixar por estado, município,"
+          "start": 11.998,
+          "end": 15.485,
+          "text": "o mapa dá zoom suave e desenha centenas de polígonos reais."
         },
         {
-          "start": 14.17,
-          "end": 15.333,
-          "text": "porte ou sobreposição,"
+          "start": 15.485,
+          "end": 18.559,
+          "text": "Trocamos para satélite e abrimos o inspetor lateral:"
         },
         {
-          "start": 15.333,
-          "end": 20.62,
-          "text": "vê cada propriedade no mapa instantaneamente e exporta só o recorte que precisa em planilha ou mapa."
+          "start": 18.559,
+          "end": 20.509,
+          "text": "lá estão a nota de crédito verde,"
+        },
+        {
+          "start": 20.509,
+          "end": 23.76,
+          "text": "o código anônimo sem CPF e o link oficial de auditoria."
         }
       ],
-      "start_s": 47.42,
-      "start_frame": 1423,
+      "start_s": 50.1,
+      "start_frame": 1503,
+      "duration_frames": 723
+    },
+    {
+      "id": "04_demo_credito",
+      "chapter": "04 · Filtros por Data & Crédito Verde",
+      "title": "Recorte Instantâneo e Carteira Bancária sem CPF",
+      "text": "Um clique no filtro desde dois mil e vinte e quatro recorta o mapa em milissegundos antes de baixar qualquer arquivo. Na aba de crédito verde, bancos validam cinco imóveis reais de uma vez — da nota A, pronta para crédito, à nota D, bloqueada — com código anônimo dentro da Lei Geral de Proteção de Dados. Clicando em ver no mapa, a câmera voa direto para a fazenda.",
+      "audio_file": "audio/04_demo_credito.mp3",
+      "duration_s": 20.69,
+      "pad_after_s": 0.35,
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 6.687,
+          "text": "Um clique no filtro desde dois mil e vinte e quatro recorta o mapa em milissegundos antes de baixar qualquer arquivo."
+        },
+        {
+          "start": 6.687,
+          "end": 10.802,
+          "text": "Na aba de crédito verde, bancos validam cinco imóveis reais de uma vez —"
+        },
+        {
+          "start": 10.802,
+          "end": 13.831,
+          "text": "da nota A, pronta para crédito, à nota D, bloqueada —"
+        },
+        {
+          "start": 13.831,
+          "end": 17.261,
+          "text": "com código anônimo dentro da Lei Geral de Proteção de Dados."
+        },
+        {
+          "start": 17.261,
+          "end": 20.69,
+          "text": "Clicando em ver no mapa, a câmera voa direto para a fazenda."
+        }
+      ],
+      "start_s": 74.21,
+      "start_frame": 2226,
       "duration_frames": 631
     },
     {
-      "id": "04_demo_esg",
-      "chapter": "04 · Crédito Verde & Privacidade",
-      "title": "Análise Bancária Segura sem Expor CPF",
-      "text": "Para destravar o crédito rural sustentável com privacidade total, criamos um verificador instantâneo inspirado em padrões da Organização das Nações Unidas. Bancos e cooperativas analisam dezenas de imóveis de uma vez usando um código anônimo que comprova regularidade sem nunca expor o CPF nem os dados pessoais do produtor. O sistema ainda detecta sobreposições entre vizinhos e destaca mais de nove mil pequenas propriedades prontas para crédito verde.",
-      "audio_file": "audio/04_demo_esg.mp3",
-      "duration_s": 24.82,
-      "pad_after_s": 0.4,
+      "id": "05_demo_gargalos",
+      "chapter": "05 · Gargalos do CAR & Corrida ao Vivo",
+      "title": "Painel do Gestor Público + Simulação de Velocidade",
+      "text": "Para o Ministério da Gestão e o Serviço Florestal Brasileiro, o painel de gargalos mostra o retrato real: oito milhões quatrocentos e cinquenta e três mil imóveis, seis vírgula vinte e sete milhões na fila há sete vírgula oitenta e nove anos em média, mais de noventa e três por cento agricultura familiar. E na simulação ao vivo, enquanto o fluxo atual trava em dois vírgula dezesseis gigabytes e trinta minutos, o motor Zero Carga entrega cento e quinze kilobytes em zero vírgula dois segundos.",
+      "audio_file": "audio/05_demo_gargalos.mp3",
+      "duration_s": 25.3,
+      "pad_after_s": 0.35,
       "captions": [
         {
           "start": 0.0,
-          "end": 3.577,
-          "text": "Para destravar o crédito rural sustentável com privacidade total,"
+          "end": 3.156,
+          "text": "Para o Ministério da Gestão e o Serviço Florestal Brasileiro,"
         },
         {
-          "start": 3.577,
-          "end": 8.475,
-          "text": "criamos um verificador instantâneo inspirado em padrões da Organização das Nações Unidas."
+          "start": 3.156,
+          "end": 5.381,
+          "text": "o painel de gargalos mostra o retrato real:"
         },
         {
-          "start": 8.475,
-          "end": 17.721,
-          "text": "Bancos e cooperativas analisam dezenas de imóveis de uma vez usando um código anônimo que comprova regularidade sem nunca expor o CPF nem os dados pessoais do produtor."
+          "start": 5.381,
+          "end": 8.33,
+          "text": "oito milhões quatrocentos e cinquenta e três mil imóveis,"
         },
         {
-          "start": 17.721,
-          "end": 24.82,
-          "text": "O sistema ainda detecta sobreposições entre vizinhos e destaca mais de nove mil pequenas propriedades prontas para crédito verde."
+          "start": 8.33,
+          "end": 12.831,
+          "text": "seis vírgula vinte e sete milhões na fila há sete vírgula oitenta e nove anos em média,"
+        },
+        {
+          "start": 12.831,
+          "end": 15.625,
+          "text": "mais de noventa e três por cento agricultura familiar."
+        },
+        {
+          "start": 15.625,
+          "end": 16.815,
+          "text": "E na simulação ao vivo,"
+        },
+        {
+          "start": 16.815,
+          "end": 21.057,
+          "text": "enquanto o fluxo atual trava em dois vírgula dezesseis gigabytes e trinta minutos,"
+        },
+        {
+          "start": 21.057,
+          "end": 25.3,
+          "text": "o motor Zero Carga entrega cento e quinze kilobytes em zero vírgula dois segundos."
         }
       ],
-      "start_s": 68.44,
-      "start_frame": 2053,
-      "duration_frames": 757
-    },
-    {
-      "id": "05_demo_intel",
-      "chapter": "05 · Gestão Pública & Simplicidade",
-      "title": "Raio-X da Fila + Perguntas em Português",
-      "text": "Para os gestores do Ministério da Gestão e do Serviço Florestal Brasileiro, nosso painel mostra exatamente onde a regularização trava: oitenta e três por cento são agricultura familiar, esperando quase sete anos na fila. E para quem não domina mapas, basta digitar uma pergunta em português simples — como numa conversa — e o sistema responde na hora, sem nenhum custo de inteligência artificial paga.",
-      "audio_file": "audio/05_demo_intel.mp3",
-      "duration_s": 22.06,
-      "pad_after_s": 0.4,
-      "captions": [
-        {
-          "start": 0.0,
-          "end": 4.189,
-          "text": "Para os gestores do Ministério da Gestão e do Serviço Florestal Brasileiro,"
-        },
-        {
-          "start": 4.189,
-          "end": 7.428,
-          "text": "nosso painel mostra exatamente onde a regularização trava:"
-        },
-        {
-          "start": 7.428,
-          "end": 10.22,
-          "text": "oitenta e três por cento são agricultura familiar,"
-        },
-        {
-          "start": 10.22,
-          "end": 13.794,
-          "text": "esperando quase sete anos na fila. E para quem não domina mapas,"
-        },
-        {
-          "start": 13.794,
-          "end": 17.704,
-          "text": "basta digitar uma pergunta em português simples — como numa conversa —"
-        },
-        {
-          "start": 17.704,
-          "end": 19.323,
-          "text": "e o sistema responde na hora,"
-        },
-        {
-          "start": 19.323,
-          "end": 22.06,
-          "text": "sem nenhum custo de inteligência artificial paga."
-        }
-      ],
-      "start_s": 93.66,
-      "start_frame": 2810,
-      "duration_frames": 674
+      "start_s": 95.25,
+      "start_frame": 2858,
+      "duration_frames": 770
     },
     {
       "id": "06_benchmarks",
-      "chapter": "06 · Resultados Comprovados",
-      "title": "De 33 Segundos para 32 Milissegundos",
-      "text": "Os testes reais provam o salto: uma consulta que exigia baixar trinta e nove megabytes em trinta e três segundos caiu para oito kilobytes em trinta e dois milissegundos — noventa e nove vírgula noventa e oito por cento menos tráfego e mais de mil vezes mais velocidade. Um lote bancário de cinquenta imóveis é validado em apenas vinte milissegundos, mesmo sob dezenas de acessos simultâneos.",
+      "chapter": "06 · Resultados na Escala Brasil",
+      "title": "Quase 8.000× Mais Rápido · Todo o Brasil em 3,4 GB",
+      "text": "Os testes nos vinte e sete estados provam o salto. Em Minas Gerais, uma consulta caiu de dois gigabytes e trinta minutos para cento e quinze kilobytes em duzentos e trinta e dois milissegundos — noventa e nove vírgula noventa e nove por cento menos tráfego, quase oito mil vezes mais rápido. Busca por ponto em Mato Grosso: sessenta e um milissegundos, cinco mil e quinhentas vezes mais rápida. Carteira de cinquenta fazendas: duzentos e quarenta milissegundos, nove mil e duzentas vezes mais rápida, zero CPFs expostos. Todo o Brasil em apenas três vírgula quatro gigabytes.",
       "audio_file": "audio/06_benchmarks.mp3",
-      "duration_s": 20.59,
-      "pad_after_s": 0.4,
+      "duration_s": 33.14,
+      "pad_after_s": 0.35,
       "captions": [
         {
           "start": 0.0,
-          "end": 1.649,
-          "text": "Os testes reais provam o salto:"
+          "end": 3.909,
+          "text": "Os testes nos vinte e sete estados provam o salto. Em Minas Gerais,"
         },
         {
-          "start": 1.649,
-          "end": 8.991,
-          "text": "uma consulta que exigia baixar trinta e nove megabytes em trinta e três segundos caiu para oito kilobytes em trinta e dois milissegundos —"
+          "start": 3.909,
+          "end": 11.261,
+          "text": "uma consulta caiu de dois gigabytes e trinta minutos para cento e quinze kilobytes em duzentos e trinta e dois milissegundos —"
         },
         {
-          "start": 8.991,
-          "end": 14.206,
-          "text": "noventa e nove vírgula noventa e oito por cento menos tráfego e mais de mil vezes mais velocidade."
+          "start": 11.261,
+          "end": 14.878,
+          "text": "noventa e nove vírgula noventa e nove por cento menos tráfego,"
         },
         {
-          "start": 14.206,
-          "end": 18.409,
-          "text": "Um lote bancário de cinquenta imóveis é validado em apenas vinte milissegundos,"
+          "start": 14.878,
+          "end": 18.67,
+          "text": "quase oito mil vezes mais rápido. Busca por ponto em Mato Grosso:"
         },
         {
-          "start": 18.409,
-          "end": 20.59,
-          "text": "mesmo sob dezenas de acessos simultâneos."
+          "start": 18.67,
+          "end": 22.755,
+          "text": "sessenta e um milissegundos, cinco mil e quinhentas vezes mais rápida."
+        },
+        {
+          "start": 22.755,
+          "end": 26.605,
+          "text": "Carteira de cinquenta fazendas: duzentos e quarenta milissegundos,"
+        },
+        {
+          "start": 26.605,
+          "end": 29.989,
+          "text": "nove mil e duzentas vezes mais rápida, zero CPFs expostos."
+        },
+        {
+          "start": 29.989,
+          "end": 33.14,
+          "text": "Todo o Brasil em apenas três vírgula quatro gigabytes."
         }
       ],
-      "start_s": 116.12,
-      "start_frame": 3484,
-      "duration_frames": 630
+      "start_s": 120.9,
+      "start_frame": 3627,
+      "duration_frames": 1005
     },
     {
       "id": "07_escala",
-      "chapter": "07 · Futuro do CAR no Brasil e no Mundo",
-      "title": "Código Aberto, Gratuito e Pronto para Escalar",
-      "text": "Todo o projeto é cem por cento código aberto e gratuito, sem licenças caras e sem dependência de fornecedor. Essa mesma arquitetura leve escala de dois estados para todos os oito milhões de imóveis do Brasil e leva o Cadastro Ambiental Rural a outros países tropicais como Bem Público Digital. Na aceleração, queremos integrar esse motor direto à plataforma oficial do governo, transformando dados ambientais em velocidade, transparência e desenvolvimento sustentável.",
+      "chapter": "07 · Bem Público Digital Pronto para Escalar",
+      "title": "Código Aberto, Gratuito e Acoplável ao Governo",
+      "text": "Cem por cento código aberto e gratuito, pronto para acoplar à nuvem oficial do governo. Já no ar com os vinte e sete estados e oitocentos e quarenta milhões de hectares, o motor Zero Carga leva velocidade, transparência e privacidade ao Cadastro Ambiental Rural do Brasil e do mundo como Bem Público Digital. Teste ao vivo agora.",
       "audio_file": "audio/07_escala.mp3",
-      "duration_s": 26.14,
-      "pad_after_s": 0.4,
+      "duration_s": 18.7,
+      "pad_after_s": 0.35,
       "captions": [
         {
           "start": 0.0,
-          "end": 3.168,
-          "text": "Todo o projeto é cem por cento código aberto e gratuito,"
+          "end": 2.251,
+          "text": "Cem por cento código aberto e gratuito,"
         },
         {
-          "start": 3.168,
-          "end": 6.054,
-          "text": "sem licenças caras e sem dependência de fornecedor."
+          "start": 2.251,
+          "end": 4.964,
+          "text": "pronto para acoplar à nuvem oficial do governo."
         },
         {
-          "start": 6.054,
-          "end": 16.465,
-          "text": "Essa mesma arquitetura leve escala de dois estados para todos os oito milhões de imóveis do Brasil e leva o Cadastro Ambiental Rural a outros países tropicais como Bem Público Digital."
+          "start": 4.964,
+          "end": 9.639,
+          "text": "Já no ar com os vinte e sete estados e oitocentos e quarenta milhões de hectares,"
         },
         {
-          "start": 16.465,
-          "end": 17.257,
-          "text": "Na aceleração,"
+          "start": 9.639,
+          "end": 11.659,
+          "text": "o motor Zero Carga leva velocidade,"
         },
         {
-          "start": 17.257,
-          "end": 21.104,
-          "text": "queremos integrar esse motor direto à plataforma oficial do governo,"
+          "start": 11.659,
+          "end": 17.546,
+          "text": "transparência e privacidade ao Cadastro Ambiental Rural do Brasil e do mundo como Bem Público Digital."
         },
         {
-          "start": 21.104,
-          "end": 23.65,
-          "text": "transformando dados ambientais em velocidade,"
-        },
-        {
-          "start": 23.65,
-          "end": 26.14,
-          "text": "transparência e desenvolvimento sustentável."
+          "start": 17.546,
+          "end": 18.7,
+          "text": "Teste ao vivo agora."
         }
       ],
-      "start_s": 137.11,
-      "start_frame": 4113,
-      "duration_frames": 796
+      "start_s": 154.39,
+      "start_frame": 4632,
+      "duration_frames": 572
     }
   ]
 }

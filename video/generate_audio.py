@@ -1,6 +1,6 @@
-"""Gera narração v2 em português brasileiro natural, clara, persuasiva e 100% livre
+"""Gera narração v3 em português brasileiro natural, clara, persuasiva e 100% livre
 de sopa de siglas ou palavras inglesas mal pronunciadas, com legendas pontuadas
-e trilha ambiente suave.
+e trilha ambiente suave (escala nacional: 27 UFs · 8,45M imóveis · 840M ha).
 """
 
 from __future__ import annotations
@@ -23,91 +23,94 @@ AUDIO_DIR = BASE / "assets" / "audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 VOICE = "pt-BR-AntonioNeural"
-RATE = "+13%"
+RATE = "+15%"
 FPS = 30
 
-# Cada cena traz texto 100% português fluido, foco no valor real, zero siglas mal pronunciadas
+# Texto 100% português fluido, enxuto (~165s), zero siglas/termos ingleses mal pronunciados
 SCENES: list[dict[str, str]] = [
     {
         "id": "01_dor",
-        "chapter": "01 · O Problema na Vida Real",
-        "title": "Por que acessar o CAR hoje trava o Brasil",
+        "chapter": "01 · O Desafio em Escala Nacional",
+        "title": "8,45 Milhões de Imóveis que Travam no Acesso",
         "text": (
-            "O Cadastro Ambiental Rural reúne mais de oito milhões de imóveis e sustenta o crédito rural, "
-            "a fiscalização e o combate ao desmatamento no Brasil. "
-            "Só que hoje, se um pesquisador, um fiscal ou um banco precisa verificar uma única fazenda ou um município, "
-            "o sistema obriga a baixar o estado inteiro. "
-            "São arquivos gigantes e demorados que derrubam os servidores do governo e atrasam o crédito verde no campo."
+            "O Cadastro Ambiental Rural reúne oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados — "
+            "oitocentos e quarenta milhões de hectares vitais para o crédito rural e a fiscalização. "
+            "Mas hoje, consultar uma única fazenda ainda trava pesquisadores, fiscais e bancos."
         ),
     },
     {
-        "id": "02_arquitetura",
-        "chapter": "02 · A Solução na Prática",
-        "title": "Só o dado que você precisa, em milissegundos",
+        "id": "02_diferencial",
+        "chapter": "02 · O Salto Frente ao que Já Existe",
+        "title": "O que o Governo Já Tem vs. Motor Zero Carga",
         "text": (
-            "A nossa solução, o motor Zero Carga do Cadastro Ambiental Rural, resolve esse gargalo na raiz. "
-            "Em vez de criar um sistema paralelo, conectamos direto ao armazenamento em nuvem que o governo já utiliza "
-            "e organizamos o mapa em blocos leves por região. "
-            "Assim, cada consulta devolve apenas os poucos kilobytes daquela área exata em milissegundos, "
-            "aliviando mais de noventa e nove por cento da carga nos servidores centrais."
+            "O governo já possui duas frentes: uma integração fechada para órgãos públicos conveniados, "
+            "com burocracia e consulta de um imóvel por vez; "
+            "e um portal público de pacotes por estado ou município, sem filtros antes de baixar, "
+            "carregando arquivos gigantes na memória e pressionando o servidor de mapas. "
+            "Nosso diferencial acopla direto à nuvem que o governo já usa: "
+            "organizamos todos os oito vírgula quarenta e cinco milhões de imóveis dos vinte e sete estados em blocos leves com zoom automático, "
+            "filtros por data, porte e sobreposição antes de baixar, "
+            "verificação bancária em lote sem expor CPF e link direto de auditoria oficial."
         ),
     },
     {
         "id": "03_demo_mapa",
-        "chapter": "03 · Veja Funcionando Agora",
-        "title": "38.649 Imóveis Reais no Mapa Interativo",
+        "chapter": "03 · Navegação Real no Mapa do Brasil",
+        "title": "27 Estados, Zoom Suave, Satélite e Origem Oficial",
         "text": (
-            "Isso não é só uma ideia: já está rodando agora com trinta e oito mil seiscentos e quarenta e nove imóveis reais "
-            "no Distrito Federal e no Amapá — mais de oito milhões de hectares entre Cerrado e Amazônia Legal. "
-            "Qualquer pessoa filtra antes de baixar por estado, município, porte ou sobreposição, "
-            "vê cada propriedade no mapa instantaneamente e exporta só o recorte que precisa em planilha ou mapa."
+            "Veja ao vivo na escala do Brasil inteiro. "
+            "Vinte e sete bolhas proporcionais reúnem os oito vírgula quarenta e cinco milhões de imóveis reais. "
+            "Ao clicar em Mato Grosso, com duzentos e dezessete mil imóveis, o mapa dá zoom suave e desenha centenas de polígonos reais. "
+            "Trocamos para satélite e abrimos o inspetor lateral: "
+            "lá estão a nota de crédito verde, o código anônimo sem CPF e o link oficial de auditoria."
         ),
     },
     {
-        "id": "04_demo_esg",
-        "chapter": "04 · Crédito Verde & Privacidade",
-        "title": "Análise Bancária Segura sem Expor CPF",
+        "id": "04_demo_credito",
+        "chapter": "04 · Filtros por Data & Crédito Verde",
+        "title": "Recorte Instantâneo e Carteira Bancária sem CPF",
         "text": (
-            "Para destravar o crédito rural sustentável com privacidade total, criamos um verificador instantâneo "
-            "inspirado em padrões da Organização das Nações Unidas. "
-            "Bancos e cooperativas analisam dezenas de imóveis de uma vez usando um código anônimo "
-            "que comprova regularidade sem nunca expor o CPF nem os dados pessoais do produtor. "
-            "O sistema ainda detecta sobreposições entre vizinhos e destaca mais de nove mil pequenas propriedades prontas para crédito verde."
+            "Um clique no filtro desde dois mil e vinte e quatro recorta o mapa em milissegundos antes de baixar qualquer arquivo. "
+            "Na aba de crédito verde, bancos validam cinco imóveis reais de uma vez — da nota A, pronta para crédito, à nota D, bloqueada — "
+            "com código anônimo dentro da Lei Geral de Proteção de Dados. "
+            "Clicando em ver no mapa, a câmera voa direto para a fazenda."
         ),
     },
     {
-        "id": "05_demo_intel",
-        "chapter": "05 · Gestão Pública & Simplicidade",
-        "title": "Raio-X da Fila + Perguntas em Português",
+        "id": "05_demo_gargalos",
+        "chapter": "05 · Gargalos do CAR & Corrida ao Vivo",
+        "title": "Painel do Gestor Público + Simulação de Velocidade",
         "text": (
-            "Para os gestores do Ministério da Gestão e do Serviço Florestal Brasileiro, "
-            "nosso painel mostra exatamente onde a regularização trava: "
-            "oitenta e três por cento são agricultura familiar, esperando quase sete anos na fila. "
-            "E para quem não domina mapas, basta digitar uma pergunta em português simples — como numa conversa — "
-            "e o sistema responde na hora, sem nenhum custo de inteligência artificial paga."
+            "Para o Ministério da Gestão e o Serviço Florestal Brasileiro, o painel de gargalos mostra o retrato real: "
+            "oito milhões quatrocentos e cinquenta e três mil imóveis, seis vírgula vinte e sete milhões na fila há sete vírgula oitenta e nove anos em média, "
+            "mais de noventa e três por cento agricultura familiar. "
+            "E na simulação ao vivo, enquanto o fluxo atual trava em dois vírgula dezesseis gigabytes e trinta minutos, "
+            "o motor Zero Carga entrega cento e quinze kilobytes em zero vírgula dois segundos."
         ),
     },
     {
         "id": "06_benchmarks",
-        "chapter": "06 · Resultados Comprovados",
-        "title": "De 33 Segundos para 32 Milissegundos",
+        "chapter": "06 · Resultados na Escala Brasil",
+        "title": "Quase 8.000× Mais Rápido · Todo o Brasil em 3,4 GB",
         "text": (
-            "Os testes reais provam o salto: uma consulta que exigia baixar trinta e nove megabytes em trinta e três segundos "
-            "caiu para oito kilobytes em trinta e dois milissegundos — noventa e nove vírgula noventa e oito por cento menos tráfego "
-            "e mais de mil vezes mais velocidade. "
-            "Um lote bancário de cinquenta imóveis é validado em apenas vinte milissegundos, mesmo sob dezenas de acessos simultâneos."
+            "Os testes nos vinte e sete estados provam o salto. "
+            "Em Minas Gerais, uma consulta caiu de dois gigabytes e trinta minutos "
+            "para cento e quinze kilobytes em duzentos e trinta e dois milissegundos — "
+            "noventa e nove vírgula noventa e nove por cento menos tráfego, quase oito mil vezes mais rápido. "
+            "Busca por ponto em Mato Grosso: sessenta e um milissegundos, cinco mil e quinhentas vezes mais rápida. "
+            "Carteira de cinquenta fazendas: duzentos e quarenta milissegundos, nove mil e duzentas vezes mais rápida, zero CPFs expostos. "
+            "Todo o Brasil em apenas três vírgula quatro gigabytes."
         ),
     },
     {
         "id": "07_escala",
-        "chapter": "07 · Futuro do CAR no Brasil e no Mundo",
-        "title": "Código Aberto, Gratuito e Pronto para Escalar",
+        "chapter": "07 · Bem Público Digital Pronto para Escalar",
+        "title": "Código Aberto, Gratuito e Acoplável ao Governo",
         "text": (
-            "Todo o projeto é cem por cento código aberto e gratuito, sem licenças caras e sem dependência de fornecedor. "
-            "Essa mesma arquitetura leve escala de dois estados para todos os oito milhões de imóveis do Brasil "
-            "e leva o Cadastro Ambiental Rural a outros países tropicais como Bem Público Digital. "
-            "Na aceleração, queremos integrar esse motor direto à plataforma oficial do governo, "
-            "transformando dados ambientais em velocidade, transparência e desenvolvimento sustentável."
+            "Cem por cento código aberto e gratuito, pronto para acoplar à nuvem oficial do governo. "
+            "Já no ar com os vinte e sete estados e oitocentos e quarenta milhões de hectares, "
+            "o motor Zero Carga leva velocidade, transparência e privacidade ao Cadastro Ambiental Rural do Brasil e do mundo como Bem Público Digital. "
+            "Teste ao vivo agora."
         ),
     },
 ]
@@ -157,7 +160,7 @@ async def synth_scene(scene: dict[str, str]) -> dict[str, Any]:
         **scene,
         "audio_file": f"audio/{scene['id']}.mp3",
         "duration_s": round(dur, 3),
-        "pad_after_s": 0.4,
+        "pad_after_s": 0.35,
         "captions": captions,
     }
 
@@ -223,9 +226,11 @@ async def main() -> None:
 
     total_s = round(cursor_s + 0.5, 2)
     total_frames = int(round(total_s * FPS))
-    print(f"\nDuração total do vídeo v2: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
+    print(f"\nDuração total do vídeo v3: {total_s:.2f}s ({total_s/60:.2f} min) = {total_frames} frames @ {FPS}fps")
     if total_s >= 179.0:
         raise RuntimeError(f"ALERTA: vídeo passou de 3min ({total_s:.2f}s)!")
+    if total_s < 155.0 or total_s > 175.0:
+        print(f"AVISO: alvo é 155s..175s, atual = {total_s:.2f}s")
 
     bgm_path = AUDIO_DIR / "bgm.wav"
     generate_ambient_bgm(total_s, bgm_path)
@@ -242,7 +247,7 @@ async def main() -> None:
     (BASE / "assets" / "timeline.json").write_text(
         json.dumps(timeline, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print("timeline.json v2 salvo com sucesso!")
+    print("timeline.json v3 salvo com sucesso!")
 
 
 if __name__ == "__main__":

@@ -11,27 +11,27 @@ import {
 import timeline from "../public/timeline.json";
 import {
   Scene01Dor,
-  Scene02Arquitetura,
+  Scene02Diferencial,
   Scene03DemoMapa,
-  Scene04DemoESG,
-  Scene05DemoIntel,
+  Scene04DemoCredito,
+  Scene05DemoGargalos,
   Scene06Benchmarks,
   Scene07Escala,
 } from "./scenes";
 
 const SCENE_MAP: Record<string, React.FC> = {
   "01_dor": Scene01Dor,
-  "02_arquitetura": Scene02Arquitetura,
+  "02_diferencial": Scene02Diferencial,
   "03_demo_mapa": Scene03DemoMapa,
-  "04_demo_esg": Scene04DemoESG,
-  "05_demo_intel": Scene05DemoIntel,
+  "04_demo_credito": Scene04DemoCredito,
+  "05_demo_gargalos": Scene05DemoGargalos,
   "06_benchmarks": Scene06Benchmarks,
   "07_escala": Scene07Escala,
 };
 
 export const CarZeroLoadVideo: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps } = useVideoConfig();
   const curSec = frame / fps;
 
   // Cena ativa para HUD + Legendas
@@ -42,7 +42,7 @@ export const CarZeroLoadVideo: React.FC = () => {
 
   const localSec = Math.max(0, curSec - activeScene.start_s);
   const activeCaption = activeScene.captions.find(
-    (c) => localSec >= c.start - 0.05 && localSec <= c.end + 0.25
+    (c) => localSec >= c.start - 0.05 && localSec <= c.end + 0.22
   );
 
   const fmtTime = (sec: number) => {
@@ -70,7 +70,7 @@ export const CarZeroLoadVideo: React.FC = () => {
       />
 
       {/* Trilha sonora ambiente ducked */}
-      <Audio src={staticFile(timeline.bgm_file)} volume={0.55} />
+      <Audio src={staticFile(timeline.bgm_file)} volume={0.52} />
 
       {/* Cenas + narração neural sincronizada */}
       {timeline.scenes.map((scene) => {
@@ -93,7 +93,7 @@ export const CarZeroLoadVideo: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: 24,
+          top: 18,
           left: 64,
           right: 64,
           display: "flex",
@@ -108,30 +108,30 @@ export const CarZeroLoadVideo: React.FC = () => {
               background: "#facc15",
               color: "#0c326f",
               fontWeight: 900,
-              fontSize: 14,
-              padding: "5px 11px",
+              fontSize: 13,
+              padding: "4px 10px",
               borderRadius: 6,
             }}
           >
             CAR DPG
           </div>
-          <span style={{ color: "#fff", fontWeight: 800, fontSize: 18 }}>
+          <span style={{ color: "#fff", fontWeight: 800, fontSize: 17 }}>
             CAR-ZeroLoad
           </span>
-          <span style={{ color: "#94a3b8", fontSize: 15 }}>
-            · InovaCAR Desafio 3
+          <span style={{ color: "#94a3b8", fontSize: 14 }}>
+            · 27 UFs · 8,45M Imóveis · InovaCAR Desafio 3
           </span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div
             style={{
-              background: "rgba(15,23,42,0.78)",
-              border: "1px solid rgba(56,189,248,0.4)",
+              background: "rgba(15,23,42,0.82)",
+              border: "1px solid rgba(56,189,248,0.42)",
               color: "#e0f2fe",
-              padding: "6px 16px",
+              padding: "5px 15px",
               borderRadius: 999,
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 700,
             }}
           >
@@ -141,7 +141,7 @@ export const CarZeroLoadVideo: React.FC = () => {
             style={{
               color: "#94a3b8",
               fontFamily: "monospace",
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 700,
             }}
           >
@@ -155,9 +155,9 @@ export const CarZeroLoadVideo: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            bottom: 42,
-            left: 140,
-            right: 140,
+            bottom: 26,
+            left: 110,
+            right: 110,
             display: "flex",
             justifyContent: "center",
             zIndex: 30,
@@ -165,17 +165,17 @@ export const CarZeroLoadVideo: React.FC = () => {
         >
           <div
             style={{
-              background: "rgba(4, 10, 22, 0.86)",
-              border: "1px solid rgba(148,163,184,0.28)",
+              background: "rgba(4, 10, 22, 0.88)",
+              border: "1px solid rgba(148,163,184,0.3)",
               color: "#f8fafc",
-              fontSize: 24,
+              fontSize: 22,
               fontWeight: 600,
-              padding: "12px 26px",
-              borderRadius: 12,
+              padding: "10px 24px",
+              borderRadius: 11,
               textAlign: "center",
-              lineHeight: 1.35,
-              maxWidth: 1480,
-              boxShadow: "0 10px 30px rgba(0,0,0,0.45)",
+              lineHeight: 1.32,
+              maxWidth: 1520,
+              boxShadow: "0 10px 28px rgba(0,0,0,0.48)",
             }}
           >
             {activeCaption.text}
@@ -187,7 +187,7 @@ export const CarZeroLoadVideo: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          bottom: 12,
+          bottom: 10,
           left: 64,
           right: 64,
           display: "flex",
@@ -207,7 +207,7 @@ export const CarZeroLoadVideo: React.FC = () => {
               key={s.id}
               style={{
                 flex: s.duration_frames,
-                height: 6,
+                height: 5,
                 background: "rgba(148,163,184,0.25)",
                 borderRadius: 4,
                 overflow: "hidden",
