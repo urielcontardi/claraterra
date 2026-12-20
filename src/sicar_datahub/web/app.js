@@ -17,6 +17,8 @@ function clusterBarColor(c, idx) {
   return CLUSTER_COLORS[idx % CLUSTER_COLORS.length];
 }
 
+const SCREENING_LABELS = { A: "Triagem inicial", B: "Acompanhar cadastro", C: "Revisão cadastral recomendada", D: "Atenção cadastral prioritária" };
+
 function shortStageLabel(stage) {
   const s = String(stage || "").trim();
   const low = s.toLowerCase();
@@ -46,6 +48,8 @@ const FILTER_FIELD_IDS = [
   "f-overlap",
   "f-municipio",
   "f-max-mf",
+  "f-iru-small",
+  "f-condicao",
   "f-updated-since",
   "f-updated-before",
 ];
@@ -139,10 +143,10 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
-// 5 imóveis REAIS selecionados para demonstrar toda a escala (Aprovado A -> Bloqueado D)
+// 5 imóveis REAIS selecionados para demonstrar toda a escala (notas A a D)
 const DIVERSE_BANK_SAMPLE = [
   "DF-5300108-55C4AFA04B744596A6DAABCF647B5A98", // Nota A · Brasília/DF · 4.402 ha · 0% sobreposição
-  "AP-1600808-582A020EF4C742E7907C0200B3434C3D", // Nota A · Vitória do Jari/AP · 48,7 ha (Agricultura Familiar) · 0% sobreposição
+  "AP-1600808-582A020EF4C742E7907C0200B3434C3D", // Nota A · Vitória do Jari/AP · 48,7 ha · 0% sobreposição
   "AP-1600279-01AD45C84E654381AF23CDFCE14A58AC", // Nota B · Laranjal do Jari/AP · 14,8% sobreposição moderada
   "DF-5300108-537ECEE37414455495659C1C3CE2316D", // Nota C · Brasília/DF · 83,3 ha · 100% sobreposição crítica
   "AP-1600808-18F80A5FB9EF41DD8559DE49F7E44579", // Nota D · Vitória do Jari/AP · 363,8 ha · Cancelado por duplicidade
@@ -164,21 +168,22 @@ async function initNationalMetadata() {
       fetch("/api/v1/telemetry").then((r) => r.json()),
       fetch("/api/v1/timeline").then((r) => r.json()),
     ]);
-    const ufs = tel.ufs_loaded || ["DF", "AP"];
+    const ufs = tel.ufs_loaded || [];
     const total = tl.kpis?.total_imoveis || 0;
     const scaleEl = document.getElementById("brand-scale");
-    if (scaleEl) scaleEl.textContent = `${fmtInt(total)} imóveis reais · ${ufs.length} UFs`;
+    if (scaleEl) scaleEl.textContent = `${fmtInt(total)} registros no snapshot · ${ufs.length} UFs`;
     const cTitle = document.getElementById("credit-scale-title");
-    if (cTitle) cTitle.textContent = `Panorama de ${fmtInt(total)} imóveis reais (${ufs.length} UFs)`;
+    if (cTitle) cTitle.textContent = `Panorama de ${fmtInt(total)} registros no snapshot (${ufs.length} UFs)`;
 
     const fUf = document.getElementById("f-uf");
     const tlUf = document.getElementById("tl-uf");
     const optsHtml = ufs
       .map((u) => `<option value="${u}">${u} — ${UF_NAMES[u] || u}</option>`)
       .join("");
+    const selectedUf = fUf.value;
     fUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
     tlUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
-    fUf.value = "";
+    fUf.value = ufs.includes(selectedUf) ? selectedUf : "";
   } catch (_) {}
 }
 let map, canvasRenderer, clusterLayer, geoLayer, highlightLayer, cleanTiles, satTiles;
@@ -192,6 +197,8 @@ let suppressResetTimer = null;
 let pendingImmediateViewportLoad = false;
 let pendingFlyFallbackTimer = null;
 let activeMapFetchController = null;
+let appliedMapResult = null;
+let pendingViewportFilters = null;
 
 const AUTO_POLYGON_ZOOM = 9;
 const MAX_MAP_POLYGONS = 600;
@@ -280,19 +287,17 @@ function initMap() {
       pendingImmediateViewportLoad = false;
       if (pendingFlyFallbackTimer) clearTimeout(pendingFlyFallbackTimer);
       if (moveEndTimer) clearTimeout(moveEndTimer);
-      runMapSearch(true, { fitBounds: false, allowClusters: false });
+      runMapSearch(true, { filters: pendingViewportFilters || appliedMapResult?.filters || new URLSearchParams() });
       return;
     }
 
     if (moveEndTimer) clearTimeout(moveEndTimer);
     moveEndTimer = setTimeout(() => {
-      const zoom = map.getZoom();
-      const uf = document.getElementById("f-uf").value.trim();
-      const muni = document.getElementById("f-municipio").value.trim();
-      if (zoom >= AUTO_POLYGON_ZOOM) {
-        runMapSearch(true, { fitBounds: false, allowClusters: false });
-      } else if (uf === "" && muni === "") {
-        loadNationalClusters({ fitBrazil: false });
+      const filters = appliedMapResult?.filters || new URLSearchParams();
+      if (map.getZoom() >= AUTO_POLYGON_ZOOM) {
+        runMapSearch(true, { filters });
+      } else if (!filters.has("uf") && !filters.has("municipio") && !filters.has("cod_municipio_ibge")) {
+        loadNationalClusters({ filters });
       }
     }, 350);
   });
@@ -358,7 +363,7 @@ function renderNationalClusters(clusters) {
     marker.bindTooltip(
       `<strong>${UF_NAMES[c.uf] || c.uf} (${c.uf})</strong><br/>
        <strong>${fmtInt(c.total_imoveis)}</strong> imóveis · ${fmtNum(c.area_total_ha / 1e6, 1)}M ha<br/>
-       Nota ESG média: <strong>${fmtNum(c.avg_esg_score, 1)}</strong> · Sobreposição: ${fmtNum(c.overlap_pct, 1)}%<br/>
+       Média da pontuação legada: <strong>${fmtNum(c.avg_esg_score, 1)}</strong> · Sobreposição: ${fmtNum(c.overlap_pct, 1)}%<br/>
        <span style="color:#86efac">Clique para dar zoom e ver polígonos reais →</span>`,
       {
         direction: "top",
@@ -374,56 +379,78 @@ function renderNationalClusters(clusters) {
   setLegendTip("Clique em um estado ou dê zoom (≥ 9)");
 }
 
-async function loadNationalClusters({ fitBrazil = false } = {}) {
-  const params = new URLSearchParams();
-  const clusterFields = {
-    status_imovel: "f-status",
-    esg_grade: "f-esg",
-    has_overlap: "f-overlap",
-    max_mf: "f-max-mf",
-    updated_since: "f-updated-since",
-    updated_before: "f-updated-before",
-  };
-  Object.entries(clusterFields).forEach(([k, id]) => {
-    const el = document.getElementById(id);
-    if (el && el.value.trim() !== "") params.set(k, el.value.trim());
-  });
+function beginMapRequest() {
+  activeMapFetchController?.abort();
+  clearTimeout(moveEndTimer);
+  clearTimeout(pendingFlyFallbackTimer);
+  pendingImmediateViewportLoad = false;
+  pendingViewportFilters = null;
+  activeMapFetchController = new AbortController();
+  return activeMapFetchController;
+}
 
+function rememberMapResult(filters, params, items, sample = false) {
+  const download = new URLSearchParams(params);
+  download.delete("include_geometry");
+  download.delete("simplify");
+  appliedMapResult = { filters, download };
+  document.querySelectorAll("[data-export]").forEach((btn) => {
+    btn.disabled = items.length === 0;
+  });
+  document.getElementById("export-scope").textContent = items.length
+    ? sample ? `Baixar a amostra da visão geral (${fmtInt(items.length)}):`
+      : `Baixar o último recorte exibido (${fmtInt(items.length)}):`
+    : "Não há registros para baixar.";
+}
+
+function bindExportButtons() {
+  document.querySelectorAll("[data-export]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled || !appliedMapResult) return;
+      const params = new URLSearchParams(appliedMapResult.download);
+      params.set("format", btn.dataset.export);
+      window.location.href = `/api/v1/export?${params.toString()}`;
+    });
+  });
+}
+
+async function loadNationalClusters({ fitBrazil = false, filters = getFilterParams() } = {}) {
+  const controller = beginMapRequest();
   const metricsEl = document.getElementById("map-metrics");
-  const qs = params.toString();
-  const resp = await fetch(`/api/v1/map/clusters${qs ? `?${qs}` : ""}`);
-  if (!resp.ok) return;
-  const data = await resp.json();
+  const sampleParams = new URLSearchParams(filters);
+  sampleParams.set("include_geometry", "false");
+  sampleParams.set("limit", "30");
+  let data, sample;
+  try {
+    const [clustersResp, sampleResp] = await Promise.all([
+      fetch(`/api/v1/map/clusters?${filters.toString()}`, { signal: controller.signal }),
+      fetch(`/api/v1/imoveis?${sampleParams.toString()}`, { signal: controller.signal }),
+    ]);
+    if (!clustersResp.ok || !sampleResp.ok) throw new Error("Falha na visão geral.");
+    [data, sample] = await Promise.all([clustersResp.json(), sampleResp.json()]);
+  } catch (_) {
+    if (!controller.signal.aborted) metricsEl.textContent = "Não foi possível atualizar a visão geral.";
+    return;
+  }
+  if (controller.signal.aborted) return;
 
   lastClusters = data.clusters || [];
-  if (!qs) {
+  if (!filters.toString()) {
     stateClustersMap = {};
-    lastClusters.forEach((c) => {
-      stateClustersMap[c.uf] = c;
-    });
+    lastClusters.forEach((c) => { stateClustersMap[c.uf] = c; });
   }
+  lastItems = [];
   updateNavTelemetry(data.telemetry);
   renderNationalClusters(lastClusters);
   if (fitBrazil) fitBrazilView();
 
-  const tel = data.telemetry || {};
-  const latLabel = Number(tel.latency_ms || 0) < 0.1 ? "< 0,1 ms" : `${fmtNum(tel.latency_ms, 1)} ms`;
   metricsEl.innerHTML = `
-    <strong>${fmtInt(data.total_imoveis)} imóveis reais em ${data.total_ufs} UFs</strong> (visão nacional)<br/>
-    Respondido em <strong>${latLabel}</strong> · clique em uma bolha ou dê zoom (≥ 9) para ver polígonos reais
+    <strong>${fmtInt(data.total_imoveis)} registros em ${data.total_ufs} UFs</strong> (visão geral do snapshot)<br/>
+    Clique em uma bolha ou dê zoom (≥ 9) para ver polígonos
   `;
-
-  // Mantém a tabela inferior populada com uma amostra leve (sem geometria)
-  try {
-    const sampleParams = new URLSearchParams(params);
-    sampleParams.set("include_geometry", "false");
-    sampleParams.set("limit", "30");
-    const sResp = await fetch(`/api/v1/imoveis?${sampleParams.toString()}`);
-    if (sResp.ok) {
-      const sData = await sResp.json();
-      renderTable(sData.items || [], data.total_imoveis);
-    }
-  } catch (_) {}
+  const items = sample.items || [];
+  renderTable(items, sample.total_matched);
+  rememberMapResult(filters, sampleParams, items, true);
 }
 
 function zoomIntoState(ufCode) {
@@ -436,19 +463,20 @@ function zoomIntoState(ufCode) {
   updateActiveFilterBadge();
 
   const c = stateClustersMap[ufCode];
-  clusterLayer.clearLayers();
+  const filters = getFilterParams();
 
   if (c && map) {
     const metricsEl = document.getElementById("map-metrics");
     metricsEl.textContent = `Voando para ${UF_NAMES[ufCode] || ufCode} (${fmtInt(c.total_imoveis)} imóveis)...`;
+    beginMapRequest();
     pendingImmediateViewportLoad = true;
-    if (pendingFlyFallbackTimer) clearTimeout(pendingFlyFallbackTimer);
+    pendingViewportFilters = filters;
     const targetZoom = ufCode === "AM" ? 9 : 10;
     map.flyTo([c.centroid_lat, c.centroid_lon], targetZoom, { duration: 0.85 });
     pendingFlyFallbackTimer = setTimeout(() => {
       if (pendingImmediateViewportLoad) {
         pendingImmediateViewportLoad = false;
-        runMapSearch(true, { fitBounds: false, allowClusters: false });
+        runMapSearch(true, { filters });
       }
     }, 1200);
   } else {
@@ -468,7 +496,7 @@ function featureColor(item, mode) {
   return ESG_COLORS[item.esg_grade] || "#475569";
 }
 
-function getFilterParams(useMapBbox = false) {
+function getFilterParams() {
   const params = new URLSearchParams();
   const fields = {
     uf: "f-uf",
@@ -477,21 +505,30 @@ function getFilterParams(useMapBbox = false) {
     has_overlap: "f-overlap",
     municipio: "f-municipio",
     max_mf: "f-max-mf",
+    iru_ate_4_mf: "f-iru-small",
+    condicao: "f-condicao",
     updated_since: "f-updated-since",
     updated_before: "f-updated-before",
   };
   Object.entries(fields).forEach(([k, id]) => {
     const v = document.getElementById(id).value.trim();
-    if (v !== "") params.set(k, v);
+    if (v === "") return;
+    const field = document.getElementById(id);
+    const code = k === "municipio" && field.dataset.municipioLabel === v ? field.dataset.codMunicipioIbge : "";
+    if (code) params.set("cod_municipio_ibge", code);
+    else params.set(k, v);
   });
-  if (useMapBbox && map) {
+  return params;
+}
+
+function setViewportBbox(params) {
+  if (map) {
     const b = map.getBounds();
     params.set(
       "bbox",
       `${b.getWest().toFixed(5)},${b.getSouth().toFixed(5)},${b.getEast().toFixed(5)},${b.getNorth().toFixed(5)}`
     );
   }
-  return params;
 }
 
 function updateNavTelemetry(tel) {
@@ -500,27 +537,19 @@ function updateNavTelemetry(tel) {
     const lat = Number(tel.latency_ms);
     document.getElementById("nav-speed").textContent = lat < 0.1 ? "< 0,1 ms" : `${fmtNum(lat, 1)} ms`;
   }
-  if (tel.bandwidth_reduction_pct != null) {
-    const pct = Math.min(99.99, Number(tel.bandwidth_reduction_pct));
-    document.getElementById("nav-saved").textContent = `-${fmtNum(pct, 2)}% tráfego`;
-  }
 }
 
 async function runMapSearch(useMapBbox = false, options = {}) {
-  const { fitBounds = !useMapBbox, allowClusters = !useMapBbox } = options;
-  const ufVal = document.getElementById("f-uf").value.trim();
-  const muniVal = document.getElementById("f-municipio").value.trim();
+  const { fitBounds = !useMapBbox, allowClusters = !useMapBbox, filters = getFilterParams() } = options;
 
-  if (allowClusters && !useMapBbox && ufVal === "" && muniVal === "" && map && map.getZoom() < AUTO_POLYGON_ZOOM) {
-    return loadNationalClusters({ fitBrazil: false });
+  if (allowClusters && !useMapBbox && !filters.has("uf") && !filters.has("municipio") &&
+      !filters.has("cod_municipio_ibge") && map && map.getZoom() < AUTO_POLYGON_ZOOM) {
+    return loadNationalClusters({ filters });
   }
 
-  if (activeMapFetchController) {
-    activeMapFetchController.abort();
-  }
-  activeMapFetchController = new AbortController();
-
-  const params = getFilterParams(useMapBbox);
+  const controller = beginMapRequest();
+  const params = new URLSearchParams(filters);
+  if (useMapBbox) setViewportBbox(params);
   params.set("include_geometry", "true");
   params.set("simplify", "true");
   params.set("limit", String(MAX_MAP_POLYGONS));
@@ -533,33 +562,34 @@ async function runMapSearch(useMapBbox = false, options = {}) {
   let data;
   try {
     const resp = await fetch(`/api/v1/imoveis?${params.toString()}`, {
-      signal: activeMapFetchController.signal,
+      signal: controller.signal,
     });
-    if (!resp.ok) return;
+    if (!resp.ok) throw new Error("Falha na consulta.");
     data = await resp.json();
-  } catch (err) {
-    if (err && err.name === "AbortError") return;
+  } catch (_) {
+    if (controller.signal.aborted) return;
     metricsEl.textContent = "Não foi possível carregar os polígonos agora.";
     return;
   }
 
+  if (controller.signal.aborted) return;
   lastItems = data.items || [];
   updateNavTelemetry(data.telemetry);
 
   const tel = data.telemetry || {};
-  const scopeLabel = useMapBbox ? "imóveis na tela" : "imóveis encontrados";
+  const scopeLabel = useMapBbox ? "registros no recorte do mapa" : "registros encontrados";
   const moreHint =
     data.total_matched > data.returned
       ? ` (exibindo ${fmtInt(data.returned)} — aproxime para detalhar)`
       : ` (exibindo todos os ${fmtInt(data.returned)} polígonos)`;
   metricsEl.innerHTML = `
     <strong>${fmtInt(data.total_matched)} ${scopeLabel}</strong>${moreHint}<br/>
-    Respondido em <strong>${fmtNum(tel.latency_ms, 1)} ms</strong> · trafegou <strong>${fmtBytes(tel.bytes_served)}</strong>
-    em vez de ${fmtBytes(tel.traditional_wfs_bytes)} (<strong>-${fmtNum(tel.bandwidth_reduction_pct, 2)}%</strong>)
+    Motor: <strong>${fmtNum(tel.latency_ms, 1)} ms</strong> · corpo dos dados estimado: <strong>${fmtBytes(tel.bytes_served)}</strong>
   `;
 
   renderPolygons(lastItems, { fitBounds });
   renderTable(lastItems, data.total_matched);
+  rememberMapResult(filters, params, lastItems);
 }
 
 function renderPolygons(items, { fitBounds = true } = {}) {
@@ -577,7 +607,7 @@ function renderPolygons(items, { fitBounds = true } = {}) {
     });
     layer.on("click", () => openInspector(item.cod_imovel));
     layer.bindTooltip(
-      `<strong>${item.municipio} (${item.uf})</strong><br/>Nota Crédito: ${item.esg_grade} · ${STATUS_LABELS[item.status_imovel] || item.status_imovel}<br/>${fmtNum(item.area, 1)} ha · Sobreposição: ${fmtNum(item.overlap_pct, 1)}%`,
+      `<strong>${item.municipio} (${item.uf})</strong><br/>Nota de triagem: ${item.esg_grade} · ${STATUS_LABELS[item.status_imovel] || item.status_imovel}<br/>${fmtNum(item.area, 1)} ha · Sobreposição: ${fmtNum(item.overlap_pct, 1)}%`,
       { sticky: true }
     );
     layer.addTo(geoLayer);
@@ -606,9 +636,9 @@ function renderPolygons(items, { fitBounds = true } = {}) {
 }
 
 function renderTable(items, total) {
-  document.getElementById("table-count").textContent = `Mostrando ${items.length} de ${fmtInt(total)} propriedades — clique em qualquer linha para abrir no mapa`;
-  document.getElementById("results-tbody").innerHTML = items
-    .slice(0, 45)
+  const tableItems = items.slice(0, 45);
+  document.getElementById("table-count").textContent = `Tabela: ${tableItems.length} de ${fmtInt(total)} registros — clique em uma linha para abrir no mapa`;
+  document.getElementById("results-tbody").innerHTML = tableItems
     .map(
       (i) => `
       <tr onclick="focusProperty('${i.cod_imovel}')">
@@ -624,6 +654,54 @@ function renderTable(items, total) {
     .join("");
 }
 
+const ASSESSMENT_THEMES = {
+  ibama_embargo: "IBAMA · embargos poligonais",
+  funai_ti: "FUNAI · terras indígenas poligonais",
+  icmbio_uc: "ICMBio · unidades de conservação federais",
+  overlap_iru_iru: "CAR · IRU × IRU",
+  overlap_iru_ast_pct: "CAR · IRU × assentamentos e territórios tradicionais",
+};
+const ASSESSMENT_STATES = {
+  intersecao: "Interseção detectada",
+  sem_intersecao: "Sem interseção no recorte consultado",
+  nao_avaliado: "Não avaliado",
+};
+const ASSESSMENT_SCREENING = {
+  revisao_sugerida: "Revisão sugerida",
+  dados_insuficientes: "Dados insuficientes",
+  consulta_indicativa: "Consulta indicativa",
+};
+
+function assessmentText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function renderAssessment(assessment, compact = false) {
+  const provenance = assessment?.provenance;
+  const matched = assessment?.matched && provenance;
+  const summary = ASSESSMENT_SCREENING[assessment?.pre_triagem_status] || "Dados insuficientes";
+  const rows = Object.entries(ASSESSMENT_THEMES).map(([key, label]) => {
+    const metric = assessment?.themes?.[key];
+    const coverage = metric?.coverage === "coberto" ? "recorte coberto" : "sem cobertura";
+    const status = ASSESSMENT_STATES[metric?.status] || "Não avaliado";
+    const measured = metric?.status === "intersecao" && metric?.area_ha != null
+      ? ` · ${fmtNum(metric.area_ha, 4)} ha · ${fmtNum(metric.pct, 4)}% · ${fmtInt(metric.count)} feições` : "";
+    const source = provenance?.sources?.[key];
+    const layer = source?.layer ? `<br><small>${assessmentText(source.layer)} · ${assessmentText(source.retrieved_at_utc || "coleta não registrada")}</small>` : "";
+    return `<li><strong>${label}:</strong> ${status} (${coverage})${measured}${layer}</li>`;
+  }).join("");
+  const scope = matched
+    ? `Recorte offline de ${assessmentText(provenance.uf)} · bbox (lon/lat) ${assessmentText(provenance.bbox_crs84.join(", "))} · processado em ${assessmentText(provenance.generated_at_utc)} · área em ${assessmentText(provenance.area_crs)} · SHA-256 ${assessmentText(provenance.assessment_sha256.slice(0, 12))}…`
+    : "Não avaliado: sidecar não configurado ou sem registro aplicável ao imóvel neste recorte.";
+  return `<details class="assessment-summary" ${compact ? "" : "open"}>
+    <summary>Cruzamentos da Fase 2 · ${summary}</summary>
+    <p class="muted-sm">${scope}</p><ul>${rows}</ul>
+    <p class="muted-sm">Resultado cartográfico do recorte, não nacional. Não atesta regularidade nem elegibilidade a crédito.</p>
+  </details>`;
+}
+
 async function openInspector(cod, flyTo = false) {
   const resp = await fetch(`/api/v1/imoveis/${encodeURIComponent(cod)}`);
   if (!resp.ok) return;
@@ -632,26 +710,19 @@ async function openInspector(cod, flyTo = false) {
   document.getElementById("insp-title").textContent = `${d.municipio} (${d.uf})`;
   document.getElementById("insp-code").textContent = d.cod_imovel;
 
-  const verdict =
-    d.esg_grade === "A"
-      ? "Pronto para Crédito Verde"
-      : d.esg_grade === "B"
-      ? "Aprovado com Monitoramento"
-      : d.esg_grade === "C"
-      ? "Requer Revisão / Conciliação"
-      : "Inconformidade / Bloqueado";
+  const verdict = SCREENING_LABELS[d.esg_grade] || "Sem classificação";
 
   document.getElementById("insp-body").innerHTML = `
     <div class="insp-grade-banner grade-${d.esg_grade}">
       <div>
-        <div class="insp-grade-eyebrow">Prontidão Crédito Verde</div>
+        <div class="insp-grade-eyebrow">${d.score_scope === "heuristica_legada" ? "Nota cadastral histórica" : "Sem nota cadastral"}</div>
         <div class="insp-grade-verdict">${verdict}</div>
       </div>
-      <div class="insp-grade-badge" aria-label="Nota ${d.esg_grade}">${d.esg_grade}</div>
+      <div class="insp-grade-badge" aria-label="Nota cadastral">${d.score_scope === "heuristica_legada" ? d.esg_grade : "—"}</div>
     </div>
 
     <div class="insp-geoid-bar">
-      <span class="insp-field-label">Código Anônimo de Verificação (sem CPF)</span>
+      <span class="insp-field-label">Identificador do polígono (sem CPF)</span>
       <strong class="mono insp-geoid-val">${d.geoid}</strong>
     </div>
 
@@ -660,17 +731,17 @@ async function openInspector(cod, flyTo = false) {
       <div class="insp-kv"><span>Tipo de Imóvel</span><strong>${TIPO_LABELS[d.tipo_imovel] || d.tipo_imovel}</strong></div>
       <div class="insp-kv"><span>Área Declarada</span><strong class="mono">${fmtNum(d.area, 1)} ha</strong></div>
       <div class="insp-kv"><span>Módulos Fiscais</span><strong class="mono">${fmtNum(d.m_fiscal, 2)} MF</strong></div>
-      <div class="insp-kv"><span>Sobreposição Real</span><strong class="mono" style="color:${d.overlap_pct > 0 ? "#B91C1C" : "#166534"}">${fmtNum(d.overlap_pct, 1)}% (${d.overlap_count} viz.)</strong></div>
-      <div class="insp-kv"><span>Qualidade do Mapa</span><strong class="mono">${d.iso19157_score}/100</strong></div>
+      <div class="insp-kv"><span>Sobreposição da base CAR</span><strong class="mono" >${d.overlap_pct == null ? "Não avaliado" : `${fmtNum(d.overlap_pct, 1)}% (${d.overlap_count} viz.)`}</strong></div>
+      <div class="insp-kv"><span>Qualidade cadastral (heurística)</span><strong class="mono">${d.iso19157_score}/100</strong></div>
     </div>
 
     <div class="insp-notes">
       <div class="insp-note-row">
-        <span class="insp-field-label">Etapa atual da análise</span>
+        <span class="insp-field-label">Condição no snapshot</span>
         <strong>${d.condicao || "—"}</strong>
       </div>
       <div class="insp-note-row">
-        <span class="insp-field-label">Parecer explicável</span>
+        <span class="insp-field-label">Critérios da triagem</span>
         <p>${d.esg_reason}</p>
       </div>
       <div class="insp-note-row">
@@ -679,18 +750,20 @@ async function openInspector(cod, flyTo = false) {
       </div>
     </div>
 
-    <section class="insp-provenance" aria-label="Origem Oficial e Rastreabilidade">
+    ${renderAssessment(d.assessment)}
+
+    <section class="insp-provenance" aria-label="Fonte cadastral e rastreabilidade">
       <div class="insp-prov-head">
-        <span class="insp-prov-title">Origem Oficial &amp; Rastreabilidade</span>
+        <span class="insp-prov-title">Fonte cadastral &amp; rastreabilidade</span>
       </div>
       <div class="insp-prov-split">
         <div class="insp-prov-row">
-          <span class="prov-badge prov-official">Dado Oficial do SICAR</span>
+          <span class="prov-badge prov-official">Fonte declarada: SICAR (snapshot)</span>
           <p>Código CAR, área, situação, etapa e polígono.</p>
         </div>
         <div class="insp-prov-row">
           <span class="prov-badge prov-derived">Análise CAR-ZeroLoad</span>
-          <p>Código anônimo, sobreposição, qualidade e nota crédito verde.</p>
+          <p>GeoID, sobreposição e heurísticas de qualidade e pré-triagem.</p>
         </div>
       </div>
       <div class="insp-prov-actions">
@@ -787,8 +860,13 @@ async function runNaturalQuery(question) {
     document.getElementById("f-uf").value = f.uf || "";
     document.getElementById("f-status").value = f.status_imovel || "";
     document.getElementById("f-esg").value = f.esg_grade || "";
-    document.getElementById("f-municipio").value = f.municipio || "";
+    const municipioField = document.getElementById("f-municipio");
+    municipioField.value = f.municipio || String(f.cod_municipio_ibge || "");
+    municipioField.dataset.municipioLabel = municipioField.value;
+    municipioField.dataset.codMunicipioIbge = String(f.cod_municipio_ibge || "");
     document.getElementById("f-max-mf").value = f.max_mf ?? "";
+    document.getElementById("f-iru-small").value = f.iru_ate_4_mf ? "true" : "";
+    document.getElementById("f-condicao").value = "";
     document.getElementById("f-overlap").value =
       f.has_overlap === true ? "true" : f.has_overlap === false ? "false" : "";
     document.getElementById("f-updated-since").value = f.updated_since || "";
@@ -802,8 +880,8 @@ async function runNaturalQuery(question) {
 function applyScenario(key) {
   document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.scenario === key));
   document.getElementById("nl-banner").classList.add("hidden");
-  ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf", "f-updated-since", "f-updated-before"].forEach(
-    (id) => (document.getElementById(id).value = "")
+  FILTER_FIELD_IDS.forEach(
+    (id) => { const field = document.getElementById(id); field.value = ""; delete field.dataset.codMunicipioIbge; }
   );
   document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
 
@@ -820,8 +898,8 @@ function applyScenario(key) {
     document.getElementById("f-colorby").value = "esg_grade";
   } else if (key === "family-queue") {
     document.getElementById("f-uf").value = "DF";
-    document.getElementById("f-max-mf").value = "4";
-    document.getElementById("f-status").value = "AT";
+    document.getElementById("f-iru-small").value = "true";
+    document.getElementById("f-condicao").value = "aguardando an";
     document.getElementById("f-colorby").value = "esg_grade";
   } else if (key === "canceled") {
     document.getElementById("f-status").value = "CA";
@@ -831,7 +909,7 @@ function applyScenario(key) {
   runMapSearch(false);
 }
 
-// VIEW 2: CRÉDITO VERDE
+// VIEW 2: PRÉ-TRIAGEM CADASTRAL
 let creditLoaded = false;
 async function loadCreditView() {
   if (!creditLoaded) {
@@ -920,7 +998,7 @@ async function runEsgBatch() {
     body: JSON.stringify({ codes }),
   });
   const d = await resp.json();
-  document.getElementById("esg-latency-badge").textContent = `${d.found} imóveis · ${fmtNum(d.telemetry.latency_ms, 1)} ms · 0 CPFs`;
+  document.getElementById("esg-latency-badge").textContent = `${d.found} imóveis · ${fmtNum(d.telemetry.latency_ms, 1)} ms · sem campo de CPF`;
 
   // Ordena na mesma ordem que o usuário colou
   const byCode = Object.fromEntries(d.results.map((r) => [r.cod_imovel, r]));
@@ -934,13 +1012,14 @@ async function runEsgBatch() {
         <div class="esg-item-top">
           <div>
             <div class="esg-item-loc">${r.municipio} (${r.uf}) · <span class="mono">${fmtNum(r.area, 1)} ha</span></div>
-            <div class="esg-item-verdict">${r.credit_recommendation}</div>
+            <div class="esg-item-verdict">${SCREENING_LABELS[r.esg_grade] || "Sem classificação"}</div>
           </div>
-          <span class="pill pill-${r.esg_grade}">Nota ${r.esg_grade} · ${r.esg_score}/100</span>
+          <span class="pill pill-${r.esg_grade}">${r.score_scope === "heuristica_legada" ? `Nota histórica ${r.esg_grade} · ${r.esg_score}/100` : "Sem nota cadastral"}</span>
         </div>
         <p class="esg-item-reason">${r.esg_reason}</p>
+        ${renderAssessment(r.assessment, true)}
         <div class="esg-item-foot">
-          <div class="esg-item-meta mono">GeoID: ${r.geoid} · Sobreposição: <strong style="color:${r.overlap_pct > 0 ? "#B91C1C" : "#166534"}">${fmtNum(r.overlap_pct, 1)}%</strong></div>
+          <div class="esg-item-meta mono">GeoID: ${r.geoid} · Sobreposição da base CAR: <strong>${r.overlap_pct == null ? "Não avaliado" : fmtNum(r.overlap_pct, 1) + "%"}</strong></div>
           <div class="esg-item-actions">
             <button type="button" class="btn-map-jump" onclick="focusProperty('${r.cod_imovel}')">Ver no mapa →</button>
           </div>
@@ -959,8 +1038,8 @@ async function loadBottlenecksView() {
 
   document.getElementById("tl-kpis").innerHTML = `
     <div class="metric-card"><div class="m-lbl">Imóveis monitorados</div><div class="m-val">${fmtInt(k.total_imoveis)}</div><div class="m-sub">${fmtNum(k.area_total_ha, 0)} hectares reais</div></div>
-    <div class="metric-card accent-green"><div class="m-lbl">Agricultura familiar (≤ 4 MF)</div><div class="m-val">${fmtNum(k.small_properties_pct, 1)}%</div><div class="m-sub">${fmtInt(k.small_properties)} pequenas propriedades</div></div>
-    <div class="metric-card"><div class="m-lbl">Parados esperando análise</div><div class="m-val">${fmtInt(k.awaiting_analysis)}</div><div class="m-sub">Espera média de ${fmtNum(k.avg_age_years, 1)} anos</div></div>
+    <div class="metric-card accent-green"><div class="m-lbl">IRU · 0 &lt; MF ≤ 4</div><div class="m-val">${fmtNum(k.iru_ate_4_mf_pct, 1)}%</div><div class="m-sub">${fmtInt(k.iru_ate_4_mf)} de ${fmtInt(k.total_iru)} registros IRU</div></div>
+    <div class="metric-card"><div class="m-lbl">Parados esperando análise</div><div class="m-val">${fmtInt(k.awaiting_analysis)}</div><div class="m-sub">Pela condição informada no CAR</div></div>
     <div class="metric-card accent-crimson"><div class="m-lbl">Com sobreposição de terras</div><div class="m-val">${fmtInt(k.with_overlap)}</div><div class="m-sub">${fmtInt(k.critical_overlap)} conflitos críticos (≥ 25%)</div></div>
   `;
 
@@ -1085,31 +1164,72 @@ async function loadBottlenecksView() {
 }
 
 // VIEW 4: VELOCIDADE & GUIA
-async function loadSpeedView() {
-  const resp = await fetch("/api/v1/knowledge");
-  const d = await resp.json();
-  const scenarios = (d.benchmarks && d.benchmarks.scenarios) || [];
-
-  document.getElementById("bench-cards").innerHTML = scenarios
-    .map(
-      (s) => `
-      <div class="bench-card">
-        <h4>${s.name.replace(/^\d+\.\s*/, "")}</h4>
-        <div class="bench-big">
-          <span class="save">-${fmtNum(Math.min(99.99, Number(s.bandwidth_reduction_pct || 0)), 2)}%</span>
-          <span class="spd">${fmtNum(s.speedup_x, 0)}x mais rápido</span>
-        </div>
-        <div class="bench-bar-row">
-          <div class="bar-lbl"><span>Fluxo atual (estado inteiro)</span><span class="mono">${fmtBytes(s.traditional_bytes)} · ${fmtNum(s.traditional_ms / 1000, 1)} s</span></div>
-          <div class="bar-old"></div>
-        </div>
-        <div class="bench-bar-row">
-          <div class="bar-lbl"><span><strong>Com CAR-ZeroLoad</strong></span><span class="mono" style="color:var(--canopy);font-weight:700">${fmtBytes(s.zeroload_bytes)} · ${fmtNum(s.zeroload_ms, 1)} ms</span></div>
-          <div class="bar-new"></div>
-        </div>
-      </div>`
-    )
+function renderLocalBenchmark(report) {
+  const cards = document.getElementById("bench-cards");
+  const meta = document.getElementById("bench-meta");
+  if (report?.schema_version !== 2 || report.kind !== "local_same_snapshot" ||
+      report.status !== "measured" || !report.concurrency?.verified_equal) {
+    cards.innerHTML = "";
+    meta.textContent = "Nenhum relatório local validado disponível.";
+    return;
+  }
+  const scenarioNames = {
+    analytical_mg: "Recorte analítico · MG",
+    spatial_mt: report.assessment_bundle ? "Ponto em polígono + sidecar · recorte MT" : "Ponto em polígono · MT",
+    batch_50: "Lote cadastral · 50 imóveis / 3 UFs",
+  };
+  meta.textContent =
+    `Medição local de ${new Date(report.generated_at).toLocaleString("pt-BR")} · revisão ${report.revision.git_head.slice(0, 12)} · ${fmtInt(report.runtime.repeats)} repetições · resultados conferidos contra SQL direto.`;
+  cards.innerHTML = report.scenarios
+    .filter((x) => Object.hasOwn(scenarioNames, x.id) && x.verified_equal)
+    .map((x) => `
+      <article class="bench-card">
+        <h4>${scenarioNames[x.id]}</h4>
+        <p><strong>${fmtInt(x.returned)}</strong> registros · ${fmtBytes(x.canonical_json_bytes)} de JSON normalizado</p>
+        <div class="bench-bar-row"><div class="bar-lbl"><span>SQL direto (mediana)</span><span class="mono">${fmtNum(x.direct_sql.median_ms, 2)} ms</span></div></div>
+        <div class="bench-bar-row"><div class="bar-lbl"><span>CAR-ZeroLoad sem cache de resultado (mediana)</span><span class="mono">${fmtNum(x.engine_cold.median_ms, 2)} ms</span></div></div>
+        <p class="muted-sm">Parquet CAR local: ${fmtBytes(x.local_input_file_bytes)} em disco.</p>
+        ${report.assessment_bundle && ["spatial_mt", "batch_50"].includes(x.id)
+          ? `<p class="muted-sm">Sidecar offline: ${fmtInt(x.id === "spatial_mt" ? report.assessment_bundle.spatial_rows_matched : report.assessment_bundle.batch_rows_matched)} correspondências no recorte MT. Não mede ETL nem cobertura nacional.</p>`
+          : ""}
+      </article>`)
     .join("");
+  const { distinct_queries, workers, phases } = report.concurrency;
+  const phaseNames = {
+    direct_sql_first: "SQL direto, primeira onda",
+    direct_sql_repeat: "SQL direto, repetição sem cache de resultados",
+    engine_cold: "Motor, cache de resultados vazio",
+    engine_warm: "Motor, mesmos filtros com cache aquecido",
+  };
+  cards.insertAdjacentHTML("beforeend", `
+    <article class="bench-card">
+      <h4>${fmtInt(distinct_queries)} filtros distintos · ${fmtInt(workers)} clientes em voo</h4>
+      ${Object.entries(phaseNames).map(([key, label]) => {
+        const phase = phases[key];
+        const cache = phase.cache_hits == null ? "" : ` · ${fmtInt(phase.cache_hits)}/${fmtInt(phase.request.samples)} acertos`;
+        return `<p><strong>${label}</strong><br>
+          ${fmtNum(phase.wave_wall.median_ms, 2)} ms por onda (mediana) ·
+          ${fmtNum(phase.request.p95_ms, 2)} ms por consulta (p95)${cache}</p>`;
+      }).join("")}
+      <p class="muted-sm">“Frio” refere-se ao cache de resultados do motor, não à memória do sistema operacional.</p>
+    </article>`);
+}
+
+async function loadSpeedView() {
+  const bench = fetch("/api/v1/benchmarks", { cache: "no-store" })
+    .then((r) => r.ok ? r.json() : null)
+    .then(renderLocalBenchmark)
+    .catch(() => renderLocalBenchmark(null));
+  let d;
+  try {
+    const resp = await fetch("/api/v1/knowledge");
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    d = await resp.json();
+  } catch {
+    document.getElementById("guides-box").textContent = "Guias indisponíveis no momento.";
+    await bench;
+    return;
+  }
 
   document.getElementById("dict-list").innerHTML = d.data_dictionary
     .slice(0, 8)
@@ -1117,7 +1237,6 @@ async function loadSpeedView() {
     .join("");
 
   document.getElementById("guides-box").innerHTML = d.quick_guides
-    .slice(0, 3)
     .map((g) => `<div class="list-row"><strong>${g.title}</strong><pre>${g.snippet}</pre></div>`)
     .join("");
 
@@ -1126,175 +1245,31 @@ async function loadSpeedView() {
     .join("");
 }
 
-let simRafId = null;
-
-function setSimStep(activeNum) {
-  document.querySelectorAll("[data-sim-step]").forEach((el) => {
-    const n = Number(el.dataset.simStep);
-    el.classList.toggle("active", n === activeNum);
-    el.classList.toggle("done", n < activeNum);
-  });
-}
-
-function runInfographicSimulation() {
-  if (simRafId !== null) {
-    cancelAnimationFrame(simRafId);
-    simRafId = null;
-  }
-
-  const btn = document.getElementById("btn-sim-race");
-  const laneOld = document.getElementById("lane-old");
-  const laneNew = document.getElementById("lane-new");
-  const truck = document.getElementById("sim-truck-group");
-  const packet = document.getElementById("sim-packet-group");
-  const oldBar = document.getElementById("sim-old-bar");
-  const newBar = document.getElementById("sim-new-bar");
-  const oldStatus = document.getElementById("sim-old-status");
-  const newStatus = document.getElementById("sim-new-status");
-  const oldMetric = document.getElementById("sim-old-metric");
-  const newMetric = document.getElementById("sim-new-metric");
-  const verdict = document.getElementById("sim-verdict");
-  const rcpts = [
-    document.getElementById("sim-rcpt-1"),
-    document.getElementById("sim-rcpt-2"),
-    document.getElementById("sim-rcpt-3"),
-  ].filter(Boolean);
-
-  if (!btn || !truck || !packet) return;
-
-  btn.classList.add("is-running");
-  btn.textContent = "⏳ Simulando corrida...";
-  laneOld.classList.add("is-simulating");
-  laneOld.classList.remove("sim-stalled");
-  laneNew.classList.remove("sim-done");
-  rcpts.forEach((r) => r.classList.remove("delivered"));
-
-  truck.setAttribute("transform", "translate(0, 0)");
-  packet.setAttribute("transform", "translate(0, 0)");
-  oldBar.style.width = "1%";
-  newBar.style.width = "0%";
-  oldStatus.textContent = "Entrando na fila do GeoServer / SICAR...";
-  newStatus.textContent = "Localizando bloco exato no índice em nuvem...";
-  oldMetric.textContent = "0 MB / 2.160 MB";
-  newMetric.textContent = "0 KB · 0,0 s";
-  setSimStep(1);
-  verdict.innerHTML =
-    "<strong>Passo 1:</strong> O mesmo pedido saiu agora — consultar <strong>1 fazenda</strong> e validar Crédito Verde.";
-
-  const totalDurationMs = 6000;
-  const newFinishMs = 420;
-  const startTime = performance.now();
-  let step2Done = false;
-  let step3Done = false;
-
-  function tick(now) {
-    const elapsed = now - startTime;
-    const tNorm = Math.min(1, elapsed / totalDurationMs);
-
-    // LADO B: CAR-ZeroLoad finishes almost instantaneously (0,2s visualizados em 0,42s suaves)
-    const pNew = Math.min(1, elapsed / newFinishMs);
-    const easedNew = 1 - Math.pow(1 - pNew, 3);
-    packet.setAttribute("transform", `translate(${(easedNew * 76).toFixed(1)}, 0)`);
-    newBar.style.width = `${Math.max(4, Math.round(easedNew * 100))}%`;
-
-    if (pNew < 1) {
-      const kb = Math.round(easedNew * 115);
-      const sec = (easedNew * 0.2).toFixed(2).replace(".", ",");
-      newMetric.textContent = `${kb} KB · ${sec} s`;
-    } else if (!step2Done) {
-      step2Done = true;
-      laneNew.classList.add("sim-done");
-      newMetric.textContent = "115 KB · 0,2 s ✓";
-      newStatus.textContent = "Entregue! Pesquisador, banco (0 CPF) e gestor já receberam.";
-      rcpts.forEach((r, idx) => {
-        setTimeout(() => r.classList.add("delivered"), idx * 70);
-      });
-      setSimStep(2);
-      verdict.innerHTML =
-        "<strong>Passo 2 (0,2s):</strong> O <strong>CAR-ZeroLoad já terminou!</strong> Entregou só os <strong>115 KB</strong> da fazenda exata (sem expor CPF), enquanto o fluxo tradicional mal saiu do lugar.";
-    } else {
-      const doneAgo = ((elapsed - newFinishMs) / 1000).toFixed(1).replace(".", ",");
-      newStatus.textContent = `Concluído há ${doneAgo}s — análise já finalizada.`;
-    }
-
-    // LADO A: Fluxo Tradicional (2,16 GB / 30 min) crawls & stalls in queue
-    let truckX = 0;
-    let barPct = 1;
-    let mbDownloaded = 0;
-    if (elapsed < 700) {
-      truckX = 0;
-      barPct = 1.5;
-      mbDownloaded = 0;
-      oldStatus.textContent = "Na fila do GeoServer (servidor sobrecarregado)...";
-    } else if (elapsed < 2600) {
-      const seg = (elapsed - 700) / 1900;
-      truckX = seg * 26;
-      barPct = 1.5 + seg * 5.5;
-      mbDownloaded = Math.round(seg * 42);
-      oldStatus.textContent = "Baixando estado inteiro (milhares de fazendas extras)...";
-    } else if (elapsed < 4000) {
-      // Stalled jitter in queue
-      const jitter = Math.sin(elapsed * 0.03) * 1.4;
-      truckX = 26 + jitter;
-      barPct = 7;
-      mbDownloaded = 42;
-      laneOld.classList.add("sim-stalled");
-      oldStatus.textContent = "⚠ Travado na fila do servidor — conexão congestionada";
-    } else {
-      const seg = (elapsed - 4000) / 2000;
-      truckX = 26 + seg * 20;
-      barPct = 7 + seg * 4.5;
-      mbDownloaded = 42 + Math.round(seg * 44);
-      oldStatus.textContent = "Ainda baixando arquivo estadual gigante (~29 min restantes)...";
-    }
-
-    truck.setAttribute("transform", `translate(${truckX.toFixed(1)}, 0)`);
-    oldBar.style.width = `${barPct.toFixed(1)}%`;
-    oldMetric.textContent = `${mbDownloaded} MB / 2.160 MB`;
-
-    if (elapsed >= 2200 && !step3Done) {
-      step3Done = true;
-      setSimStep(3);
-      verdict.innerHTML =
-        "<strong>Passo 3:</strong> Você já abriu o mapa e aprovou o crédito — e o fluxo tradicional ainda baixou menos de <strong>4%</strong> dos <strong>2,16 GB</strong> do estado (faltam ~29 min).";
-    }
-
-    if (tNorm < 1) {
-      simRafId = requestAnimationFrame(tick);
-    } else {
-      simRafId = null;
-      laneOld.classList.remove("is-simulating");
-      btn.classList.remove("is-running");
-      btn.textContent = "↻ Simular diferença novamente";
-      verdict.innerHTML =
-        "<strong>Resumo da corrida:</strong> O CAR-ZeroLoad trafegou <strong>19.000× menos dados</strong> (115 KB vs 2,16 GB) e respondeu <strong>9.000× mais rápido</strong> (0,2s vs ~30 min), usando o armazenamento em nuvem que o governo já tem.";
-    }
-  }
-
-  simRafId = requestAnimationFrame(tick);
-}
-
 async function runLiveBenchmarkNow() {
   const el = document.getElementById("live-bench-result");
+  const button = document.getElementById("btn-live-bench");
   el.classList.remove("hidden");
-  el.innerHTML = "<span>Executando consulta real de imóvel + lote bancário de 5 imóveis agora...</span>";
-  const t0 = performance.now();
-  const [r1, r2] = await Promise.all([
-    fetch(`/api/v1/imoveis/${DIVERSE_BANK_SAMPLE[0]}`).then((r) => r.json()),
-    fetch("/api/v1/esg-check/batch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ codes: DIVERSE_BANK_SAMPLE }),
-    }).then((r) => r.json()),
-  ]);
-  const totalMs = performance.now() - t0;
-  el.innerHTML = `
-    <div>
-      <strong>Teste ao vivo concluído!</strong> Consulta completa do imóvel + validação bancária de 5 fazendas:
-      <strong class="mono">${fmtNum(totalMs, 0)} ms</strong> no navegador (servidor: <strong class="mono">${fmtNum(r2.telemetry.latency_ms, 1)} ms</strong>).
-    </div>
-    <span class="mono" style="color:#86efac">0 CPFs expostos · -${fmtNum(r1.telemetry.bandwidth_reduction_pct, 2)}% tráfego</span>
-  `;
+  el.textContent = "Medindo o recorte analítico de MG...";
+  button.disabled = true;
+  const started = performance.now();
+  try {
+    const response = await fetch(
+      "/api/v1/imoveis?uf=MG&cod_municipio_ibge=3101607&status_imovel=AT&max_mf=4&limit=100",
+      { cache: "no-store" },
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const body = await response.arrayBuffer();
+    const { returned, telemetry } = JSON.parse(new TextDecoder().decode(body));
+    if (!(returned > 0)) throw new Error("Recorte vazio");
+    const elapsed = performance.now() - started;
+    const cache = telemetry?.cache_hit === true ? "acerto"
+      : telemetry?.cache_hit === false ? "não encontrado" : "não informado";
+    el.textContent = `MG: ${fmtInt(returned)} registros em ${fmtNum(elapsed, 1)} ms no navegador · ${fmtBytes(body.byteLength)} no corpo recebido após descompressão · cache de resultado: ${cache}.`;
+  } catch {
+    el.textContent = "Não foi possível medir o recorte de MG nesta instalação.";
+  } finally {
+    button.disabled = false;
+  }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -1345,8 +1320,8 @@ window.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
     document.getElementById("nl-banner").classList.add("hidden");
     document.getElementById("nl-input").value = "";
-    ["f-uf", "f-status", "f-esg", "f-overlap", "f-municipio", "f-max-mf", "f-updated-since", "f-updated-before"].forEach(
-      (id) => (document.getElementById(id).value = "")
+    FILTER_FIELD_IDS.forEach(
+      (id) => { const field = document.getElementById(id); field.value = ""; delete field.dataset.codMunicipioIbge; }
     );
     updateActiveFilterBadge();
     highlightLayer.clearLayers();
@@ -1359,13 +1334,18 @@ window.addEventListener("DOMContentLoaded", () => {
     btnBrazil.addEventListener("click", () => {
       document.getElementById("f-uf").value = "";
       document.getElementById("f-municipio").value = "";
+      delete document.getElementById("f-municipio").dataset.codMunicipioIbge;
       updateActiveFilterBadge();
       highlightLayer.clearLayers();
       loadNationalClusters({ fitBrazil: true });
     });
   }
 
+  document.getElementById("f-municipio").addEventListener("input", (e) => {
+    delete e.target.dataset.codMunicipioIbge;
+  });
   document.getElementById("f-uf").addEventListener("change", (e) => {
+    delete document.getElementById("f-municipio").dataset.codMunicipioIbge;
     const val = e.target.value.trim();
     document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
     updateActiveFilterBadge();
@@ -1406,13 +1386,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (highlightLayer) highlightLayer.clearLayers();
   });
 
-  document.querySelectorAll("[data-export]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const p = getFilterParams(false);
-      p.set("format", btn.dataset.export);
-      window.location.href = `/api/v1/export?${p.toString()}`;
-    });
-  });
+  bindExportButtons();
 
   document.getElementById("btn-esg-check").addEventListener("click", runEsgBatch);
   document.getElementById("btn-esg-diverse").addEventListener("click", () => {
@@ -1426,14 +1400,10 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("tl-uf").addEventListener("change", loadBottlenecksView);
   document.getElementById("btn-live-bench").addEventListener("click", runLiveBenchmarkNow);
-  const simBtn = document.getElementById("btn-sim-race");
-  if (simBtn) simBtn.addEventListener("click", runInfographicSimulation);
-  ["sim-rcpt-1", "sim-rcpt-2", "sim-rcpt-3"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.classList.add("delivered");
-  });
 
   // Carrega metadados nacionais (27 UFs) e abre na visão nacional com bolhas proporcionais
   updateActiveFilterBadge();
-  initNationalMetadata().then(() => loadNationalClusters({ fitBrazil: true }));
+  initNationalMetadata().then(() => {
+    if (!activeMapFetchController) loadNationalClusters({ fitBrazil: true });
+  });
 });

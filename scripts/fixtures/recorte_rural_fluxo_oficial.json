@@ -1,0 +1,221 @@
+{
+  "checkout_head": "d3ad798e4829a9e25896f995a133f614b3516234",
+  "live_runner_git_blob": "84dc16f4aaf7aee32e747964132f232f97d12d0a",
+  "replay_runner_git_blob": "fb9a0dc232c472c52ef929bd2f3b0056e8a94d58",
+  "live_capture": {
+    "utc_started": "2026-12-20T03:29:52+00:00",
+    "versions": {
+      "python": "3.12.3",
+      "duckdb": "2.0.1",
+      "pyarrow": "26.0.1",
+      "shapely": "2.2.0",
+      "httpx": "0.29.0"
+    },
+    "filters": {
+      "uf": "AP",
+      "cod_municipio_ibge": 1600055,
+      "status_imovel": "AT",
+      "bbox_xy": [
+        -52.05,
+        0.87,
+        -51.93,
+        1.0
+      ],
+      "updated_since_inclusive": "2025-01-01T00:00:00Z",
+      "updated_before_inclusive": "2025-12-31T23:59:59Z",
+      "limit": 600
+    },
+    "local_package_control": {
+      "source_records": 17633,
+      "municipality_records": 348,
+      "matched": 41,
+      "copy_ms": 8.47,
+      "read_project_ms": 50.65,
+      "filter_ms": 1.0,
+      "write_csv_ms": 0.35,
+      "package": {
+        "bytes": 6762662,
+        "sha256": "5a2b56e322906ce750d1de05881ae567861a98f67d03a25d868d7edb281a0a42"
+      },
+      "ids_csv": {
+        "bytes": 1815,
+        "sha256": "b0c16af764830da844bdc245e6b92fe939027de7edb8f54fc33be1671f9a13ed"
+      }
+    },
+    "local_prototype_asgi": {
+      "engine_setup_ms_excluded": 20.88,
+      "export_asgi_response_ms": 406.73,
+      "export_native_on_disk_ms": 406.97,
+      "export_canonical_on_disk_ms": 408.15,
+      "native_csv": {
+        "bytes": 13209,
+        "sha256": "702661640120af4e7d1442cde2dae8e59df3991af9074e9537f8c750002da274"
+      },
+      "ids_csv": {
+        "bytes": 1815,
+        "sha256": "b0c16af764830da844bdc245e6b92fe939027de7edb8f54fc33be1671f9a13ed"
+      },
+      "matched": 41,
+      "api_list_total_and_ids_equal": true
+    },
+    "wfs": {
+      "mode": "live",
+      "requests": [
+        {
+          "url": "https://geoserver.car.gov.br/geoserver/sicar/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=sicar%3Asicar_imoveis_ap&CQL_FILTER=cod_municipio_ibge+%3D+1600055&resultType=hits",
+          "status": 200,
+          "headers": {
+            "content-type": "text/xml",
+            "content-length": "784",
+            "date": "Sun, 20 Dec 2026 03:29:53 GMT"
+          },
+          "header_ms": 278.59,
+          "body_bytes_read": 784,
+          "body_complete_ms": 278.95
+        },
+        {
+          "url": "https://geoserver.car.gov.br/geoserver/sicar/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=sicar%3Asicar_imoveis_ap&CQL_FILTER=cod_municipio_ibge+%3D+1600055&count=600&outputFormat=application%2Fjson&srsName=urn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84&propertyName=cod_imovel%2Ccod_municipio_ibge%2Cstatus_imovel%2Cdata_atualizacao%2Cgeo_area_imovel",
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8",
+            "content-length": "264023",
+            "date": "Sun, 20 Dec 2026 03:29:53 GMT"
+          },
+          "header_ms": 108.94,
+          "body_bytes_read": 264023,
+          "body_complete_ms": 297.14
+        }
+      ],
+      "hits": 352,
+      "hits_timestamp": "2026-12-20T03:29:53.709Z",
+      "preflight_download_save_ms": 638.68,
+      "matched": 87,
+      "package_records": 352,
+      "without_geom": 0,
+      "crs_reported": {
+        "type": "name",
+        "properties": {
+          "name": "urn:ogc:def:crs:EPSG::4326"
+        }
+      },
+      "response_timestamp": "2026-12-20T03:29:53.821Z",
+      "parse_ms": 11.04,
+      "filter_ms": 41.54,
+      "write_csv_ms": 0.53,
+      "package": {
+        "bytes": 264023,
+        "sha256": "ff358adf1fa9d5fd05b7dde8105da14a06dd5a51efe54631910319d1123bed4b"
+      },
+      "ids_csv": {
+        "bytes": 3839,
+        "sha256": "658691b8e2f2f53650a609bb9642301d3b8042dd1d69e2d4d30b4a9fd4bca64a"
+      },
+      "task_until_csv_ms": 693.88,
+      "ids_compared_to_local": {
+        "shared": 7,
+        "local_only": 34,
+        "wfs_only": 80,
+        "equal": false
+      }
+    }
+  },
+  "offline_replay": {
+    "utc_started": "2026-12-20T03:30:53+00:00",
+    "versions": {
+      "python": "3.12.3",
+      "duckdb": "2.0.1",
+      "pyarrow": "26.0.1",
+      "shapely": "2.2.0",
+      "httpx": "0.29.0"
+    },
+    "filters": {
+      "uf": "AP",
+      "cod_municipio_ibge": 1600055,
+      "status_imovel": "AT",
+      "bbox_xy": [
+        -52.05,
+        0.87,
+        -51.93,
+        1.0
+      ],
+      "updated_since_inclusive": "2025-01-01T00:00:00Z",
+      "updated_before_inclusive": "2025-12-31T23:59:59Z",
+      "limit": 600
+    },
+    "local_package_control": {
+      "source_records": 17633,
+      "municipality_records": 348,
+      "matched": 41,
+      "task_until_csv_ms": 62.45,
+      "copy_ms": 5.71,
+      "read_project_ms": 54.52,
+      "filter_ms": 1.84,
+      "write_csv_ms": 0.35,
+      "package": {
+        "bytes": 6762662,
+        "sha256": "5a2b56e322906ce750d1de05881ae567861a98f67d03a25d868d7edb281a0a42"
+      },
+      "ids_csv": {
+        "bytes": 1815,
+        "sha256": "b0c16af764830da844bdc245e6b92fe939027de7edb8f54fc33be1671f9a13ed"
+      }
+    },
+    "local_prototype_asgi": {
+      "engine_setup_ms_excluded": 24.2,
+      "export_asgi_response_ms": 407.27,
+      "export_native_on_disk_ms": 407.52,
+      "export_canonical_on_disk_ms": 408.56,
+      "native_csv": {
+        "bytes": 13209,
+        "sha256": "702661640120af4e7d1442cde2dae8e59df3991af9074e9537f8c750002da274"
+      },
+      "ids_csv": {
+        "bytes": 1815,
+        "sha256": "b0c16af764830da844bdc245e6b92fe939027de7edb8f54fc33be1671f9a13ed"
+      },
+      "matched": 41,
+      "api_list_total_and_ids_equal": true
+    },
+    "wfs": {
+      "mode": "replay",
+      "requests": [],
+      "matched": 87,
+      "package_records": 352,
+      "without_geom": 0,
+      "crs_reported": {
+        "type": "name",
+        "properties": {
+          "name": "urn:ogc:def:crs:EPSG::4326"
+        }
+      },
+      "response_timestamp": "2026-12-20T03:29:53.821Z",
+      "parse_ms": 5.22,
+      "filter_ms": 24.34,
+      "write_csv_ms": 0.35,
+      "task_until_csv_ms": 29.93,
+      "package": {
+        "bytes": 264023,
+        "sha256": "ff358adf1fa9d5fd05b7dde8105da14a06dd5a51efe54631910319d1123bed4b"
+      },
+      "ids_csv": {
+        "bytes": 3839,
+        "sha256": "658691b8e2f2f53650a609bb9642301d3b8042dd1d69e2d4d30b4a9fd4bca64a"
+      },
+      "ids_compared_to_local": {
+        "shared": 7,
+        "local_only": 34,
+        "wfs_only": 80,
+        "equal": false,
+        "municipality_ids_shared": 346,
+        "local_only_failed_wfs": {
+          "date": 31,
+          "status+date": 3
+        },
+        "wfs_only_failed_local": {
+          "date": 13,
+          "status+date": 67
+        }
+      }
+    }
+  }
+}

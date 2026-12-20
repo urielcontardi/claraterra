@@ -1,52 +1,42 @@
-# CAR-ZeroLoad — Motor Cloud-Native, Passaporte GeoID ESG e Observabilidade do SICAR
+# CAR-ZeroLoad — Consulta e exportação de recortes do CAR
 
-**InovaCAR (Ciclo 1) — Desafio 3:** *Ampliando o acesso aos dados do CAR*  
-**Licença:** GNU General Public License v3.0 (GPL-3.0) — 100% compatível com o ecossistema oficial [`Rural-Environmental-Registry`](https://github.com/Rural-Environmental-Registry) (**CAR DPG**).
+**InovaCAR (Ciclo 1) — Desafio 3:** Ampliando o acesso aos dados do CAR
+**Licença:** GNU General Public License v3.0 (GPL-3.0).
 
----
+O CAR-ZeroLoad é um protótipo independente. Serve snapshots cadastrais com DuckDB Spatial e permite consultar e baixar recortes sem entregar a base inteira em cada consulta. A leitura de um snapshot próprio em storage compatível com S3, como SeaweedFS, é uma opção para operar em paralelo ao RER-DSP, não uma integração oficial ou homologada.
 
-## Por que este projeto existe?
+## O que o protótipo entrega
 
-O ecossistema oficial **RER Data Sharing Platform (`dsp-*`)** do MGI/FBDS utiliza PostGIS (`dsp.*`), **SeaweedFS S3** e dois GeoServers (`geoserver-exhibition` e `geoserver-download`). Hoje, o job `dsp-job-geo-file-generation` (`CsvGeoFileExporter.java` + `GpkgGeoFileExporter.java`) pré-gera apenas pacotes territoriais fechados (CSV e GeoPackage) no SeaweedFS S3, sem filtragem analítica pré-download, sem streaming HTTP e ainda dependendo do `geoserver-download` (WFS) para contagem e downloads de feições (`DownloadService.java`) — obrigando pesquisadores, fiscais e instituições financeiras a baixarem arquivos estaduais ou municipais inteiros para consultas pontuais.
+- **Dados:** o ETL ingere camadas SICAR via WFS e materializa partições por UF. A consulta usa o snapshot configurado; não é consulta em tempo real ao SICAR.
+- **Mapa e exportação:** filtros de UF, município (nome ou código IBGE), status, condição, porte, sobreposição, nota cadastral legada e datas. **Aplicar** consulta sem BBOX; o botão de área visível aplica o formulário e a BBOX. Esse filtro compara as caixas envolventes; não corta as geometrias no contorno da tela. Em zoom de polígonos, mover o mapa reaplica os últimos filtros exibidos na nova BBOX. Editar o formulário, mover o mapa ou iniciar uma consulta não altera o download até um novo resultado aparecer. Os formatos GeoJSON, GeoParquet 1.1 e CSV baixam os mesmos registros do resultado (até 600 na camada de polígonos; na visão geral, a amostra de até 30 registros, não o total das bolhas). O export mantém a geometria original quando o formato a inclui. A paridade pressupõe um snapshot imutável.
+- **Pré-triagem:** detalhe e lote por código CAR ou GeoID, com cruzamentos cartográficos quando configurado o [sidecar offline](docs/phase2-offline.md). Campos históricos como `iso19157_score`, `esg_grade` e `esg_score` são heurísticas do projeto, não certificação ISO, análise de elegibilidade a crédito ou atestado de regularidade ambiental/EUDR. O porte IRU até 4 MF não comprova agricultura familiar.
+- **Identificação e auditoria:** as projeções públicas não incluem campos de CPF ou titular. Código CAR, GeoID e localização permitem vincular registros e não garantem anonimato. Logs de auditoria podem incluir um pseudônimo de cliente quando configurado; isso também não equivale a anonimato ou conformidade legal.
+- **Rotas geográficas:** `/ogc` disponibiliza coleções e itens GeoJSON; `conformsTo` não declara classes. Não houve validação formal OGC nem teste de interoperabilidade com QGIS. Há também a API granular em `/docs`.
+- **Busca e conhecimento:** interpretação por regras locais, com SQL exibido e dicionário de municípios do IBGE, sem chamadas a modelos externos. Isso não elimina custos de ingestão, armazenamento, transferência, computação e operação.
 
-O **CAR-ZeroLoad** é um módulo **plug-and-play em código aberto** que adiciona ao RER-DSP três padrões internacionais consolidados:
-1. **Cloud-Native Geospatial Zero-Server** (*Overture Maps / Source Cooperative*): **GeoParquet 1.1 particionado por UF** (compressão ZSTD + ordenação espacial Morton + Row Group BBOX pruning) lido em milissegundos via **DuckDB Spatial** direto sobre o SeaweedFS S3 — reduzindo **>99% da banda e da carga no GeoServer**.
-2. **Passaporte GeoID Anônimo (LGPD + EUDR)** (*ONU/FAO `fao-geoid` + Linux Foundation `agstack/asset-registry`*): hash determinístico SHA-256 da geometria do imóvel para verificação bancária/crédito verde em lote sem expor CPF ou dados pessoais (**Lei nº 13.709/2018**).
-3. **OGC API - Features 1.0 + Qualidade ISO 19157** (*Kartverket Noruega + plugin oficial `geo-dataset-readiness` do MGI*): consumo direto no QGIS 3.x+, Python e APIs governamentais (**e-PING**), com detecção real de sobreposições (`STRtree`), score de qualidade ISO 19157 e clusterização K-Means.
+## Medição e contratos
 
----
+O [benchmark local](docs/benchmarks.md) compara o motor com SQL direto sobre os mesmos arquivos no ambiente reportado. Seus tempos não medem latência de produção, consumo no S3 ou economia real de tráfego. Os campos legados de banda na API comparam o tamanho estimado do JSON a uma referência WFS local ou de fallback; não medem bytes na rede.
 
-## Principais Módulos Entregues
+O formato das respostas foi preservado. A exportação e o resumo por UF passam a aceitar `cod_municipio_ibge`. Em `/health`, `rer_dsp_compatible: false` indica que não há integração homologada, não uma prova de incompatibilidade; `lgpd_compliant: false` nas rotas de pré-triagem indica ausência de atestado, não uma avaliação jurídica. O cabeçalho legado `X-LGPD-Personal-Data` retorna `not-assessed`. A antiga flag por imóvel `lgpd_personal_data_exposed` descreve a ausência de CPF/titular na projeção, não a impossibilidade de identificação.
 
-- **ETL Cloud-Native (`src/sicar_datahub/etl/ingest_wfs.py`):** ingere camadas reais do GeoServer oficial do SICAR (`sicar_imoveis_<uf>` e `sicar_imoveis_historico_<uf>`) e materializa em GeoParquet particionado por UF.
-- **Motor de Ciência de Dados (`src/sicar_datahub/etl/enrich.py`):** sobreposições geométricas reais (`STRtree`), Passaporte GeoID, Qualidade ISO 19157 (0–100), Prontidão ESG/Crédito Verde (A–D) e clusterização K-Means (5 perfis territoriais).
-- **API Interoperável (`src/sicar_datahub/api/`):** consultas granulares (UF, município, BBOX, `lat/lon` point-in-polygon, status, condição, `m_fiscal`, janela temporal), exportação pré-filtrada (**GeoJSON / GeoParquet / CSV**), **OGC API - Features 1.0** (`/ogc`), verificação bancária ESG em lote (`/api/v1/esg-check/batch`) e middleware de auditoria LGPD.
-- **Dashboard Gerencial em Linha do Tempo (MGI/SFB):** funil de análise, *aging* da fila, gargalos por porte (`≤ 4 MF` vs `> 4 MF`) e evolução histórica real de retificações.
-- **Busca em Linguagem Natural (NL-to-Spatial-SQL):** 100% offline/open-source com SQL auditável exibido ao usuário e suporte plugável a LLM open-weights (`CAR_LLM_URL`).
-- **Central / Hub de Conhecimento Vivo:** dicionário de dados auto-atualizado, biblioteca legislativa, guias rápidos (QGIS, Python, Crédito Verde, RER-DSP), FAQ e painel de benchmarks reais.
+## Execução local
 
----
-
-## Como Executar (Quickstart)
-
-### Local (com `uv`)
 ```bash
 uv sync --extra dev
-# 1. Ingerir dados reais do SICAR, enriquecer e rodar benchmarks
 uv run python scripts/run_pipeline.py --ufs DF AP
-# 2. Subir a API + Portal Web
-uv run uvicorn sicar_datahub.api.main:app --host 0.0.0.0 --port 8000
-# 3. Rodar suite de testes automatizados
+uv run uvicorn sicar_datahub.api.main:app --host 127.0.0.1 --port 8000
 uv run pytest -v
 ```
-Acesse:
-- Portal Web: `http://localhost:8000/`
-- Swagger / OpenAPI: `http://localhost:8000/docs`
-- OGC API - Features (QGIS): `http://localhost:8000/ogc`
 
-### Com Docker Compose (plug-and-play no RER-DSP / SeaweedFS S3)
+Portal: `http://localhost:8000/` · OpenAPI: `/docs` · Rotas geográficas: `/ogc`.
+
+### Docker Compose
+
 ```bash
 docker compose up --build
-# Opcional com SeaweedFS S3 local:
+# Opcional: gateway de desenvolvimento. A API continua local até configurar CAR_PARQUET_URI.
 docker compose --profile dsp-s3 up --build
 ```
+
+Veja o [guia de runtime](docs/backend-runtime.md) para configuração do snapshot remoto e limites da validação.

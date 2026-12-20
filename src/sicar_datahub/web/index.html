@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261219d" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261220a" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
@@ -31,20 +31,18 @@
 
     <nav class="nav-pills" role="tablist" aria-label="Áreas da plataforma">
       <button class="nav-pill active" data-view="map" role="tab" aria-selected="true">Mapa &amp; Busca</button>
-      <button class="nav-pill" data-view="credit" role="tab" aria-selected="false">Crédito Verde</button>
+      <button class="nav-pill" data-view="credit" role="tab" aria-selected="false">Pré-triagem</button>
       <button class="nav-pill" data-view="bottlenecks" role="tab" aria-selected="false">Gargalos do CAR</button>
       <button class="nav-pill" data-view="speed" role="tab" aria-selected="false">Velocidade &amp; Guia</button>
     </nav>
 
     <div class="nav-meta">
-      <div class="telemetry-chip" title="Economia real de tráfego vs baixar estado inteiro">
+      <div class="telemetry-chip" title="Tempo da última consulta no motor: não inclui a rede nem a renderização">
         <span class="pulse-dot"></span>
-        <span class="mono" id="nav-speed">32 ms</span>
-        <span class="sep">·</span>
-        <span class="mono green-txt" id="nav-saved">-99,9% tráfego</span>
+        <span class="mono" id="nav-speed">—</span>
       </div>
       <a class="nav-link" href="/docs" target="_blank" rel="noopener">API</a>
-      <a class="nav-link" href="/ogc" target="_blank" rel="noopener">QGIS</a>
+      <a class="nav-link" href="/ogc" target="_blank" rel="noopener">API geográfica</a>
     </div>
   </header>
 
@@ -57,7 +55,7 @@
       <aside class="floating-panel" aria-label="Busca e filtros do mapa">
         <div class="panel-intro">
           <h1>Consulte o CAR sem baixar um estado inteiro.</h1>
-          <p>Pergunte em português ou escolha um recorte — entrega exata em milissegundos.</p>
+          <p>Pesquise em português ou filtre os registros do snapshot cadastral.</p>
         </div>
 
         <!-- UNIFIED NATURAL LANGUAGE SEARCH -->
@@ -86,10 +84,10 @@
             <span class="chip-dot crimson"></span>Sobreposições na Amazônia
           </button>
           <button class="chip" data-scenario="df-ready">
-            <span class="chip-dot emerald"></span>Prontas p/ Crédito Verde (DF)
+            <span class="chip-dot emerald"></span>Pré-triagem nota A (DF)
           </button>
           <button class="chip" data-scenario="family-queue">
-            <span class="chip-dot amber"></span>Agricultura familiar na fila
+            <span class="chip-dot amber"></span>IRU até 4 MF na fila (DF)
           </button>
           <button class="chip" data-scenario="canceled">
             <span class="chip-dot slate"></span>Cadastros cancelados
@@ -120,27 +118,33 @@
                 <option value="CA">Cancelado</option>
               </select>
             </label>
-            <label>Crédito Verde
+            <label>Nota cadastral histórica
               <select id="f-esg">
                 <option value="">Qualquer nota</option>
-                <option value="A">Nota A · Pronto</option>
-                <option value="B">Nota B · Bom</option>
-                <option value="C">Nota C · Atenção</option>
-                <option value="D">Nota D · Risco</option>
+                <option value="A">Nota A</option>
+                <option value="B">Nota B</option>
+                <option value="C">Nota C</option>
+                <option value="D">Nota D</option>
               </select>
             </label>
             <label>Sobreposição
               <select id="f-overlap">
                 <option value="">Qualquer</option>
-                <option value="true">Com conflito</option>
-                <option value="false">Sem conflito</option>
+                <option value="true">Com sobreposição</option>
+                <option value="false">Sem sobreposição</option>
               </select>
             </label>
             <label>Município
               <input id="f-municipio" type="text" placeholder="Brasília, Macapá..." />
             </label>
             <label>Até X módulos
-              <input id="f-max-mf" type="number" step="0.5" placeholder="4 = familiar" />
+              <input id="f-max-mf" type="number" step="0.5" placeholder="Ex.: 4" />
+            </label>
+            <label>Recorte IRU
+              <select id="f-iru-small"><option value="">Sem recorte</option><option value="true">IRU · 0 &lt; MF ≤ 4</option></select>
+            </label>
+            <label>Condição declarada
+              <select id="f-condicao"><option value="">Todas</option><option value="aguardando an">Aguardando análise</option></select>
             </label>
           </div>
           <div class="date-filter-block">
@@ -163,7 +167,7 @@
           </div>
           <div class="filter-actions">
             <button id="btn-apply" class="btn-primary">Aplicar no mapa</button>
-            <button id="btn-bbox" class="btn-subtle" title="Consultar somente a área visível na tela">Área visível</button>
+            <button id="btn-bbox" class="btn-subtle" title="Aplicar os filtros do formulário à caixa visível do mapa">Área visível</button>
             <button id="btn-reset" class="btn-ghost">Limpar</button>
           </div>
         </details>
@@ -174,11 +178,11 @@
         </div>
 
         <div class="export-strip">
-          <span>Baixar só este recorte:</span>
+          <span id="export-scope" aria-live="polite">Aguardando resultado para baixar.</span>
           <div class="export-links">
-            <button class="mini-btn" data-export="csv">CSV</button>
-            <button class="mini-btn" data-export="geojson">GeoJSON</button>
-            <button class="mini-btn" data-export="geoparquet">GeoParquet</button>
+            <button class="mini-btn" data-export="csv" disabled>CSV</button>
+            <button class="mini-btn" data-export="geojson" disabled>GeoJSON</button>
+            <button class="mini-btn" data-export="geoparquet" disabled>GeoParquet</button>
           </div>
         </div>
       </aside>
@@ -193,7 +197,7 @@
           <button class="seg-btn" id="base-sat">Satélite</button>
         </div>
         <select id="f-colorby" class="floating-select" aria-label="Colorir polígonos por">
-          <option value="esg_grade">Cor: Crédito Verde (A–D)</option>
+          <option value="esg_grade">Cor: pré-triagem (A–D)</option>
           <option value="overlap">Cor: Sobreposição de Terras</option>
           <option value="status_imovel">Cor: Situação no CAR</option>
           <option value="cluster">Cor: Perfil Territorial</option>
@@ -202,10 +206,10 @@
 
       <!-- BOTTOM-CENTER COMPACT LEGEND -->
       <div class="map-legend-pill">
-        <span><i class="dot-a"></i> Nota A · Pronto</span>
-        <span><i class="dot-b"></i> Nota B · Monitorar</span>
-        <span><i class="dot-c"></i> Nota C · Revisar</span>
-        <span><i class="dot-d"></i> Nota D · Risco / Cancelado</span>
+        <span><i class="dot-a"></i> Nota A</span>
+        <span><i class="dot-b"></i> Nota B</span>
+        <span><i class="dot-c"></i> Nota C</span>
+        <span><i class="dot-d"></i> Nota D</span>
         <span class="legend-tip" id="legend-tip">Clique em um estado ou dê zoom (≥ 9)</span>
       </div>
 
@@ -213,7 +217,7 @@
       <aside id="inspector" class="inspector-drawer hidden" aria-label="Detalhes do imóvel selecionado">
         <div class="insp-header">
           <div>
-            <span class="insp-privacy">0 CPFs expostos · LGPD</span>
+            <span class="insp-privacy">Resposta sem campo de CPF</span>
             <h2 id="insp-title">—</h2>
             <div class="mono insp-code" id="insp-code">—</div>
           </div>
@@ -242,7 +246,7 @@
                 <th class="num">Área (ha)</th>
                 <th class="num">Sobreposição</th>
                 <th class="num">Qualidade</th>
-                <th>Crédito Verde</th>
+                <th>Pré-triagem</th>
               </tr>
             </thead>
             <tbody id="results-tbody"></tbody>
@@ -252,16 +256,16 @@
     </div>
   </section>
 
-  <!-- VIEW 2: CRÉDITO VERDE & PRIVACIDADE -->
+  <!-- VIEW 2: PRÉ-TRIAGEM CADASTRAL -->
   <section id="view-credit" class="view" role="tabpanel">
     <div class="page-wrap">
       <div class="view-hero">
         <div>
-          <span class="kicker">Verificação instantânea · Padrão ONU/FAO &amp; LGPD</span>
-          <h2 class="view-title">Análise de Crédito Verde em milissegundos, sem expor nenhum CPF.</h2>
+          <span class="kicker">Consulta cadastral em lote · Sem CPF na resposta</span>
+          <h2 class="view-title">Pré-triagem cadastral em lote, sem CPF na resposta.</h2>
           <p class="view-lead">
-            Bancos, cooperativas e exportadores validam carteiras inteiras com um <strong>código anônimo do polígono</strong>.
-            Veja abaixo um exemplo real misturando propriedades prontas para crédito, sob monitoramento, com sobreposição crítica e canceladas.
+            Bancos, cooperativas e exportadores podem consultar carteiras por <strong>identificador do polígono</strong>.
+            Notas históricas servem à revisão: não indicam elegibilidade, não aprovam crédito nem atestam regularidade ambiental. A ausência de CPF na resposta não torna o cadastro anônimo.
           </p>
         </div>
         <button id="btn-run-diverse-demo" class="btn-primary btn-lg">Testar carteira real (5 casos A → D)</button>
@@ -271,13 +275,13 @@
         <div class="surface-card">
           <div class="card-top">
             <h3>Simulador de Carteira Bancária</h3>
-            <span class="mono muted-sm" id="esg-latency-badge">Pronto</span>
+            <span class="mono muted-sm" id="esg-latency-badge">Aguardando consulta</span>
           </div>
-          <p class="card-desc">Cole códigos do CAR ou códigos anônimos (um por linha) para receber o parecer imediato.</p>
+          <p class="card-desc">Cole códigos do CAR ou identificadores de polígonos (um por linha) para consultar a pré-triagem.</p>
           <textarea id="esg-codes" class="code-area" rows="5"></textarea>
           <div class="row-actions">
             <button id="btn-esg-check" class="btn-primary">Analisar carteira agora</button>
-            <button id="btn-esg-diverse" class="btn-subtle">Carregar mix real (A, B, C e D)</button>
+            <button id="btn-esg-diverse" class="btn-subtle">Carregar exemplo (notas históricas A–D)</button>
           </div>
           <div id="esg-result" class="esg-results-list"></div>
         </div>
@@ -285,7 +289,7 @@
         <div class="stack-col">
           <div class="surface-card">
             <h3 id="credit-scale-title">Panorama nacional dos imóveis reais</h3>
-            <p class="card-desc">Distribuição de prontidão para crédito sustentável em todo o país.</p>
+            <p class="card-desc">Distribuição das notas cadastrais históricas no snapshot do protótipo.</p>
             <div class="chart-box-sm">
               <canvas id="chart-esg"></canvas>
             </div>
@@ -293,7 +297,7 @@
 
           <div class="surface-card">
             <h3>5 Perfis Territoriais Identificados</h3>
-            <p class="card-desc">Agrupamento automático que separa quem está pronto para crédito de quem precisa regularizar.</p>
+            <p class="card-desc">Perfis descritivos para priorizar a revisão de cadastros.</p>
             <div id="cluster-bars" class="cluster-list"></div>
           </div>
         </div>
@@ -301,7 +305,7 @@
 
       <div class="surface-card mt-20">
         <div class="card-top">
-          <h3>Maiores conflitos de sobreposição detectados automaticamente</h3>
+          <h3>Maiores sobreposições na base cadastral</h3>
           <span class="muted-sm">Clique em qualquer linha para abrir o polígono no mapa</span>
         </div>
         <div class="table-scroll">
@@ -309,7 +313,7 @@
             <thead>
               <tr>
                 <th>Localização &amp; Código CAR</th>
-                <th>Código Anônimo</th>
+                <th>Identificador geométrico (GeoID)</th>
                 <th class="num">Área (ha)</th>
                 <th class="num">Vizinhos</th>
                 <th class="num">Sobreposição</th>
@@ -356,11 +360,11 @@
 
       <div class="two-col mt-20">
         <div class="surface-card">
-          <h3>Quem mais espera: agricultura familiar vs grandes</h3>
+          <h3>Fila por tipo de cadastro e faixa de módulos fiscais</h3>
           <div class="table-scroll mt-12">
             <table class="clean-table">
               <thead>
-                <tr><th>Porte</th><th class="num">Imóveis</th><th class="num">Na fila</th><th class="num">Sobreposição</th><th class="num">Tempo parado</th></tr>
+                <tr><th>Porte</th><th class="num">Imóveis</th><th class="num">Na fila</th><th class="num">Sobreposição</th><th class="num">Tempo sem atualização</th></tr>
               </thead>
               <tbody id="tl-size-tbody"></tbody>
             </table>
@@ -386,316 +390,38 @@
     <div class="page-wrap">
       <div class="view-hero">
         <div>
-          <span class="kicker">Prova real de engenharia · Código aberto GPL-3.0</span>
-          <h2 class="view-title">De 33 segundos baixando um estado para 32 milissegundos.</h2>
+          <span class="kicker">Medições locais reproduzíveis · Código aberto GPL-3.0</span>
+          <h2 class="view-title">Velocidade da consulta e tamanho da resposta</h2>
           <p class="view-lead">
-            Compare o fluxo atual do sistema com o CAR-ZeroLoad e rode um teste de velocidade ao vivo contra o servidor agora mesmo.
+            O benchmark compara o motor CAR-ZeroLoad com SQL direto sobre os mesmos arquivos locais.
+            Nenhum tempo de download do portal foi medido.
           </p>
         </div>
-        <button id="btn-live-bench" class="btn-primary btn-lg">⚡ Rodar teste ao vivo agora</button>
+        <button id="btn-live-bench" class="btn-primary btn-lg">⚡ Medir consulta MG no navegador</button>
       </div>
 
-      <div id="live-bench-result" class="live-bench-banner hidden"></div>
+      <div id="live-bench-result" class="live-bench-banner hidden" role="status"></div>
 
-      <!-- INTERACTIVE VISUAL INFOGRAPHIC FOR NON-TECHNICAL AUDIENCES -->
-      <section class="explainer-card" aria-label="Comparativo visual: Fluxo atual vs CAR-ZeroLoad">
-        <div class="explainer-head">
-          <div>
-            <span class="kicker">Entenda em 5 segundos</span>
-            <h3 class="explainer-title">Como é hoje vs. Com o CAR-ZeroLoad</h3>
-            <p class="explainer-sub">
-              A diferença entre baixar um estado inteiro para olhar uma única fazenda ou receber só o pedaço exato que você pediu.
-            </p>
-          </div>
-          <button type="button" id="btn-sim-race" class="btn-primary explainer-cta">
-            ▶ Simular diferença ao vivo
-          </button>
-        </div>
-
-        <div class="explainer-grid">
-          <!-- LADO A: HOJE (FLUXO TRADICIONAL) -->
-          <article class="explainer-lane lane-old" id="lane-old">
-            <div class="lane-top">
-              <span class="lane-badge badge-old">Hoje · Fluxo Tradicional</span>
-              <span class="lane-stat mono stat-old">2,16 GB · 30 min</span>
-            </div>
-            <h4 class="lane-headline">“Para consultar 1 fazenda, você precisa baixar o estado inteiro.”</h4>
-
-            <div class="lane-stage" aria-hidden="true">
-              <svg class="lane-svg" viewBox="0 0 460 156" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="0.75" y="0.75" width="458.5" height="154.5" rx="10" fill="#F8F7F5" stroke="#E2DCD6" stroke-width="1.2"/>
-                <!-- Subtle cartographic grid -->
-                <path d="M92 1v154M184 1v154M276 1v154M368 1v154M1 52h458M1 104h458" stroke="#ECEAE6" stroke-width="1"/>
-
-                <!-- Overloaded GeoServer / SICAR -->
-                <g id="sim-server-overload">
-                  <rect x="14" y="26" width="104" height="96" rx="9" fill="#FFFFFF" stroke="#8C9690" stroke-width="1.3"/>
-                  <rect x="24" y="43" width="84" height="13" rx="3" fill="#F4F5F4" stroke="#D5DBD7"/>
-                  <circle cx="33" cy="49.5" r="2.6" fill="#B91C1C" class="led-blink"/>
-                  <line x1="42" y1="49.5" x2="98" y2="49.5" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
-
-                  <rect x="24" y="60" width="84" height="13" rx="3" fill="#F4F5F4" stroke="#D5DBD7"/>
-                  <circle cx="33" cy="66.5" r="2.6" fill="#B91C1C" class="led-blink"/>
-                  <line x1="42" y1="66.5" x2="98" y2="66.5" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
-
-                  <rect x="24" y="77" width="84" height="13" rx="3" fill="#F4F5F4" stroke="#D5DBD7"/>
-                  <circle cx="33" cy="83.5" r="2.6" fill="#B91C1C" class="led-blink"/>
-                  <line x1="42" y1="83.5" x2="98" y2="83.5" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
-
-                  <rect x="23" y="16" width="86" height="18" rx="9" fill="#B91C1C"/>
-                  <text x="66" y="28" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700">FILA CHEIA</text>
-
-                  <text x="66" y="105" text-anchor="middle" fill="#111D18" font-family="DM Sans, sans-serif" font-size="9.4" font-weight="700">GeoServer / SICAR</text>
-                  <text x="66" y="116" text-anchor="middle" fill="#991B1B" font-family="DM Sans, sans-serif" font-size="8.2" font-weight="600">sobrecarregado</text>
-                </g>
-
-                <!-- Road & queue sign -->
-                <line x1="122" y1="108" x2="352" y2="108" stroke="#D4CDC7" stroke-width="1.8" stroke-dasharray="5 5"/>
-                <g id="sim-queue-badge">
-                  <rect x="256" y="20" width="86" height="20" rx="10" fill="#FDF4E7" stroke="#C88A3B" stroke-width="1.1"/>
-                  <text x="299" y="33" text-anchor="middle" fill="#9A4707" font-family="DM Sans, sans-serif" font-size="8.8" font-weight="700">⚠ Trava na fila</text>
-                </g>
-
-                <!-- Giant 2,16 GB Truck / Cargo Block -->
-                <g id="sim-truck-group" class="sim-truck">
-                  <rect x="128" y="50" width="88" height="48" rx="7" fill="#991B1B" stroke="#7F1D1D" stroke-width="1.2"/>
-                  <text x="172" y="72" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-size="14.5" font-weight="800">2,16 GB</text>
-                  <text x="172" y="86" text-anchor="middle" fill="#F3D0D0" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="600">ESTADO INTEIRO</text>
-                  <rect x="216" y="64" width="22" height="34" rx="4" fill="#475569"/>
-                  <rect x="222" y="69" width="12" height="11" rx="2" fill="#E2E8F0"/>
-                  <circle cx="146" cy="101" r="6.5" fill="#111D18"/>
-                  <circle cx="146" cy="101" r="2.4" fill="#CBD5E1"/>
-                  <circle cx="196" cy="101" r="6.5" fill="#111D18"/>
-                  <circle cx="196" cy="101" r="2.4" fill="#CBD5E1"/>
-                  <circle cx="226" cy="101" r="6.5" fill="#111D18"/>
-                  <circle cx="226" cy="101" r="2.4" fill="#CBD5E1"/>
-                </g>
-
-                <!-- Waiting User -->
-                <rect x="356" y="34" width="90" height="88" rx="9" fill="#FFFFFF" stroke="#D9D3CD" stroke-width="1.3"/>
-                <path d="M392 49h18M392 75h18M395 49c0 8 6 10 6 13s-6 5-6 13M407 49c0 8-6 10-6 13s6 5 6 13" stroke="#991B1B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="401" y="95" text-anchor="middle" fill="#111D18" font-family="DM Sans, sans-serif" font-size="9.8" font-weight="700">Usuário espera</text>
-                <text x="401" y="109" text-anchor="middle" fill="#B91C1C" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700">~30 min</text>
-
-                <text x="230" y="143" text-anchor="middle" fill="#6B5B57" font-family="DM Sans, sans-serif" font-size="9.3" font-weight="600">Baixa centenas de milhares de fazendas que você não pediu</text>
-              </svg>
-            </div>
-
-            <div class="race-track-wrap">
-              <div class="race-meta">
-                <span class="race-label" id="sim-old-status">Aguardando fila do GeoServer / SICAR...</span>
-                <span class="mono race-clock stat-old" id="sim-old-metric">2,16 GB · 30 min</span>
-              </div>
-              <div class="race-bar">
-                <div class="race-fill fill-old" id="sim-old-bar" style="width: 14%"></div>
-              </div>
-            </div>
-
-            <ul class="lane-points">
-              <li><strong>Servidor sobrecarregado:</strong> todo acesso disputa fila no mesmo GeoServer/SICAR.</li>
-              <li><strong>Tráfego desperdiçado:</strong> transfere o estado inteiro só para abrir 1 propriedade.</li>
-            </ul>
-          </article>
-
-          <!-- LADO B: COM O CAR-ZEROLOAD -->
-          <article class="explainer-lane lane-new" id="lane-new">
-            <div class="lane-top">
-              <span class="lane-badge badge-new">Com o CAR-ZeroLoad</span>
-              <span class="lane-stat mono stat-new">115 KB · 0,2 s</span>
-            </div>
-            <h4 class="lane-headline">“Índice inteligente em blocos leves — entrega só a fazenda exata.”</h4>
-
-            <div class="lane-stage" aria-hidden="true">
-              <svg class="lane-svg" viewBox="0 0 460 156" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="0.75" y="0.75" width="458.5" height="154.5" rx="10" fill="#F4F7F5" stroke="#D1DDD5" stroke-width="1.2"/>
-                <!-- Subtle cartographic grid -->
-                <path d="M92 1v154M184 1v154M276 1v154M368 1v154M1 52h458M1 104h458" stroke="#E5ECE7" stroke-width="1"/>
-
-                <!-- Cloud Storage Sliced Map Blocks -->
-                <rect x="14" y="22" width="120" height="104" rx="9" fill="#FFFFFF" stroke="#8CA695" stroke-width="1.3"/>
-                <rect x="22" y="13" width="104" height="18" rx="9" fill="#111D18"/>
-                <text x="74" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="700">NUVEM DO GOVERNO</text>
-
-                <!-- 3x3 sliced map grid (1 exact block highlighted) -->
-                <rect x="26" y="38" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-                <rect x="60" y="38" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-                <rect x="94" y="38" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-
-                <rect x="26" y="58" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-                <rect id="sim-active-tile" x="60" y="58" width="28" height="16" rx="3" fill="#166534" stroke="#111D18" stroke-width="1.2"/>
-                <polygon points="69,62 79,61 81,69 71,71" fill="#A7D7B8"/>
-                <rect x="94" y="58" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-
-                <rect x="26" y="78" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-                <rect x="60" y="78" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-                <rect x="94" y="78" width="28" height="16" rx="3" fill="#EEF2EF" stroke="#CBD6CE"/>
-
-                <text x="74" y="109" text-anchor="middle" fill="#111D18" font-family="DM Sans, sans-serif" font-size="9" font-weight="700">Mapa fatiado em blocos</text>
-                <text x="74" y="120" text-anchor="middle" fill="#52655D" font-family="DM Sans, sans-serif" font-size="8" font-weight="600">lê só o bloco exato</text>
-
-                <!-- Fast lane & branching lines -->
-                <line x1="136" y1="74" x2="298" y2="74" stroke="#9FC0AA" stroke-width="2" stroke-dasharray="5 4"/>
-                <path d="M298 74 C306 74 308 36 318 36 M298 74 L318 74 M298 74 C306 74 308 112 318 112" stroke="#166534" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
-
-                <!-- Tiny 115 KB Packet -->
-                <g id="sim-packet-group" class="sim-packet">
-                  <line x1="138" y1="69" x2="147" y2="69" stroke="#166534" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
-                  <line x1="141" y1="79" x2="147" y2="79" stroke="#166534" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
-                  <rect x="150" y="56" width="68" height="36" rx="8" fill="#166534" stroke="#111D18" stroke-width="1.1"/>
-                  <text x="184" y="72" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">115 KB</text>
-                  <text x="184" y="84" text-anchor="middle" fill="#CDE5D5" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="600">0,2s · exato</text>
-                </g>
-
-                <!-- 3 Recipients -->
-                <g id="sim-rcpt-1" class="sim-rcpt">
-                  <rect x="318" y="21" width="128" height="30" rx="8" fill="#FFFFFF" stroke="#C5D5CA" stroke-width="1.3"/>
-                  <circle cx="332" cy="36" r="4.5" fill="#EAF4EE" stroke="#166534" stroke-width="1.3"/>
-                  <text x="343" y="39.5" fill="#111D18" font-family="DM Sans, sans-serif" font-size="10" font-weight="700">Pesquisador</text>
-                  <text class="rcpt-check" x="435" y="39.5" text-anchor="end" fill="#166534" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">✓</text>
-                </g>
-
-                <g id="sim-rcpt-2" class="sim-rcpt">
-                  <rect x="318" y="59" width="128" height="30" rx="8" fill="#FFFFFF" stroke="#C5D5CA" stroke-width="1.3"/>
-                  <circle cx="332" cy="74" r="4.5" fill="#EAF4EE" stroke="#166534" stroke-width="1.3"/>
-                  <text x="343" y="77.5" fill="#111D18" font-family="DM Sans, sans-serif" font-size="10" font-weight="700">Banco · 0 CPF</text>
-                  <text class="rcpt-check" x="435" y="77.5" text-anchor="end" fill="#166534" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">✓</text>
-                </g>
-
-                <g id="sim-rcpt-3" class="sim-rcpt">
-                  <rect x="318" y="97" width="128" height="30" rx="8" fill="#FFFFFF" stroke="#C5D5CA" stroke-width="1.3"/>
-                  <circle cx="332" cy="112" r="4.5" fill="#EAF4EE" stroke="#166534" stroke-width="1.3"/>
-                  <text x="343" y="115.5" fill="#111D18" font-family="DM Sans, sans-serif" font-size="10" font-weight="700">Gestor Público</text>
-                  <text class="rcpt-check" x="435" y="115.5" text-anchor="end" fill="#166534" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">✓</text>
-                </g>
-
-                <text x="230" y="144" text-anchor="middle" fill="#166534" font-family="DM Sans, sans-serif" font-size="9.3" font-weight="700">Sem travar o SICAR · entrega instantânea · zero CPF exposto (LGPD)</text>
-              </svg>
-            </div>
-
-            <div class="race-track-wrap">
-              <div class="race-meta">
-                <span class="race-label" id="sim-new-status">Entrega cirúrgica direto da nuvem</span>
-                <span class="mono race-clock stat-new" id="sim-new-metric">115 KB · 0,2 s</span>
-              </div>
-              <div class="race-bar">
-                <div class="race-fill fill-new" id="sim-new-bar" style="width: 100%"></div>
-              </div>
-            </div>
-
-            <ul class="lane-points">
-              <li><strong>Nuvem que o governo já usa:</strong> blocos leves em armazenamento de objetos, sem fila no GeoServer.</li>
-              <li><strong>Pronto para todos:</strong> pesquisador, banco (<strong>sem expor CPF</strong>) e gestor público em 0,2s.</li>
-            </ul>
-          </article>
-        </div>
-
-        <!-- Step-by-step live narrator -->
-        <div class="sim-narrator" id="sim-narrator" aria-live="polite">
-          <div class="sim-steps">
-            <div class="sim-step active" data-sim-step="1">
-              <span class="step-num mono">1</span>
-              <div>
-                <strong>Pedido feito</strong>
-                <span>“Quero consultar 1 fazenda e checar Crédito Verde”</span>
-              </div>
-            </div>
-            <div class="sim-step" data-sim-step="2">
-              <span class="step-num mono">2</span>
-              <div>
-                <strong>0,2s · CAR-ZeroLoad entrega</strong>
-                <span>Só o bloco exato (115 KB) · 0 CPFs expostos</span>
-              </div>
-            </div>
-            <div class="sim-step" data-sim-step="3">
-              <span class="step-num mono">3</span>
-              <div>
-                <strong>Fluxo atual ainda na fila</strong>
-                <span>Baixando 2,16 GB do estado inteiro (~30 min)</span>
-              </div>
-            </div>
-          </div>
-          <div class="sim-verdict" id="sim-verdict">
-            Clique em <strong>“▶ Simular diferença ao vivo”</strong> para assistir à corrida passo a passo.
-          </div>
-        </div>
-
-        <!-- HIGH-LEVEL ARCHITECTURE BREAKDOWN (WHY IT WAS SLOW VS 4-LAYER STACK) -->
-        <div class="arch-band" id="arch-band" aria-label="Arquitetura em alto nível do CAR-ZeroLoad">
-          <div class="arch-band-head">
-            <div>
-              <span class="kicker">Arquitetura em alto nível · Por que fica ~8.000× mais rápido</span>
-              <h4 class="arch-band-title">Por que o fluxo atual trava e como as 4 camadas do CAR-ZeroLoad resolvem</h4>
-            </div>
-            <span class="arch-plug-pill mono">GPL-3.0 · Plugável direto no SeaweedFS S3 oficial</span>
-          </div>
-
-          <!-- Row 1: Why today is slow -->
-          <div class="arch-row arch-row-old">
-            <div class="arch-row-label">
-              <span class="arch-dot arch-dot-old"></span>
-              <span>Por que hoje é lento</span>
-            </div>
-            <div class="arch-old-flow">
-              <div class="arch-node arch-node-old">
-                <span class="arch-node-tag mono">Gargalo 1 · S3 Monolítico</span>
-                <strong>Arquivo completo por estado</strong>
-                <p>CSV e GeoPackage pré-gerados por UF sem fatiamento colunar nem índice espacial por blocos.</p>
-              </div>
-              <span class="arch-arrow" aria-hidden="true">→</span>
-              <div class="arch-node arch-node-old">
-                <span class="arch-node-tag mono">Gargalo 2 · RAM + WFS</span>
-                <strong>Heap JVM + GeoServer WFS</strong>
-                <p>Carrega o arquivo estadual inteiro na memória RAM (<code>byte[]</code>) e dispara consultas WFS pesadas (<code>countFeatures</code>).</p>
-              </div>
-              <span class="arch-arrow" aria-hidden="true">→</span>
-              <div class="arch-node arch-node-old arch-node-result-old">
-                <span class="arch-node-tag mono">Resultado em MG</span>
-                <strong>2,16 GB trafegados (~30 min)</strong>
-                <p>Mesmo para consultar 1 fazenda ou um recorte simples, trafega o estado inteiro sem pré-filtro.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Row 2: How CAR-ZeroLoad solves it (4 layers) -->
-          <div class="arch-row arch-row-new">
-            <div class="arch-row-label">
-              <span class="arch-dot arch-dot-new"></span>
-              <span>Como o CAR-ZeroLoad resolve (4 camadas)</span>
-            </div>
-            <div class="arch-new-flow">
-              <div class="arch-node arch-node-new">
-                <span class="arch-step mono">01</span>
-                <span class="arch-node-tag mono">Object Storage Oficial</span>
-                <strong>SeaweedFS S3</strong>
-                <p>Acopla direto ao bucket S3 já usado pelo governo (RER-DSP), sem criar sistema paralelo.</p>
-              </div>
-              <span class="arch-arrow arch-arrow-new" aria-hidden="true">→</span>
-              <div class="arch-node arch-node-new">
-                <span class="arch-step mono">02</span>
-                <span class="arch-node-tag mono">Formato Colunar</span>
-                <strong>GeoParquet ZSTD (27 UFs)</strong>
-                <p>Particionado por estado; compacta 8,45M imóveis (Brasil todo) de ~14,6&nbsp;GB para <strong>3,4&nbsp;GB</strong>.</p>
-              </div>
-              <span class="arch-arrow arch-arrow-new" aria-hidden="true">→</span>
-              <div class="arch-node arch-node-new">
-                <span class="arch-step mono">03</span>
-                <span class="arch-node-tag mono">Leitura Parcial S3</span>
-                <strong>Índice BBOX + HTTP Range</strong>
-                <p>Ordenação espacial e <em>Row-Group Pruning</em> pulam <strong>99,99%</strong> dos blocos — lê só os KB exatos.</p>
-              </div>
-              <span class="arch-arrow arch-arrow-new" aria-hidden="true">→</span>
-              <div class="arch-node arch-node-new arch-node-result-new">
-                <span class="arch-step mono">04</span>
-                <span class="arch-node-tag mono">Motor + API Aberta</span>
-                <strong>DuckDB + Cache LRU + OGC</strong>
-                <p>Motor C++ vetorizado, simplificação (<code>Canvas</code>), OGC API e GeoID (0&nbsp;CPF): <strong>115&nbsp;KB em 0,2&nbsp;s</strong>.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      <p id="bench-meta" class="card-desc"></p>
       <div id="bench-cards" class="bench-cards"></div>
+
+      <div class="surface-card mt-20">
+        <h3>Como ler e repetir</h3>
+        <p class="card-desc">
+          Os tempos do relatório incluem consulta e serialização JSON local. O tamanho dos Parquets de entrada
+          é tamanho em disco, não volume lido nem tráfego de rede. Os bytes do JSON são do resultado normalizado,
+          não do tráfego HTTP. O recorte espacial do MT e o lote combinam os polígonos do CAR com o sidecar
+          ambiental offline do piloto no noroeste de MT (IBAMA, FUNAI e ICMBio em EPSG:6933), mantendo escopo
+          piloto restrito ao recorte e sem medir o ETL espacial.
+        </p>
+        <pre><code>uv run --locked python -m scripts.run_benchmark --repeats 3 --assessment data/raw/phase2-pilot-mt-20261219</code></pre>
+        <p><a href="/api/v1/benchmarks">Abrir relatório JSON</a> · Metodologia no repositório: <code>docs/benchmarks.md</code>.</p>
+        <h4>Integração proposta com dsp-core</h4>
+        <p class="card-desc">
+          Um piloto poderia validar a publicação do snapshot particionado em armazenamento compatível com S3 e
+          servir a API de recortes em paralelo. A medição local não valida esse caminho nem uma integração oficial.
+        </p>
+      </div>
 
       <div class="two-col mt-20">
         <div class="surface-card">
@@ -705,7 +431,7 @@
         </div>
         <div class="stack-col">
           <div class="surface-card">
-            <h3>Como integrar em 1 minuto (QGIS, Python e API)</h3>
+            <h3>Guias rápidos (GeoJSON, Python e API)</h3>
             <div id="guides-box" class="clean-list"></div>
           </div>
           <div class="surface-card">
@@ -717,6 +443,6 @@
     </div>
   </section>
 
-  <script src="/static/app.js?v=20261219d"></script>
+  <script src="/static/app.js?v=20261220a"></script>
 </body>
 </html>

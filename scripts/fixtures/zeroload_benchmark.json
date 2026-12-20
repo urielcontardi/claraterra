@@ -1,0 +1,15 @@
+{
+  "analytical_mg": {
+    "uf": "MG", "cod_municipio_ibge": 3101607, "status_imovel": "AT",
+    "max_mf": 4, "limit": 100
+  },
+  "spatial_mt": {
+    "uf": "MT", "lon": -59.34844797687872, "lat": -10.583955453827544, "include_geometry": true, "limit": 100
+  },
+  "batch_distribution": {"MG": 20, "MT": 15, "DF": 15},
+  "concurrency": {
+    "municipalities_per_uf": {"MG": 20, "MT": 19, "DF": 1},
+    "filters": {"status_imovel": "AT", "max_mf": 4, "limit": 10},
+    "workers": 8
+  }
+}

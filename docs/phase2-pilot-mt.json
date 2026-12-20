@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-19T19:23:21.508073+00:00",
+  "bbox_crs84": [
+    -59.4,
+    -10.6,
+    -57.7,
+    -8.9
+  ],
+  "car": {
+    "file": "data/enriched/uf=MT/data.parquet",
+    "crs": "EPSG:4674",
+    "sha256": "647e85ad3a23c0c3c37af6e52f9e33d9c4e1d9dd8add1dd3570b8f4d941a60d8",
+    "ufs": [
+      "MT"
+    ],
+    "candidate_rows": 10286,
+    "valid_candidate_rows": 10286,
+    "emitted_rows": 9943,
+    "duplicate_rows_removed": 3,
+    "contained_ambiguous_rows": 28,
+    "contained_unidentified_rows": 0
+  },
+  "assessment": {
+    "file": "assessment.parquet",
+    "sha256": "40f08d4e1ba5a64d2a235529cec4e6078f5f189d7acfcbcc6efc64441c9512d3"
+  },
+  "area": {
+    "crs": "EPSG:6933",
+    "min_pair_area_m2_exclusive": 1e-06
+  },
+  "iru_ate_4_mf_count": 8955,
+  "iru_count": 9930,
+  "states": {
+    "overlap_iru_iru": {
+      "intersecao": 7180,
+      "sem_intersecao": 2265,
+      "nao_avaliado": 498
+    },
+    "overlap_iru_ast_pct": {
+      "sem_intersecao": 6283,
+      "intersecao": 3162,
+      "nao_avaliado": 498
+    },
+    "ibama_embargo": {
+      "sem_intersecao": 8954,
+      "intersecao": 989
+    },
+    "funai_ti": {
+      "sem_intersecao": 9914,
+      "intersecao": 29
+    },
+    "icmbio_uc": {
+      "sem_intersecao": 9871,
+      "intersecao": 72
+    }
+  },
+  "pre_triagem": {
+    "revisao_sugerida": 9025,
+    "consulta_indicativa": 918
+  },
+  "sources": {
+    "ibama_embargo": {
+      "official_catalog": "https://dadosabertos.ibama.gov.br/pt_BR/dataset/termos-de-embargo",
+      "endpoint": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/adm_embargos_ibama_a/MapServer/0/query",
+      "layer": "base.adm_embargos_ibama_a",
+      "bbox_crs84": [
+        -59.4,
+        -10.6,
+        -57.7,
+        -8.9
+      ],
+      "requests": [
+        {
+          "url": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/adm_embargos_ibama_a/MapServer/0/query?where=1%3D1&geometry=-59.4%2C-10.6%2C-57.7%2C-8.9&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&inSR=4326&f=json&returnCountOnly=true",
+          "retrieved_at_utc": "2026-12-19T19:23:14.615110+00:00",
+          "http_status": 200,
+          "etag": "\"9c5ec848\"",
+          "bytes": 13,
+          "sha256": "86cdc90ebdd84ef3324e6e35e220b7abc38b39851ee71f909ced9abcaf807969"
+        },
+        {
+          "url": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/adm_embargos_ibama_a/MapServer/0/query?where=1%3D1&geometry=-59.4%2C-10.6%2C-57.7%2C-8.9&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&inSR=4326&f=geojson&outSR=4326&outFields=objectid&returnGeometry=true&resultRecordCount=2000",
+          "retrieved_at_utc": "2026-12-19T19:23:15.255455+00:00",
+          "http_status": 200,
+          "etag": "\"d977e5f1\"",
+          "bytes": 2016871,
+          "sha256": "745920e02e990f61a5518413f7334da65c43bd1152c1c77b056637149128bf2a"
+        },
+        {
+          "url": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/adm_embargos_ibama_a/MapServer/0/query?where=1%3D1&geometry=-59.4%2C-10.6%2C-57.7%2C-8.9&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&inSR=4326&f=json&returnCountOnly=true",
+          "retrieved_at_utc": "2026-12-19T19:23:16.207431+00:00",
+          "http_status": 200,
+          "etag": "\"9c5ec848\"",
+          "bytes": 13,
+          "sha256": "86cdc90ebdd84ef3324e6e35e220b7abc38b39851ee71f909ced9abcaf807969"
+        }
+      ],
+      "state": "disponivel",
+      "matched_before": 994,
+      "matched_after": 994,
+      "features": 994,
+      "repaired": 0,
+      "file": "ibama_embargo.parquet",
+      "geoparquet_sha256": "960b2e7b145963135af602add9e785c68604a28a500b0357dde5c6cdf42fd7eb"
+    },
+    "funai_ti": {
+      "official_catalog": "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas/geprocessamento",
+      "endpoint": "https://geoserver.funai.gov.br/geoserver/Funai/ows",
+      "layer": "Funai:tis_poligonais",
+      "bbox_crs84": [
+        -59.4,
+        -10.6,
+        -57.7,
+        -8.9
+      ],
+      "requests": [
+        {
+          "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=Funai%3Atis_poligonais&bbox=-59.4%2C-10.6%2C-57.7%2C-8.9%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&resultType=hits",
+          "retrieved_at_utc": "2026-12-19T19:23:14.617213+00:00",
+          "http_status": 200,
+          "bytes": 811,
+          "sha256": "4a2e0cd47d246f98522fba3891b4b8e8e135eaaabacccb8c83bfc5b2cccd9e85"
+        },
+        {
+          "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=Funai%3Atis_poligonais&bbox=-59.4%2C-10.6%2C-57.7%2C-8.9%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&count=2000&srsName=urn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&outputFormat=application%2Fjson&propertyName=the_geom",
+          "retrieved_at_utc": "2026-12-19T19:23:14.709516+00:00",
+          "http_status": 200,
+          "bytes": 894434,
+          "sha256": "8e2dd176ae77dbb3ea02ed742861a2e03bf184dc706bb5e29c812b1f26245c4a"
+        },
+        {
+          "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=Funai%3Atis_poligonais&bbox=-59.4%2C-10.6%2C-57.7%2C-8.9%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&resultType=hits",
+          "retrieved_at_utc": "2026-12-19T19:23:14.972755+00:00",
+          "http_status": 200,
+          "bytes": 811,
+          "sha256": "4a2e0cd47d246f98522fba3891b4b8e8e135eaaabacccb8c83bfc5b2cccd9e85"
+        }
+      ],
+      "state": "disponivel",
+      "matched_before": 5,
+      "response_crs": "urn:ogc:def:crs:CRS::84",
+      "matched_after": 5,
+      "features": 5,
+      "repaired": 1,
+      "file": "funai_ti.parquet",
+      "geoparquet_sha256": "e8a0ed9611f118b788503b020967de10612d868ae715ab9518085df27df39671"
+    },
+    "icmbio_uc": {
+      "official_catalog": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/dados_geoespaciais",
+      "endpoint": "https://geoservicos.inde.gov.br/geoserver/ICMBio/ows",
+      "layer": "ICMBio:limiteucsfederais_a",
+      "bbox_crs84": [
+        -59.4,
+        -10.6,
+        -57.7,
+        -8.9
+      ],
+      "requests": [
+        {
+          "url": "https://geoservicos.inde.gov.br/geoserver/ICMBio/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=ICMBio%3Alimiteucsfederais_a&bbox=-59.4%2C-10.6%2C-57.7%2C-8.9%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&resultType=hits",
+          "retrieved_at_utc": "2026-12-19T19:23:14.618652+00:00",
+          "http_status": 200,
+          "bytes": 819,
+          "sha256": "90be64318b6e45e7a70744643797011dc316135384f557fc7fae7246e07dd631"
+        },
+        {
+          "url": "https://geoservicos.inde.gov.br/geoserver/ICMBio/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=ICMBio%3Alimiteucsfederais_a&bbox=-59.4%2C-10.6%2C-57.7%2C-8.9%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&count=2000&srsName=urn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&outputFormat=application%2Fjson&propertyName=the_geom",
+          "retrieved_at_utc": "2026-12-19T19:23:14.732626+00:00",
+          "http_status": 200,
+          "bytes": 182294,
+          "sha256": "f495e07ef9624e5d8d569d93d082775134c0b219a112177b32697057552b492b"
+        },
+        {
+          "url": "https://geoservicos.inde.gov.br/geoserver/ICMBio/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=ICMBio%3Alimiteucsfederais_a&bbox=-59.4%2C-10.6%2C-57.7%2C-8.9%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A%3ACRS84&resultType=hits",
+          "retrieved_at_utc": "2026-12-19T19:23:14.923605+00:00",
+          "http_status": 200,
+          "bytes": 819,
+          "sha256": "a90c66842602b62378d0ed49b67a600aff96279bfe99d8c6aa182eba63f1080f"
+        }
+      ],
+      "state": "disponivel",
+      "matched_before": 1,
+      "response_crs": "urn:ogc:def:crs:CRS::84",
+      "matched_after": 1,
+      "features": 1,
+      "repaired": 0,
+      "file": "icmbio_uc.parquet",
+      "geoparquet_sha256": "f7dfb4a5881f827612c16258e5d73692784a681f78a569aa5c7646e9c89700df"
+    }
+  },
+  "tls_intermediates_sha256": "505ca50c3930cedca888c4e1ebb0747cb485498547b60ea6bcd23cf78766aeeb"
+}

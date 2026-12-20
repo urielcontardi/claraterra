@@ -1,56 +1,300 @@
 {
-  "generated_at": "2026-12-19T13:22:29Z",
-  "dataset_scale": {
-    "total_imoveis": 8453552,
-    "ufs_count": 27,
-    "total_geoparquet_gb": 3.4,
-    "traditional_wfs_gb": 14.57
+  "schema_version": 2,
+  "status": "measured",
+  "generated_at": "2026-12-20T12:44:37+00:00",
+  "kind": "local_same_snapshot",
+  "revision": {
+    "git_head": "d3ad798e4829a9e25896f995a133f614b3516234",
+    "code_sha256": {
+      "src/sicar_datahub/engine/query.py": "1530d71215ff1ca418e7394b469390c63130520582a7035a852e3a1c76ceaff2",
+      "scripts/run_benchmark.py": "3fef5fcea73122d7f766f2cf5517d9fc372ea93868bbc26e2dee8ba2b596f22b",
+      "scripts/fixtures/zeroload_benchmark.json": "834ff9e65d9f02987706cf3988b338ade3b91e1a733db29855676967b8b3f428",
+      "src/sicar_datahub/config.py": "2290bc37bc060c9d58c0a1d6018a0259b3919736c61df65e3cb208f8bd5f9454",
+      "src/sicar_datahub/engine/storage.py": "f63660a3788b429160baee35bd511faea31cc12c794163ccc57ab5bf1e6509dd",
+      "src/sicar_datahub/engine/geoid.py": "6afc5e365fa2ebc89ca9deebb59a7c79c35038cdfc654db8d1c9c83102d7e661",
+      "src/sicar_datahub/engine/geoparquet.py": "ab53516ebc1de2ce51f8f5039f9d622551ec0da63606bb93eafcc653c627e6b3",
+      "src/sicar_datahub/engine/assessment.py": "79c27775c54772b2af77111daab38c96f1e99c94321b83e5c209255055b6c4cd",
+      "src/sicar_datahub/engine/screening.py": "4326082f424d85c0c564c083c5c2919c3a1d52d99d1c78ff241729683c5ff0c1"
+    }
   },
-  "headline": {
-    "max_bandwidth_reduction_pct": 99.9986,
-    "max_speedup_x": 9196.9,
-    "point_query_ms": 232.62,
-    "batch_50_esg_ms": 240.79,
-    "storage_compression_x": 4.28,
-    "concurrency_40req_total_ms": 801.35,
-    "concurrency_p95_ms": 793.59
+  "runtime": {
+    "python": "3.12.3",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "shapely": "2.2.0",
+    "machine": "x86_64",
+    "platform": "Linux",
+    "visible_logical_cpus": 28,
+    "affinity_logical_cpus": 28,
+    "sql_threads_per_connection": 2,
+    "sql_connections_per_variant": 4,
+    "repeats": 3
+  },
+  "snapshot": {
+    "MG": {
+      "rows": 1167602,
+      "local_file_bytes": 813280854,
+      "sha256": "bef1c7c7cb87d423218bb4b8cb2b3daf17e1c14088150ab37bd95bd86435defa"
+    },
+    "MT": {
+      "rows": 217432,
+      "local_file_bytes": 117334043,
+      "sha256": "647e85ad3a23c0c3c37af6e52f9e33d9c4e1d9dd8add1dd3570b8f4d941a60d8"
+    },
+    "DF": {
+      "rows": 21016,
+      "local_file_bytes": 10634594,
+      "sha256": "3d7158647dc8d731b4457d42a597d66a7a95df6b0f6e7f52209f6a9506469b2f"
+    }
+  },
+  "fixture": {
+    "analytical_mg": {
+      "uf": "MG",
+      "cod_municipio_ibge": 3101607,
+      "status_imovel": "AT",
+      "max_mf": 4,
+      "limit": 100
+    },
+    "spatial_mt": {
+      "uf": "MT",
+      "lon": -59.34844797687872,
+      "lat": -10.583955453827544,
+      "include_geometry": true,
+      "limit": 100
+    },
+    "batch_distribution": {
+      "MG": 20,
+      "MT": 15,
+      "DF": 15
+    },
+    "concurrency": {
+      "municipalities_per_uf": {
+        "MG": 20,
+        "MT": 19,
+        "DF": 1
+      },
+      "filters": {
+        "status_imovel": "AT",
+        "max_mf": 4,
+        "limit": 10
+      },
+      "workers": 8
+    }
   },
   "scenarios": [
     {
-      "name": "1. Consulta pontual em MG (1.167.602 imóveis)",
-      "traditional_bytes": 2160063700,
-      "traditional_ms": 1838970.0,
-      "zeroload_bytes": 115451,
-      "zeroload_ms": 232.62,
-      "bandwidth_reduction_pct": 99.9947,
-      "speedup_x": 7905.5
+      "id": "analytical_mg",
+      "name": "Recorte analítico · MG",
+      "returned": 100,
+      "total_matched": 2066,
+      "local_input_file_bytes": 813280854,
+      "canonical_json_bytes": 96069,
+      "verified_equal": true,
+      "direct_sql": {
+        "samples": 3,
+        "median_ms": 99.371,
+        "p95_ms": 102.361
+      },
+      "engine_cold": {
+        "samples": 3,
+        "median_ms": 99.02,
+        "p95_ms": 102.25
+      }
     },
     {
-      "name": "2. Busca por ponto no mapa em MT (217.432 imóveis)",
-      "traditional_bytes": 402249200,
-      "traditional_ms": 342460.0,
-      "zeroload_bytes": 14842,
-      "zeroload_ms": 61.51,
-      "bandwidth_reduction_pct": 99.9963,
-      "speedup_x": 5567.5
+      "id": "spatial_mt",
+      "name": "Ponto em polígono · MT",
+      "returned": 2,
+      "total_matched": 2,
+      "local_input_file_bytes": 117334043,
+      "canonical_json_bytes": 6644,
+      "verified_equal": true,
+      "direct_sql": {
+        "samples": 3,
+        "median_ms": 49.947,
+        "p95_ms": 58.852
+      },
+      "engine_cold": {
+        "samples": 3,
+        "median_ms": 41.458,
+        "p95_ms": 44.305
+      }
     },
     {
-      "name": "3. Exportação pré-filtrada GeoParquet (AP ≤4 MF c/ sobrep.)",
-      "traditional_bytes": 32621050,
-      "traditional_ms": 27770.0,
-      "zeroload_bytes": 63972,
-      "zeroload_ms": 25.43,
-      "bandwidth_reduction_pct": 99.8039,
-      "speedup_x": 1092.0
-    },
-    {
-      "name": "4. Carteira Bancária Nacional ESG/GeoID (50 imóveis / 3 UFs)",
-      "traditional_bytes": 2601192500,
-      "traditional_ms": 2214530.0,
-      "zeroload_bytes": 37452,
-      "zeroload_ms": 240.79,
-      "bandwidth_reduction_pct": 99.9986,
-      "speedup_x": 9196.9
+      "id": "batch_50",
+      "name": "Lote cadastral · 50 imóveis / 3 UFs",
+      "returned": 50,
+      "total_matched": null,
+      "local_input_file_bytes": 941249491,
+      "canonical_json_bytes": 93883,
+      "verified_equal": true,
+      "direct_sql": {
+        "samples": 3,
+        "median_ms": 384.878,
+        "p95_ms": 388.005
+      },
+      "engine_cold": {
+        "samples": 3,
+        "median_ms": 374.936,
+        "p95_ms": 387.186
+      }
     }
-  ]
+  ],
+  "environmental_scope": "MT: sidecar offline validado no recorte; não mede o ETL espacial nem cobertura nacional.",
+  "assessment_bundle": {
+    "scope": "recorte_offline",
+    "uf": "MT",
+    "bbox_crs84": [
+      -59.4,
+      -10.6,
+      -57.7,
+      -8.9
+    ],
+    "generated_at_utc": "2026-12-19T19:23:21.508073+00:00",
+    "area_crs": "EPSG:6933",
+    "car_sha256": "647e85ad3a23c0c3c37af6e52f9e33d9c4e1d9dd8add1dd3570b8f4d941a60d8",
+    "assessment_sha256": "40f08d4e1ba5a64d2a235529cec4e6078f5f189d7acfcbcc6efc64441c9512d3",
+    "sources": {
+      "ibama_embargo": {
+        "official_catalog": "https://dadosabertos.ibama.gov.br/pt_BR/dataset/termos-de-embargo",
+        "layer": "base.adm_embargos_ibama_a",
+        "state": "disponivel",
+        "geoparquet_sha256": "960b2e7b145963135af602add9e785c68604a28a500b0357dde5c6cdf42fd7eb",
+        "retrieved_at_utc": "2026-12-19T19:23:16.207431+00:00"
+      },
+      "funai_ti": {
+        "official_catalog": "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas/geprocessamento",
+        "layer": "Funai:tis_poligonais",
+        "state": "disponivel",
+        "geoparquet_sha256": "e8a0ed9611f118b788503b020967de10612d868ae715ab9518085df27df39671",
+        "retrieved_at_utc": "2026-12-19T19:23:14.972755+00:00"
+      },
+      "icmbio_uc": {
+        "official_catalog": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/dados_geoespaciais",
+        "layer": "ICMBio:limiteucsfederais_a",
+        "state": "disponivel",
+        "geoparquet_sha256": "f7dfb4a5881f827612c16258e5d73692784a681f78a569aa5c7646e9c89700df",
+        "retrieved_at_utc": "2026-12-19T19:23:14.923605+00:00"
+      }
+    },
+    "manifest_sha256": "b66899f2970e113880bcb5fdca80f69b5ee39e0fd46823a9844d607c8855f9ce",
+    "local_file_bytes": 3299997,
+    "spatial_rows_matched": 2,
+    "batch_rows_matched": 15
+  },
+  "concurrency": {
+    "distinct_queries": 40,
+    "workers": 8,
+    "verified_equal": true,
+    "municipalities": {
+      "MG": [
+        3100104,
+        3100203,
+        3100302,
+        3100401,
+        3100500,
+        3100609,
+        3100708,
+        3100807,
+        3100906,
+        3101003,
+        3101102,
+        3101201,
+        3101300,
+        3101409,
+        3101508,
+        3101607,
+        3101631,
+        3101706,
+        3101805,
+        3101904
+      ],
+      "MT": [
+        5100102,
+        5100201,
+        5100250,
+        5100300,
+        5100359,
+        5100409,
+        5100508,
+        5100607,
+        5100805,
+        5101001,
+        5101209,
+        5101258,
+        5101308,
+        5101407,
+        5101605,
+        5101704,
+        5101803,
+        5101837,
+        5101852
+      ],
+      "DF": [
+        5300108
+      ]
+    },
+    "phases": {
+      "direct_sql_first": {
+        "wave_wall": {
+          "samples": 3,
+          "median_ms": 1036.164,
+          "p95_ms": 1053.931
+        },
+        "request": {
+          "samples": 120,
+          "median_ms": 84.995,
+          "p95_ms": 1009.109
+        },
+        "max_in_flight": 8,
+        "canonical_json_bytes_per_wave": 386800,
+        "cache_hits": null
+      },
+      "direct_sql_repeat": {
+        "wave_wall": {
+          "samples": 3,
+          "median_ms": 950.064,
+          "p95_ms": 978.667
+        },
+        "request": {
+          "samples": 120,
+          "median_ms": 83.748,
+          "p95_ms": 925.497
+        },
+        "max_in_flight": 8,
+        "canonical_json_bytes_per_wave": 386800,
+        "cache_hits": null
+      },
+      "engine_cold": {
+        "wave_wall": {
+          "samples": 3,
+          "median_ms": 1045.481,
+          "p95_ms": 1071.551
+        },
+        "request": {
+          "samples": 120,
+          "median_ms": 86.013,
+          "p95_ms": 1015.474
+        },
+        "max_in_flight": 8,
+        "canonical_json_bytes_per_wave": 386800,
+        "cache_hits": 0
+      },
+      "engine_warm": {
+        "wave_wall": {
+          "samples": 3,
+          "median_ms": 31.316,
+          "p95_ms": 36.006
+        },
+        "request": {
+          "samples": 120,
+          "median_ms": 0.689,
+          "p95_ms": 5.847
+        },
+        "max_in_flight": 8,
+        "canonical_json_bytes_per_wave": 386800,
+        "cache_hits": 120
+      }
+    }
+  }
 }
