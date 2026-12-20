@@ -449,7 +449,7 @@ class CarQueryEngine:
             total = con.execute(
                 f"SELECT COUNT(*) FROM {source_sql} WHERE {where_sql}",
                 params,
-            ).fetchone()[0]
+            ).fetchall()[0][0]
 
             rows = con.execute(
                 f"""
@@ -678,8 +678,8 @@ class CarQueryEngine:
                 ).df()
             return df.to_csv(index=False).encode("utf-8"), "text/csv; charset=utf-8", "sicar_recorte.csv"
 
-        # Default: GeoJSON FeatureCollection
-        f_geo = QueryFilters(**{**f.__dict__, "include_geometry": True, "limit": limit})
+        # Default: GeoJSON FeatureCollection (RFC 7946 / CRS84)
+        f_geo = QueryFilters(**{**f.__dict__, "include_geometry": True, "geojson_crs84": True, "limit": limit})
         res = self.query_imoveis(f_geo)
         fc = {
             "type": "FeatureCollection",
@@ -721,7 +721,7 @@ class CarQueryEngine:
             )
             cur = con.execute(cleaned)
             cols = [d[0] for d in cur.description]
-            rows = cur.fetchmany(limit)
+            rows = cur.fetchall()[:limit]
         return [dict(zip(cols, r)) for r in rows]
 
     def get_map_clusters(self, f: QueryFilters | None = None) -> dict[str, Any]:

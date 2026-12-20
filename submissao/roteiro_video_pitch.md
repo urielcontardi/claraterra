@@ -94,12 +94,12 @@
 
 ### `P07_escala_tco_cta` (`2:19–2:40` · `21s`)
 - **Direção visual (Remotion — Cartela Final):**
-  - 4 cards objetivos: `GPL-3.0 (compatível CAR DPG)` · `TCO Ano 1: R$ 49,5 mil (zero lock-in · 0 LLM pago)` · `30+ testes automatizados · 40 consultas em 33,7 ms (cache)` · `Sustentabilidade: Núcleo gratuito + conectores EUDR/CMN 5.081`.
+  - 4 cards objetivos: `GPL-3.0 (compatível CAR DPG)` · `TCO Ano 1: R$ 49,5 mil (zero lock-in · 0 LLM pago)` · `34 testes automatizados · 40 consultas em 36,6 ms (cache)` · `Sustentabilidade: Núcleo gratuito + conectores EUDR/CMN 5.081`.
   - CTA central: **`https://proposal.contardi.dev/`** · **`CAR-ZeroLoad · InovaCAR · Desafio 3`**.
 - **`spoken_text`:**
   > Cem por cento código aberto GPL três, compatível com o Bem Público Digital do CAR, sem dependência de fornecedor e com TCO de referência de quarenta e nove mil e quinhentos reais no primeiro ano. Núcleo gratuito para o governo e sustentabilidade via conectores corporativos. Teste ao vivo em proposal ponto contardi ponto dev. CAR Zero Load.
 - **`caption_text`:**
-  > 100% GPL-3.0 (compatível CAR DPG) · Zero vendor lock-in · TCO Ano 1: R$ 49,5 mil (ref.) · Núcleo público gratuito + conectores/SLA (EUDR · CMN 5.081). 30+ testes automatizados · 27 UFs no ar: https://proposal.contardi.dev/ — CAR-ZeroLoad.
+  > 100% GPL-3.0 (compatível CAR DPG) · Zero vendor lock-in · TCO Ano 1: R$ 49,5 mil (ref.) · Núcleo público gratuito + conectores/SLA (EUDR · CMN 5.081). 34 testes automatizados · 27 UFs no ar: https://proposal.contardi.dev/ — CAR-ZeroLoad.
 
 ---
 

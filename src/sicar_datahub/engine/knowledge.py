@@ -177,7 +177,7 @@ def get_knowledge_hub() -> dict[str, Any]:
                 ROUND(AVG(CASE WHEN geom_valid THEN 100.0 ELSE 0.0 END), 2) AS valid_geom_pct
             FROM {src}
             """
-        ).fetchone()
+        ).fetchall()[0]
 
     manifest = {}
     mpath = LAKEHOUSE_DIR / "manifest.json"

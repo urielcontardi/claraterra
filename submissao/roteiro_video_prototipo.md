@@ -84,11 +84,11 @@
 ### `D06_gargalos_bench` (`2:02–2:36` · `34s`)
 - **Cues de gravação (Playwright — Abas `Gargalos do CAR` e `Velocidade & Guia`):**
   1. `2:02–2:14`: Abre **`Gargalos do CAR`** (`[data-view="bottlenecks"]`): KPIs das 27 UFs (`8,45M` imóveis · `6,27M` aguardando análise · `7,89 anos` de idade média), gráficos e municípios críticos.
-  2. `2:14–2:36`: Abre **`Velocidade & Guia`** (`[data-view="speed"]`), clica ao vivo em **`⚡ Medir consulta MG no navegador`** (`#btn-live-bench`), mostra o banner real no navegador + cards do benchmark reproduzível (frio `103,87 ms`; 40 consultas `984,44 → 33,68 ms` warm; SeaweedFS 4.58 real `18 GETs 206 · 3,31%` lido; Serra do Navio `6,76 MB → 13,2 KB`) e Dicionário/Guias.
+  2. `2:14–2:36`: Abre **`Velocidade & Guia`** (`[data-view="speed"]`), clica ao vivo em **`⚡ Medir consulta MG no navegador`** (`#btn-live-bench`), mostra o banner real no navegador + cards do benchmark reproduzível (frio `104,53 ms`; 40 consultas `1.035,54 → 36,58 ms` warm; SeaweedFS 4.58 real `18 GETs 206 · 3,31%` lido; Serra do Navio `6,76 MB → 13,2 KB`) e Dicionário/Guias.
 - **`spoken_text`:**
-  > Em Gargalos do CAR, gestores públicos acompanham os vinte e sete estados: seis vírgula vinte e sete milhões de imóveis na fila, idade média de quase oito anos e os municípios prioritários. Por fim, em Velocidade e Guia, medimos uma consulta em Minas Gerais ao vivo no navegador, junto ao benchmark reproduzível: quarenta consultas caindo de novecentos e oitenta e quatro para trinta e três milissegundos no cache aquecido, e leitura parcial de três vírgula trinta e um por cento no Seaweed Ésse Três.
+  > Em Gargalos do CAR, gestores públicos acompanham os vinte e sete estados: seis vírgula vinte e sete milhões de imóveis na fila, idade média de quase oito anos e os municípios prioritários. Por fim, em Velocidade e Guia, medimos uma consulta em Minas Gerais ao vivo no navegador, junto ao benchmark reproduzível: quarenta consultas caindo de mil e trinta e cinco para trinta e seis milissegundos no cache aquecido, e leitura parcial de três vírgula trinta e um por cento no Seaweed Ésse Três.
 - **`caption_text`:**
-  > Gargalos do CAR (27 UFs): 6,27M aguardando análise · 7,89 anos idade média. Velocidade & Guia: medição ao vivo em MG + benchmark reproduzível (40 consultas: 984,4 ms frio → 33,7 ms cache LRU) + SeaweedFS 4.58 real (18 GETs 206 · 3,31% lido).
+  > Gargalos do CAR (27 UFs): 6,27M aguardando análise · 7,89 anos idade média. Velocidade & Guia: medição ao vivo em MG + benchmark reproduzível (40 consultas: 1.035,5 ms frio → 36,6 ms cache LRU) + SeaweedFS 4.58 real (18 GETs 206 · 3,31% lido).
 
 ---
 

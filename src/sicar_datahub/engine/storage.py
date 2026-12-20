@@ -133,15 +133,21 @@ class DuckDBPool:
                 con = self._idle.pop() if self._idle else None
             if con is None:
                 con = self._open()
+            cur: duckdb.DuckDBPyConnection | None = None
             try:
-                yield con
+                cur = con.cursor()
+                yield cur
             finally:
-                with self._lock:
-                    if not self._closed:
-                        self._idle.append(con)
-                        con = None
-                if con is not None:
-                    con.close()
+                try:
+                    if cur is not None:
+                        cur.close()
+                finally:
+                    with self._lock:
+                        if not self._closed:
+                            self._idle.append(con)
+                            con = None
+                    if con is not None:
+                        con.close()
 
     def close(self) -> None:
         with self._lock:

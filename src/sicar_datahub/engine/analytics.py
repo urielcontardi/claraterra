@@ -42,7 +42,7 @@ def get_timeline_dashboard(uf: str | None = None, use_cache: bool = True) -> dic
                 COUNT(*) FILTER (WHERE tipo_imovel = 'IRU') AS total_iru
             FROM {src}
             """
-        ).fetchone()
+        ).fetchall()[0]
 
         # 2. Linha do tempo anual de ingressos (dat_criacao) e atualizações (data_atualizacao)
         created_series = con.execute(

@@ -42,8 +42,8 @@ NORMATIVE_FAQ: list[tuple[list[str], str, str]] = [
     ),
     (
         ["lgpd", "cpf", "privacidade", "dados pessoais", "geoid"],
-        "O **CAR-ZeroLoad** aplica a **LGPD (Lei nº 13.709/2018)** por padrão: nenhum dado pessoal identificável (CPF, nome de titular ou contato) é exposto nas camadas abertas. Para verificação bancária e EUDR, utilizamos o **Passaporte GeoID** (hash determinístico do polígono inspirado no padrão ONU/FAO + AgStack).",
-        "Lei nº 13.709/2018 (LGPD) e Padrão FAO GeoID / AgStack",
+        "As respostas abertas do **CAR-ZeroLoad** não expõem campos de CPF, nome de titular ou contato. O campo `geoid` é um identificador determinístico derivado da geometria no snapshot (formato próprio do protótipo), sem equivalência com padrões externos e sem atestado de anonimato ou certificação LGPD, pois o código CAR, o GeoID e a localização ainda podem vincular registros.",
+        "Lei nº 13.709/2018 (LGPD) — referência normativa (sem atestado de conformidade)",
     ),
 ]
 
@@ -302,10 +302,11 @@ def answer_natural_language(question: str, *, today: date | None = None) -> dict
         total_sum = int(rows[0]["_total_all_groups"]) if rows else 0
         for row in rows:
             row.pop("_total_all_groups")
+        total_sum_fmt = f"{total_sum:,}".replace(",", ".")
         summary = (
-            f"Encontrei **{total_sum:,}** imóveis no total; exibindo até **{len(rows)}** grupo(s)"
+            f"Encontrei **{total_sum_fmt}** imóveis no total; exibindo até **{len(rows)}** grupo(s)"
             + (f" aplicando os critérios: {', '.join(explanation_parts)}." if explanation_parts else ".")
-        ).replace(",", ".")
+        )
     else:
         order_col = "overlap_pct DESC, area DESC" if "sobreposicao" in q else "area DESC" if "maior" in q else "esg_score DESC, area DESC"
         sql = (
@@ -318,11 +319,12 @@ def answer_natural_language(question: str, *, today: date | None = None) -> dict
         count_sql = f"SELECT COUNT(*) AS total FROM imoveis WHERE {where_sql}"
         total = int(eng._run_generated_sql(count_sql, limit=1, uf=matched_uf)[0]["total"])
         rows = eng._run_generated_sql(sql, limit=25, uf=matched_uf)
+        total_fmt = f"{total:,}".replace(",", ".")
         summary = (
-            f"A consulta espacial retornou **{total:,}** imóvel(is) reais no Lakehouse"
+            f"A consulta espacial retornou **{total_fmt}** imóvel(is) reais no Lakehouse"
             + (f" ({', '.join(explanation_parts)})" if explanation_parts else "")
             + f". Exibindo os {len(rows)} primeiros registros (clique em 'Aplicar no Mapa' para visualizar os polígonos)."
-        ).replace(",", ".")
+        )
 
     return {
         "mode": "nl_to_spatial_sql",

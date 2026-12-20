@@ -135,7 +135,10 @@ def map_clusters(
     return get_engine().get_map_clusters(f)
 
 
-@router.get("/imoveis/{cod_or_geoid}", summary="Raio-X completo de um imóvel + histórico real de retificações")
+@router.get(
+    "/imoveis/{cod_or_geoid}",
+    summary="Detalhe de um imóvel (datas de criação/atualização e histórico quando disponível na UF)",
+)
 def get_imovel(cod_or_geoid: str) -> dict[str, Any]:
     detail = get_engine().get_imovel_detail(cod_or_geoid)
     if not detail:

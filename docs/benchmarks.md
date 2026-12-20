@@ -40,12 +40,13 @@ Os parâmetros estão em [`scripts/fixtures/zeroload_benchmark.json`](../scripts
 ## Resultado integrado de 20/12/2026
 
 Três repetições, 8 clientes por onda e igualdade de JSON canônico. Medianas
-SQL direto/motor sem cache de resultado: MG 99,37/99,02 ms; MT 49,95/41,46 ms;
-lote 384,88/374,94 ms. Nas ondas de 40 filtros, a mediana por onda foi
-1.045,48 ms com cache de resultados vazio e 31,32 ms com cache aquecido;
-0/120 e 120/120 acertos, respectivamente. SQL direto: 1.036,16 ms na
-primeira onda e 950,06 ms na repetida. O ganho observado é de reutilização de
-resultados neste workload local, não uma previsão de latência em produção.
+SQL direto/motor sem cache de resultado: MG 94,63/104,53 ms; MT 53,01/38,75 ms;
+lote 383,94/374,27 ms. Nas ondas de 40 filtros, a mediana por onda foi
+1.035,54 ms com cache de resultados vazio e 36,58 ms com cache aquecido
+(mediana por consulta 0,72 ms); 0/120 e 120/120 acertos, respectivamente. SQL
+direto: 1.001,04 ms na primeira onda e 958,31 ms na repetida. O ganho observado
+é de reutilização de resultados neste workload local, não uma previsão de
+latência em produção.
 
 ## Integração proposta com dsp-core
 

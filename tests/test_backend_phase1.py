@@ -222,3 +222,37 @@ def test_remote_configuration_requires_explicit_partitions():
         RemoteSnapshot("s3://test/path", frozenset({"AP"}), frozenset({"DF"}))
     with pytest.raises(ValueError, match="credenciais"):
         RemoteSnapshot("https://user:pw@example.test/path", frozenset({"AP"}), frozenset())
+
+
+def test_nl_query_then_geoparquet_export_reuses_pool_cleanly(client):
+    nl_data = client.post("/api/v1/nl-query", json={"question": "Liste imóveis ativos no AP"})
+    assert nl_data.status_code == 200
+    body = nl_data.json()
+    assert body["mode"] == "nl_to_spatial_sql"
+    # Vírgulas entre critérios em português não podem virar ponto.
+    assert "UF = AP, Status = AT" in body["answer"]
+
+    export = client.get("/api/v1/export", params={"format": "geoparquet", "uf": "AP", "limit": 5})
+    assert export.status_code == 200
+    table = pq.read_table(BytesIO(export.content))
+    assert b"geo" in table.schema.metadata
+    assert table.num_rows == 5
+
+    nl_norm = client.post("/api/v1/nl-query", json={"question": "o que e lgpd e geoid?"})
+    assert nl_norm.status_code == 200
+    norm = nl_norm.json()
+    assert norm["mode"] == "normative_knowledge"
+    combined = f"{norm['answer']} {norm['reference']}".lower()
+    assert "fao" not in combined and "agstack" not in combined and "eudr" not in combined
+
+
+def test_knowledge_then_geoparquet_export_reuses_pool_cleanly(client):
+    kh = client.get("/api/v1/knowledge")
+    assert kh.status_code == 200
+    assert kh.json()["live_dataset"]["total_records"] > 0
+
+    export = client.get("/api/v1/export", params={"format": "geoparquet", "uf": "AP", "limit": 5})
+    assert export.status_code == 200
+    table = pq.read_table(BytesIO(export.content))
+    assert b"geo" in table.schema.metadata
+    assert table.num_rows == 5

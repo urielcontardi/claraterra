@@ -1,7 +1,7 @@
 [project]
 name = "sicar-datahub"
 version = "1.0.0"
-description = "CAR-DataHub: Motor Cloud-Native Geospatial, Inteligencia ESG e Observabilidade para o SICAR / RER-DSP (InovaCAR Desafio 3)"
+description = "CAR-ZeroLoad: Motor Cloud-Native Geospatial, Inteligencia ESG e Observabilidade para o SICAR / RER-DSP (InovaCAR Desafio 3)"
 requires-python = ">=3.11"
 license = {text = "GPL-3.0-or-later"}
 dependencies = [

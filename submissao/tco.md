@@ -42,7 +42,7 @@ Este documento apresenta premissas transparentes de planejamento para o piloto i
 - **Escala nacional compacta:** as **27 UFs completas (8.453.552 imóveis)** ocupam **3,40 GiB** (`3.650.976.585 bytes`) em partições GeoParquet ZSTD.
 - **Leitura parcial em SeaweedFS 4.58 real:** ensaio de integração com `chrislusf/seaweedfs:4.58` registrou **18 Range GETs HTTP `206`**, lendo **110.778 de 3.350.714 bytes (`3,31%` do objeto)** por consulta seletiva sobre partição sintética ([`docs/backend-runtime.md`](../docs/backend-runtime.md)).
 - **Ensaio local controlado (Serra do Navio/AP):** sobre o mesmo snapshot estadual (`17.633` imóveis), a resposta ASGI para o mesmo CSV de 41 registros caiu de **6.762.662 bytes (`6,76 MB`)** no pacote inteiro para **13.209 bytes (`13,2 KB`)** na exportação filtrada ([`docs/validacao-fluxo-oficial.md`](../docs/validacao-fluxo-oficial.md)).
-- **Benchmark local MG/MT/DF (19/12/2026):** 3 partições totalizando **941.249.491 bytes** em disco; no recorte MG, **96.069 bytes** de JSON canônico para 100 linhas ([`data/benchmarks/benchmark_results.json`](../data/benchmarks/benchmark_results.json)).
+- **Benchmark local MG/MT/DF (20/12/2026):** 3 partições totalizando **941.249.491 bytes** em disco; no recorte MG, **96.069 bytes** de JSON canônico para 100 linhas (mediana motor frio **104,53 ms** vs. **94,63 ms** SQL direto; onda de 40 consultas **1.035,54 ms** frio → **36,58 ms** cache LRU; [`data/benchmarks/benchmark_results.json`](../data/benchmarks/benchmark_results.json)).
 - **Nota de rigor:** esses números comprovam eficiência arquitetural nos ensaios laboratoriais; não representam fatura de nuvem nem economia medida contra a infraestrutura oficial do SICAR.
 
 ---
