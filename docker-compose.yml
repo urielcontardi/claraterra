@@ -7,19 +7,31 @@ services:
     environment:
       - CAR_DATA_DIR=/app/data
       - SICAR_WFS_URL=https://geoserver.car.gov.br/geoserver/sicar/wfs
-      # Opcional: plugar LLM local open-weights (Ollama/vLLM) mantendo custo zero
-      # - CAR_LLM_URL=http://host.docker.internal:11434/v1
+      - CAR_ASSESSMENT_DIR
+      - CAR_PARQUET_URI
+      - CAR_PARQUET_UFS
+      - CAR_HISTORY_UFS
+      - CAR_S3_ENDPOINT
+      - CAR_S3_AUTH
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      - AWS_REGION
+      - CAR_DUCKDB_POOL_SIZE
+      - CAR_DUCKDB_THREADS
+      - CAR_AUDIT_HMAC_KEY
+      - CAR_AUDIT_KEY_ID
     volumes:
       - ./data:/app/data
     restart: unless-stopped
 
   # Perfil opcional: SeaweedFS S3 (mesmo object storage usado no Rural-Environmental-Registry/dsp-core)
   seaweedfs-s3:
-    image: chrislusf/seaweedfs:latest
+    image: chrislusf/seaweedfs:4.58
     profiles: ["dsp-s3"]
-    command: "server -s3 -s3.port=8333"
+    command: "server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024"
     ports:
-      - "8333:8333"
+      - "127.0.0.1:8333:8333"
     volumes:
       - seaweedfs_data:/data
 

@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import time
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
@@ -12,19 +11,36 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+
+from sicar_datahub.api.audit import AuditIdentity, append_event
 
 from sicar_datahub.api.routes_data import router as data_router
 from sicar_datahub.api.routes_intel import router as intel_router
 from sicar_datahub.api.routes_ogc import router as ogc_router
 from sicar_datahub.config import APP_TITLE, APP_VERSION, LGPD_AUDIT_LOG, WEB_DIR
+from sicar_datahub.engine.query import close_engine, get_engine
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    application.state.audit_identity = AuditIdentity.from_env()
+    await run_in_threadpool(get_engine)
+    try:
+        yield
+    finally:
+        await run_in_threadpool(close_engine)
+
 
 app = FastAPI(
     title=APP_TITLE,
     version=APP_VERSION,
+    lifespan=lifespan,
     description=(
-        "Módulo Cloud-Native Geospatial (GPL-3.0) plug-and-play para o ecossistema "
-        "RER-DSP / SICAR: GeoParquet + DuckDB Spatial + OGC API Features + Passaporte GeoID ESG "
-        "+ Dashboard Linha do Tempo de Gargalos + NL-to-Spatial-SQL + Hub de Conhecimento."
+        "Protótipo independente para consulta e exportação de recortes de snapshots cadastrais. "
+        "Inclui GeoParquet, DuckDB Spatial, rotas geográficas experimentais (/ogc), GeoID legado "
+        "e pré-triagem cadastral. Não é integração oficial, certificação nem parecer de crédito. "
+        "A ausência de campos de CPF ou titular nas projeções públicas não implica anonimato."
     ),
 )
 
@@ -45,28 +61,21 @@ async def lgpd_and_perf_middleware(request: Request, call_next):
 
     response.headers["X-CAR-ZeroLoad-Version"] = APP_VERSION
     response.headers["X-Response-Time-Ms"] = str(elapsed_ms)
-    response.headers["X-LGPD-Personal-Data"] = "none"
-    response.headers["X-Interoperability-Standard"] = "e-PING; OGC-API-Features-1.0; ISO-19157"
+    # Nome legado; não infere ausência de dados pessoais nem conformidade.
+    response.headers["X-LGPD-Personal-Data"] = "not-assessed"
 
     if request.url.path.startswith(("/api/", "/ogc")):
-        try:
-            LGPD_AUDIT_LOG.parent.mkdir(parents=True, exist_ok=True)
-            ip_hash = hashlib.sha256(
-                (request.client.host if request.client else "local").encode("utf-8")
-            ).hexdigest()[:12]
-            entry = {
-                "ts": datetime.now(timezone.utc).isoformat(),
-                "method": request.method,
-                "path": request.url.path,
-                "status": response.status_code,
-                "latency_ms": elapsed_ms,
-                "client_hash": ip_hash,
-                "personal_data_exposed": False,
-            }
-            with LGPD_AUDIT_LOG.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(entry) + "\n")
-        except Exception:
-            pass
+        entry = {
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "method": request.method,
+            "route": getattr(request.scope.get("route"), "path", "(unmatched)"),
+            "status": response.status_code,
+            "latency_ms": elapsed_ms,
+        }
+        identity = getattr(request.app.state, "audit_identity", None)
+        if identity is not None and request.client is not None:
+            entry.update(identity.fields(request.client.host))
+        await run_in_threadpool(append_event, LGPD_AUDIT_LOG, entry)
     return response
 
 
@@ -83,7 +92,7 @@ def health() -> JSONResponse:
             "service": "car-zeroload",
             "version": APP_VERSION,
             "license": "GPL-3.0",
-            "rer_dsp_compatible": True,
+            "rer_dsp_compatible": False,  # Integração oficial não validada.
         }
     )
 

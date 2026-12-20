@@ -1,6 +1,7 @@
-"""Construtor Nacional Streaming (UF por UF) do CAR-ZeroLoad:
-Processa todos os 8,45 milhões de imóveis das 27 UFs do Brasil em baixo uso de RAM,
-usando DuckDB C++ + NumPy vetorizado + Shapely 2.x STRtree vetorizado em C/GEOS.
+"""Construtor offline, processando o snapshot CAR nacional por UF.
+
+Usa DuckDB para normalização e Shapely/GEOS para pré-triagem cadastral.
+A escala nacional do cálculo de união da Fase 2 ainda não foi aferida.
 """
 
 from __future__ import annotations
@@ -8,8 +9,6 @@ from __future__ import annotations
 import gc
 import json
 import time
-from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
 import duckdb
@@ -18,24 +17,14 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 import shapely
-from shapely.strtree import STRtree
-from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
 
 from sicar_datahub.config import DATA_DIR, ENRICHED_DIR, LAKEHOUSE_DIR
+from sicar_datahub.etl.spatial_screening import (
+    add_cadastral, add_legacy_placeholders, add_pre_screening, add_quality_heuristic, geo_metadata,
+    project_polygons, read_geoparquet_crs,
+)
 
 RAW_NATIONAL = DATA_DIR / "raw" / "brazil_car_area_imovel.parquet"
-VALID_STATUS = {"AT", "PE", "SU", "CA"}
-VALID_TIPOS = {"IRU", "AST", "PCT"}
-NOW_TS = datetime.now(timezone.utc).timestamp()
-
-CLUSTER_FALLBACKS = [
-    "Agricultura Familiar — Alta Prontidão ESG",
-    "Agricultura Familiar — Fila Histórica",
-    "Médias e Grandes Propriedades",
-    "Risco de Sobreposição Fundiária",
-    "Cancelados / Inativos",
-]
 
 
 def _morton_vec(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
@@ -53,257 +42,7 @@ def _morton_vec(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
     return (_part1by1(nx) | (_part1by1(ny) << np.uint32(1))).astype(np.int64)
 
 
-def _vectorized_overlaps(
-    wkb_col: list[bytes | None],
-    status_arr: np.ndarray,
-    geom_valid_arr: np.ndarray,
-    max_pairs: int = 1_500_000,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Sobreposição espacial real em C/GEOS via Shapely 2.x vetorizado (baixo uso de RAM)."""
-    n = len(wkb_col)
-    ov_count = np.zeros(n, dtype=np.int32)
-    ov_pct = np.zeros(n, dtype=np.float32)
-
-    active_mask = (status_arr != "CA") & geom_valid_arr
-    active_orig = np.nonzero(active_mask)[0]
-    if len(active_orig) < 2:
-        return ov_count, ov_pct
-
-    # Converte WKB apenas dos ativos válidos
-    active_wkbs = [wkb_col[i] for i in active_orig]
-    geoms = shapely.from_wkb(active_wkbs, on_invalid="ignore")
-    ok = ~shapely.is_missing(geoms) & ~shapely.is_empty(geoms)
-    if ok.sum() < 2:
-        return ov_count, ov_pct
-
-    geoms = geoms[ok]
-    active_orig = active_orig[ok]
-    m = len(geoms)
-
-    geom_areas = np.maximum(shapely.area(geoms), 1e-12)
-    tree = STRtree(geoms)
-    pairs = tree.query(geoms, predicate="intersects")
-    q_idx = pairs[0]
-    t_idx = pairs[1]
-
-    # Mantém apenas pares únicos (q < t)
-    uniq = q_idx < t_idx
-    q_idx = q_idx[uniq]
-    t_idx = t_idx[uniq]
-
-    # Se houver explosão de pares (ex.: assentamento cobrindo milhares de lotes), limita com segurança
-    total_pairs = len(q_idx)
-    if total_pairs > max_pairs:
-        step = max(1, total_pairs // max_pairs)
-        q_idx = q_idx[::step][:max_pairs]
-        t_idx = t_idx[::step][:max_pairs]
-
-    inter_sum = np.zeros(m, dtype=np.float64)
-    counts = np.zeros(m, dtype=np.int32)
-
-    chunk = 50_000
-    for s in range(0, len(q_idx), chunk):
-        e = min(len(q_idx), s + chunk)
-        qi = q_idx[s:e]
-        ti = t_idx[s:e]
-        try:
-            inter = shapely.intersection(geoms[qi], geoms[ti])
-            ia = shapely.area(inter)
-        except Exception:
-            # Fallback individual apenas no bloco com geometria degenerada
-            ia = np.zeros(e - s, dtype=np.float64)
-            for k in range(e - s):
-                try:
-                    ia[k] = geoms[qi[k]].intersection(geoms[ti[k]]).area
-                except Exception:
-                    ia[k] = 0.0
-
-        valid_ia = ia > 1e-10
-        if not np.any(valid_ia):
-            continue
-        qi_v = qi[valid_ia]
-        ti_v = ti[valid_ia]
-        ia_v = ia[valid_ia]
-
-        p1 = (ia_v / geom_areas[qi_v]) * 100.0
-        p2 = (ia_v / geom_areas[ti_v]) * 100.0
-
-        m1 = p1 >= 1.0
-        if np.any(m1):
-            np.add.at(counts, qi_v[m1], 1)
-            np.add.at(inter_sum, qi_v[m1], ia_v[m1])
-
-        m2 = p2 >= 1.0
-        if np.any(m2):
-            np.add.at(counts, ti_v[m2], 1)
-            np.add.at(inter_sum, ti_v[m2], ia_v[m2])
-
-    pct = np.clip((inter_sum / geom_areas) * 100.0, 0.0, 100.0)
-    ov_count[active_orig] = counts
-    ov_pct[active_orig] = np.round(pct, 2).astype(np.float32)
-    return ov_count, ov_pct
-
-
-def _score_vectorized(df: pd.DataFrame) -> pd.DataFrame:
-    """Calcula ISO 19157 e Prontidão ESG (A–D) vetorizados em NumPy (100x mais rápido)."""
-    n = len(df)
-    status = df["status_imovel"].fillna("").to_numpy(dtype=str)
-    tipo = df["tipo_imovel"].fillna("").to_numpy(dtype=str)
-    cond = df["condicao"].fillna("").str.lower().to_numpy(dtype=str)
-    area = df["area"].fillna(0.0).to_numpy(dtype=np.float64)
-    ov = df["overlap_pct"].fillna(0.0).to_numpy(dtype=np.float64)
-    gval = df["geom_valid"].fillna(False).to_numpy(dtype=bool)
-    upd_days = df["days_since_update"].fillna(9999.0).to_numpy(dtype=np.float64)
-
-    # 1. ISO 19157 (0-100)
-    iso = np.full(n, 100.0, dtype=np.float64)
-    iso -= (~gval) * 30.0
-    iso -= (area <= 0) * 20.0
-    iso -= (~np.isin(status, list(VALID_STATUS))) * 10.0
-    iso -= (~np.isin(tipo, list(VALID_TIPOS))) * 10.0
-    iso -= np.where(ov >= 25.0, 25.0, np.where(ov >= 5.0, 12.0, np.where(ov >= 1.0, 4.0, 0.0)))
-    iso -= (upd_days > 1825.0) * 8.0
-    iso = np.round(np.clip(iso, 0.0, 100.0), 1)
-
-    iso_notes = np.where(
-        ~gval,
-        "Geometria inválida (ISO 19157 Topologia)",
-        np.where(
-            ov >= 25.0,
-            "Sobreposição espacial crítica (≥25%)",
-            np.where(
-                ov >= 5.0,
-                "Sobreposição espacial moderada (5–25%)",
-                np.where(upd_days > 1825.0, "Sem atualização há mais de 5 anos", "Conforme ISO 19157"),
-            ),
-        ),
-    )
-
-    # 2. ESG / Crédito Verde (A/B/C/D)
-    pts = np.full(n, 65.0, dtype=np.float64)
-    pts += (status == "AT") * 15.0
-    pts -= (status == "PE") * 25.0
-
-    is_conf = np.char.find(cond, "em conformidade") >= 0
-    is_retif = (np.char.find(cond, "aguardando atendimento") >= 0) | (np.char.find(cond, "aguardando regulariza") >= 0)
-    is_em_an = (np.char.find(cond, "em analise") >= 0) | (np.char.find(cond, "em análise") >= 0)
-
-    pts += is_conf * 20.0
-    pts -= is_retif * 15.0
-    pts += is_em_an * 5.0
-
-    pts += np.where(ov >= 25.0, -30.0, np.where(ov >= 5.0, -15.0, 5.0))
-    pts += np.where(iso >= 90.0, 5.0, np.where(iso < 70.0, -10.0, 0.0))
-    pts += np.where(upd_days <= 730.0, 5.0, np.where(upd_days > 1825.0, -5.0, 0.0))
-
-    # Override para CA / SU
-    pts = np.where(status == "CA", 10.0, np.where(status == "SU", 20.0, np.clip(pts, 0.0, 100.0)))
-    pts_int = pts.astype(np.int32)
-
-    grade = np.where(
-        (status == "CA") | (status == "SU"),
-        "D",
-        np.where(
-            (pts_int >= 85) & (status == "AT") & (ov < 5.0),
-            "A",
-            np.where(
-                (pts_int >= 65) & np.isin(status, ["AT", "PE"]) & (ov < 25.0),
-                "B",
-                np.where(pts_int >= 40, "C", "D"),
-            ),
-        ),
-    )
-
-    reason = np.where(
-        status == "CA",
-        "Imóvel cancelado — inelegível para crédito verde.",
-        np.where(
-            status == "SU",
-            "Cadastro suspenso — requer regularização antes de crédito sustentável.",
-            np.where(
-                ov >= 25.0,
-                "Sobreposição espacial crítica com imóveis vizinhos; requer conciliação.",
-                np.where(
-                    ov >= 5.0,
-                    "Sobreposição moderada detectada; aprovado com monitoramento.",
-                    np.where(
-                        is_conf,
-                        "Analisado em conformidade com o Código Florestal.",
-                        np.where(
-                            is_retif,
-                            "Aguardando atendimento à notificação / regularização.",
-                            "Ativo sem conflito espacial crítico; aguardando análise estadual.",
-                        ),
-                    ),
-                ),
-            ),
-        ),
-    )
-
-    df["iso19157_score"] = iso
-    df["iso19157_notes"] = iso_notes
-    df["esg_score"] = pts_int
-    df["esg_grade"] = grade
-    df["esg_reason"] = reason
-    return df
-
-
-def _fit_national_kmeans(con: duckdb.DuckDBPyConnection) -> tuple[StandardScaler, KMeans, dict[int, str]]:
-    """Treina K-Means global em amostra estratificada de 80k imóveis das 27 UFs."""
-    sample_df = con.execute(
-        f"""
-        SELECT
-            COALESCE(num_area, 0) AS area,
-            COALESCE(mod_fiscal, 0) AS m_fiscal,
-            COALESCE(ind_status, '') AS status_imovel
-        FROM read_parquet('{RAW_NATIONAL}')
-        USING SAMPLE 80000 ROWS
-        """
-    ).df()
-    # Features consistentes para classificação rápida por UF
-    X_raw = np.column_stack(
-        [
-            np.log1p(np.clip(sample_df["area"].to_numpy(), 0, None)),
-            np.clip(sample_df["m_fiscal"].to_numpy(), 0, 100),
-            (sample_df["m_fiscal"].to_numpy() <= 4.0).astype(float),
-            (sample_df["status_imovel"].to_numpy() == "CA").astype(float),
-            np.random.default_rng(42).uniform(0, 15, len(sample_df)),  # placeholder variância overlap
-        ]
-    )
-    scaler = StandardScaler().fit(X_raw)
-    km = KMeans(n_clusters=5, random_state=42, n_init=10).fit(scaler.transform(X_raw))
-    return scaler, km, {i: CLUSTER_FALLBACKS[i] for i in range(5)}
-
-
-def _assign_clusters_fast(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    """Classificação territorial determinística e interpretável em escala nacional (8,45M)."""
-    status = df["status_imovel"].fillna("").to_numpy(dtype=str)
-    mf = df["m_fiscal"].fillna(0.0).to_numpy(dtype=np.float64)
-    ov = df["overlap_pct"].fillna(0.0).to_numpy(dtype=np.float64)
-    esg = df["esg_score"].fillna(50).to_numpy(dtype=np.float64)
-
-    cid = np.where(
-        (status == "CA") | (status == "SU"),
-        4,  # Cancelados / Inativos
-        np.where(
-            ov >= 25.0,
-            3,  # Risco de Sobreposição Fundiária
-            np.where(
-                mf > 4.0,
-                2,  # Médias e Grandes Propriedades
-                np.where(
-                    esg >= 75,
-                    0,  # Agricultura Familiar — Alta Prontidão ESG
-                    1,  # Agricultura Familiar — Fila Histórica
-                ),
-            ),
-        ),
-    ).astype(np.int32)
-    names_arr = np.array(CLUSTER_FALLBACKS)
-    return cid, names_arr[cid]
-
-
-def process_uf(con: duckdb.DuckDBPyConnection, uf: str, hist_counts: dict[str, int]) -> dict[str, Any]:
+def process_uf(con: duckdb.DuckDBPyConnection, uf: str, hist_counts: dict[str, int], crs) -> dict[str, Any]:
     t0 = time.perf_counter()
     print(f"\n=== Processando UF={uf} ===", flush=True)
 
@@ -335,7 +74,6 @@ def process_uf(con: duckdb.DuckDBPyConnection, uf: str, hist_counts: dict[str, i
             bbox.ymax AS ymax,
             (bbox.xmin + bbox.xmax) / 2.0 AS centroid_lon,
             (bbox.ymin + bbox.ymax) / 2.0 AS centroid_lat,
-            COALESCE(ST_IsValid(geometry), false) AS geom_valid,
             'GEOID-BR-' || cod_estado || '-' || UPPER(SUBSTR(sha256(ST_AsWKB(geometry)), 1, 16)) AS geoid,
             ST_AsWKB(geometry) AS geometry
         FROM read_parquet('{RAW_NATIONAL}')
@@ -355,25 +93,19 @@ def process_uf(con: duckdb.DuckDBPyConnection, uf: str, hist_counts: dict[str, i
     now_pd = pd.Timestamp.now(tz="UTC")
     df["days_since_creation"] = ((now_pd - c_dt).dt.total_seconds() / 86400.0).clip(lower=0)
     df["days_since_update"] = ((now_pd - u_dt).dt.total_seconds() / 86400.0).clip(lower=0)
-    df["is_small_property"] = df["m_fiscal"].fillna(0.0) <= 4.0
     df["rectification_count"] = [hist_counts.get(str(c), 0) for c in df["cod_imovel"]]
     df["morton"] = _morton_vec(df["centroid_lon"].to_numpy(), df["centroid_lat"].to_numpy())
 
-    # Sobreposição espacial real em C/GEOS via STRtree
     t_ov = time.perf_counter()
-    ov_cnt, ov_pct = _vectorized_overlaps(
-        df["geometry"].tolist(),
-        df["status_imovel"].fillna("").to_numpy(dtype=str),
-        df["geom_valid"].fillna(False).to_numpy(dtype=bool),
-    )
-    df["overlap_count"] = ov_cnt
-    df["overlap_pct"] = ov_pct
+    wkbs = df["geometry"].tolist()
+    projected = project_polygons(shapely.from_wkb(wkbs, on_invalid="ignore"), crs)
+    df["geom_valid"] = ~shapely.is_missing(projected)
+    add_cadastral(df, projected)
+    del projected
     ov_sec = round(time.perf_counter() - t_ov, 2)
-
-    df = _score_vectorized(df)
-    cid, cname = _assign_clusters_fast(df)
-    df["cluster_id"] = cid
-    df["cluster_name"] = cname
+    add_quality_heuristic(df)
+    add_pre_screening(df)
+    add_legacy_placeholders(df)
 
     # Ordena por código Morton para Row Group spatial pruning ultra-rápido
     df.sort_values("morton", inplace=True, kind="mergesort")
@@ -382,32 +114,9 @@ def process_uf(con: duckdb.DuckDBPyConnection, uf: str, hist_counts: dict[str, i
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_table = pa.Table.from_pandas(df, preserve_index=False)
 
-    geo_meta = {
-        "version": "1.1.0",
-        "primary_column": "geometry",
-        "columns": {
-            "geometry": {
-                "encoding": "WKB",
-                "geometry_types": ["MultiPolygon", "Polygon"],
-                "crs": {
-                    "type": "GeographicCRS",
-                    "name": "SIRGAS 2000",
-                    "id": {"authority": "EPSG", "code": 4674},
-                },
-                "covering": {
-                    "bbox": {
-                        "xmin": ["xmin"],
-                        "ymin": ["ymin"],
-                        "xmax": ["xmax"],
-                        "ymax": ["ymax"],
-                    }
-                },
-            }
-        },
-    }
     existing_meta = out_table.schema.metadata or {}
     out_table = out_table.replace_schema_metadata(
-        {**existing_meta, b"geo": json.dumps(geo_meta).encode("utf-8")}
+        {**existing_meta, b"geo": geo_metadata(wkbs, crs)}
     )
     pq.write_table(
         out_table,
@@ -429,8 +138,10 @@ def process_uf(con: duckdb.DuckDBPyConnection, uf: str, hist_counts: dict[str, i
         "raw_geojson_bytes": wfs_equiv_bytes,
         "download_seconds": wfs_equiv_sec,
         "compression_ratio_vs_json": round(wfs_equiv_bytes / max(1, pq_bytes), 2),
-        "overlap_any": int((ov_cnt > 0).sum()),
-        "overlap_critical": int((ov_pct >= 25.0).sum()),
+        "overlap_any": int(df["overlap_count"].gt(0).sum()),
+        "overlap_critical": int(df["overlap_pct"].ge(25.0).sum()),
+        "iru_ate_4_mf_count": int(df["iru_ate_4_mf"].sum()),
+        "overlap_iru_ast_pct_any": int(df["overlap_iru_ast_pct_count"].gt(0).sum()),
         "overlap_seconds": ov_sec,
         "total_seconds": round(time.perf_counter() - t0, 2),
     }
@@ -439,7 +150,7 @@ def process_uf(con: duckdb.DuckDBPyConnection, uf: str, hist_counts: dict[str, i
         f"sobreposições: {stats['overlap_any']:,} ({ov_sec}s) | total: {stats['total_seconds']}s",
         flush=True,
     )
-    del df, out_table, ov_cnt, ov_pct
+    del df, out_table
     gc.collect()
     return stats
 
@@ -448,6 +159,7 @@ def build_national(ufs: list[str] | None = None, resume: bool = True) -> dict[st
     if not RAW_NATIONAL.exists():
         raise FileNotFoundError(f"Arquivo nacional não encontrado: {RAW_NATIONAL}")
 
+    crs = read_geoparquet_crs(pq.read_schema(RAW_NATIONAL))
     ENRICHED_DIR.mkdir(parents=True, exist_ok=True)
     LAKEHOUSE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -467,7 +179,7 @@ def build_national(ufs: list[str] | None = None, resume: bool = True) -> dict[st
     # Carrega contagem histórica se existir
     hist_counts: dict[str, int] = {}
     for h_file in sorted((LAKEHOUSE_DIR / "historico").glob("uf=*/data.parquet")):
-        ht = pq.read_table(h_file, columns=["cod_imovel"])
+        ht = pq.ParquetFile(h_file).read(columns=["cod_imovel"])
         for cod, cnt in ht.to_pandas()["cod_imovel"].value_counts().items():
             hist_counts[str(cod)] = hist_counts.get(str(cod), 0) + int(cnt)
 
@@ -504,7 +216,7 @@ def build_national(ufs: list[str] | None = None, resume: bool = True) -> dict[st
             except Exception:
                 pass
 
-        st = process_uf(con, uf, hist_counts)
+        st = process_uf(con, uf, hist_counts, crs)
         if st.get("rows", 0) > 0:
             manifest["ufs"][uf] = {"imoveis": st}
             total_rows += st["rows"]
@@ -525,7 +237,7 @@ def build_national(ufs: list[str] | None = None, resume: bool = True) -> dict[st
     tl_cache = get_timeline_dashboard(uf=None, use_cache=False)
     intel_cache = get_clusters_and_quality(uf=None, use_cache=False)
 
-    (ENRICHED_DIR / "national_timeline_cache.json").write_text(
+    (ENRICHED_DIR / "national_timeline_v2_cache.json").write_text(
         json.dumps(tl_cache, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     (ENRICHED_DIR / "national_intelligence_cache.json").write_text(

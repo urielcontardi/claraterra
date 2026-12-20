@@ -1,29 +1,45 @@
 """Motor de Consultas Cloud-Native Geospatial (DuckDB Spatial + GeoParquet + Cache LRU).
 
 Executa consultas granulares com BBOX predicate pushdown, point-in-polygon real,
-exportação pré-filtrada (GeoJSON, CSV, GeoParquet) e telemetria real de bytes
-economizados em comparação ao download estadual integral via WFS.
+exportação pré-filtrada (GeoJSON, CSV, GeoParquet) e tempos do motor. Métricas
+legadas de banda comparam JSON estimado a uma referência WFS baseada no
+manifesto ou de fallback; não medem tráfego HTTP ou de storage.
 """
 
 from __future__ import annotations
 
 import hashlib
 import io
+import os
 import json
 import threading
 import time
 from collections import OrderedDict
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import duckdb
-import pyarrow as pa
 import pyarrow.parquet as pq
-from shapely import wkb
+from shapely import orient_polygons, wkb
 from shapely.geometry import mapping
 
 from sicar_datahub.config import ENRICHED_DIR, LAKEHOUSE_DIR
+from sicar_datahub.engine.assessment import Assessment, not_assessed
+from sicar_datahub.engine.screening import IRU_ATE_4_MF_SQL, NEUTRAL_REASON, REVIEW_LABELS, SCORE_SCOPES
+from sicar_datahub.engine.geoid import published_geoid
+from sicar_datahub.engine.geoparquet import attach_geo_metadata
+from sicar_datahub.engine.storage import DuckDBPool, RemoteSnapshot, UF_NAMES, partition_paths, read_parquet
+
+
+# Não deixa colunas extras do snapshot passarem pelo export público.
+_PUBLIC_PARQUET_ATTRS = (
+    "cod_imovel|uf|municipio|cod_municipio_ibge|status_imovel|condicao|tipo_imovel|area|m_fiscal|"
+    "dat_criacao|data_atualizacao|xmin|ymin|xmax|ymax|centroid_lon|centroid_lat|geom_valid|geoid|"
+    "days_since_creation|days_since_update|is_small_property|rectification_count|morton|overlap_count|"
+    "overlap_pct|iso19157_score|iso19157_notes|esg_score|esg_grade|esg_reason|cluster_id|cluster_name"
+)
 
 
 @dataclass
@@ -40,6 +56,7 @@ class QueryFilters:
     max_area: float | None = None
     min_mf: float | None = None
     max_mf: float | None = None
+    iru_ate_4_mf: bool | None = None
     updated_since: str | None = None
     updated_before: str | None = None
     created_after: str | None = None
@@ -55,16 +72,25 @@ class QueryFilters:
     offset: int = 0
     include_geometry: bool = False
     simplify: bool = False
+    ogc_bbox: tuple[float, float, float, float] | None = None  # CRS84 e interseção real
+    ogc_datetime: tuple[str | None, str | None] | None = None
+    geojson_crs84: bool = False
 
 
 class CarQueryEngine:
-    def __init__(self, enriched_dir: Path = ENRICHED_DIR, lakehouse_dir: Path = LAKEHOUSE_DIR) -> None:
+    def __init__(
+        self, enriched_dir: Path = ENRICHED_DIR, lakehouse_dir: Path = LAKEHOUSE_DIR,
+        *, remote: RemoteSnapshot | None = None, pool_size: int = 4, threads: int = 2,
+        assessment_dir: Path | None = None,
+    ) -> None:
         self.enriched_dir = enriched_dir
         self.lakehouse_dir = lakehouse_dir
-        self._lock = threading.RLock()
-        self._con: duckdb.DuckDBPyConnection | None = None
-        self._cache: OrderedDict[str, tuple[float, Any]] = OrderedDict()
+        self.remote = remote
+        self._lock = threading.Lock()
+        self._cache: OrderedDict[str, Any] = OrderedDict()
         self._cache_max = 256
+        self._cache_bytes = 0
+        self._cache_max_bytes = 32 * 1024 * 1024
         self._telemetry = {
             "total_queries": 0,
             "cache_hits": 0,
@@ -74,8 +100,39 @@ class CarQueryEngine:
         }
         self._baseline_uf_bytes: dict[str, int] = {}
         self._uf_full_bboxes: dict[str, tuple[float, float, float, float]] = {}
-        self._load_manifest_baselines()
-        self._load_uf_bboxes_from_cache()
+        if remote:
+            root = remote.root.rstrip("/")
+            self._properties = {uf: f"{root}/enriched/uf={uf}/data.parquet" for uf in sorted(remote.ufs)}
+            self._history = {uf: f"{root}/lakehouse/historico/uf={uf}/data.parquet" for uf in sorted(remote.history_ufs)}
+        else:
+            self._properties = partition_paths(enriched_dir)
+            self._history = partition_paths(lakehouse_dir / "historico")
+            self._load_manifest_baselines()
+            self._load_uf_bboxes_from_cache()
+
+        if assessment_dir is not None and self.remote:
+            raise ValueError("CAR_ASSESSMENT_DIR só é suportado com partições locais.")
+        self.assessment = Assessment(assessment_dir, self._properties) if assessment_dir is not None else None
+        self._pool = DuckDBPool(remote, pool_size, threads)
+
+    def assessment_for(self, item: dict[str, Any]) -> dict[str, Any]:
+        return self.assessment.lookup(item) if self.assessment is not None else not_assessed()
+
+    def connection(self):
+        return self._pool.connection()
+
+    def close(self) -> None:
+        self._pool.close()
+
+    def local_cache_path(self, name: str) -> Path | None:
+        if self.remote or not self._properties:
+            return None
+        path = self.enriched_dir / name
+        try:
+            latest = max(Path(p).stat().st_mtime_ns for p in self._properties.values())
+            return path if path.stat().st_mtime_ns >= latest else None
+        except OSError:
+            return None
 
     def _load_manifest_baselines(self) -> None:
         mpath = self.lakehouse_dir / "manifest.json"
@@ -89,20 +146,15 @@ class CarQueryEngine:
                 pass
 
     def _load_uf_bboxes_from_cache(self) -> None:
-        cpath = self.enriched_dir / "national_map_clusters_cache.json"
-        if not cpath.exists():
+        cpath = self.local_cache_path("national_map_clusters_cache.json")
+        if cpath is None:
             return
         try:
             data = json.loads(cpath.read_text(encoding="utf-8"))
             for uf, bb in (data.get("_uf_full_bboxes") or {}).items():
-                if isinstance(bb, list) and len(bb) == 4:
-                    self._uf_full_bboxes[uf.upper()] = (
-                        float(bb[0]),
-                        float(bb[1]),
-                        float(bb[2]),
-                        float(bb[3]),
-                    )
-        except Exception:
+                if uf in self._properties and isinstance(bb, list) and len(bb) == 4:
+                    self._uf_full_bboxes[uf] = tuple(map(float, bb))
+        except (OSError, ValueError, TypeError):
             pass
 
     def _imoveis_source_sql(
@@ -111,47 +163,33 @@ class CarQueryEngine:
         bbox: tuple[float, float, float, float] | None = None,
     ) -> str | None:
         if uf:
-            src = self._imoveis_glob(uf)
-            return f"read_parquet('{src}', hive_partitioning=true)"
-        if bbox is not None and self._uf_full_bboxes:
-            minx, miny, maxx, maxy = bbox
-            matched_paths: list[str] = []
-            for uf_code, (sminx, sminy, smaxx, smaxy) in sorted(self._uf_full_bboxes.items()):
-                if smaxx >= minx and sminx <= maxx and smaxy >= miny and sminy <= maxy:
-                    p = self.enriched_dir / f"uf={uf_code}" / "data.parquet"
-                    if p.exists():
-                        matched_paths.append(str(p))
-            if not matched_paths:
-                return None
-            if len(matched_paths) == 1:
-                return f"read_parquet('{matched_paths[0]}', hive_partitioning=true)"
-            paths_sql = ", ".join(f"'{p}'" for p in matched_paths)
-            return f"read_parquet([{paths_sql}], hive_partitioning=true)"
-        src = self._imoveis_glob(None)
-        return f"read_parquet('{src}', hive_partitioning=true)"
+            path = self._properties.get(uf.upper())
+            return read_parquet([path]) if path else None
+        paths = []
+        for code, path in self._properties.items():
+            bb = self._uf_full_bboxes.get(code)
+            if bbox is not None and bb is not None:
+                minx, miny, maxx, maxy = bbox
+                left, bottom, right, top = bb
+                if right < minx or left > maxx or top < miny or bottom > maxy:
+                    continue
+            paths.append(path)
+        return read_parquet(paths) if paths else None
 
-    def _get_con(self) -> duckdb.DuckDBPyConnection:
-        with self._lock:
-            if self._con is None:
-                con = duckdb.connect(database=":memory:")
-                con.execute("LOAD spatial;")
-                con.execute("SET threads TO 4;")
-                self._con = con
-            return self._con
+    def imoveis_relation(
+        self, uf: str | None = None, bbox: tuple[float, float, float, float] | None = None
+    ) -> str:
+        source = self._imoveis_source_sql(uf, bbox)
+        if source is not None:
+            return source
+        # Relação vazia com schema correto para UF ausente.
+        return f"(SELECT * FROM {read_parquet(list(self._properties.values())[:1])} WHERE false)"
 
-    def _imoveis_glob(self, uf: str | None = None) -> str:
-        if uf:
-            p = self.enriched_dir / f"uf={uf.upper()}" / "data.parquet"
-            if p.exists():
-                return str(p)
-        return str(self.enriched_dir / "uf=*" / "data.parquet")
-
-    def _historico_glob(self, uf: str | None = None) -> str:
-        if uf:
-            p = self.lakehouse_dir / "historico" / f"uf={uf.upper()}" / "data.parquet"
-            if p.exists():
-                return str(p)
-        return str(self.lakehouse_dir / "historico" / "uf=*" / "data.parquet")
+    def historico_relation(self, uf: str | None = None) -> str | None:
+        paths = [self._history[uf.upper()]] if uf and uf.upper() in self._history else (
+            [] if uf else list(self._history.values())
+        )
+        return read_parquet(paths) if paths else None
 
     def _baseline_bytes(self, uf: str | None) -> int:
         if uf and uf.upper() in self._baseline_uf_bytes:
@@ -167,17 +205,24 @@ class CarQueryEngine:
     def _cache_get(self, key: str) -> Any | None:
         with self._lock:
             item = self._cache.get(key)
-            if item is None:
-                return None
-            self._cache.move_to_end(key)
-            return item[1]
+            if item is not None:
+                self._cache.move_to_end(key)
+        return deepcopy(item)
 
     def _cache_set(self, key: str, value: Any) -> None:
+        size = value["_size_bytes"]
+        if size > self._cache_max_bytes:
+            return
+        entry = deepcopy(value)
         with self._lock:
-            self._cache[key] = (time.time(), value)
-            self._cache.move_to_end(key)
-            while len(self._cache) > self._cache_max:
-                self._cache.popitem(last=False)
+            previous = self._cache.pop(key, None)
+            if previous is not None:
+                self._cache_bytes -= previous["_size_bytes"]
+            self._cache[key] = entry
+            self._cache_bytes += size
+            while len(self._cache) > self._cache_max or self._cache_bytes > self._cache_max_bytes:
+                _, old = self._cache.popitem(last=False)
+                self._cache_bytes -= old["_size_bytes"]
 
     @staticmethod
     def _normalize_date_upper(value: str) -> str:
@@ -194,7 +239,7 @@ class CarQueryEngine:
             clauses.append("uf = ?")
             params.append(f.uf.upper())
         if f.municipio:
-            clauses.append("LOWER(municipio) LIKE LOWER(?)")
+            clauses.append("strip_accents(LOWER(municipio)) LIKE strip_accents(LOWER(?))")
             params.append(f"%{f.municipio.strip()}%")
         if f.cod_municipio_ibge is not None:
             clauses.append("cod_municipio_ibge = ?")
@@ -204,7 +249,7 @@ class CarQueryEngine:
             params.append(f.cod_imovel.strip())
         if f.geoid:
             clauses.append("geoid = ?")
-            params.append(f.geoid.strip().upper())
+            params.append(published_geoid(f.geoid) or "")
         if f.status_imovel:
             clauses.append("status_imovel = ?")
             params.append(f.status_imovel.upper())
@@ -226,6 +271,8 @@ class CarQueryEngine:
         if f.max_mf is not None:
             clauses.append("m_fiscal <= ?")
             params.append(float(f.max_mf))
+        if f.iru_ate_4_mf is not None:
+            clauses.append(IRU_ATE_4_MF_SQL if f.iru_ate_4_mf else f"NOT {IRU_ATE_4_MF_SQL}")
         if f.updated_since:
             clauses.append("data_atualizacao >= ?")
             params.append(f.updated_since.strip())
@@ -257,6 +304,33 @@ class CarQueryEngine:
             minx, miny, maxx, maxy = f.bbox
             clauses.append("xmax >= ? AND xmin <= ? AND ymax >= ? AND ymin <= ?")
             params.extend([minx, maxx, miny, maxy])
+
+        if f.ogc_bbox is not None:
+            west, south, east, north = f.ogc_bbox
+            # OGC Core inclui feições sem geometria; bbox normal cruza um
+            # envelope, enquanto bbox que cruza o antimeridiano cruza dois.
+            boxes = [(west, east)] if west <= east else [(west, 180.0), (-180.0, east)]
+            intersections = []
+            for left, right in boxes:
+                intersections.append(
+                    "ST_Intersects(ST_Transform(geometry, 'EPSG:4674', 'EPSG:4326', always_xy := true), "
+                    "ST_MakeEnvelope(?, ?, ?, ?))"
+                )
+                params.extend([left, south, right, north])
+            clauses.append("(geometry IS NULL OR " + " OR ".join(intersections) + ")")
+
+        if f.ogc_datetime is not None:
+            start, end = f.ogc_datetime
+            instant = "TRY_CAST(data_atualizacao AS TIMESTAMPTZ)"
+            bounds = []
+            if start is not None:
+                bounds.append(f"{instant} >= CAST(? AS TIMESTAMPTZ)")
+                params.append(start)
+            if end is not None:
+                bounds.append(f"{instant} <= CAST(? AS TIMESTAMPTZ)")
+                params.append(end)
+            if bounds:
+                clauses.append(f"({instant} IS NULL OR (" + " AND ".join(bounds) + "))")
 
         # Point-in-polygon real: pré-filtra por BBOX no Parquet e valida com ST_Contains
         if f.lat is not None and f.lon is not None:
@@ -352,10 +426,13 @@ class CarQueryEngine:
             "esg_grade",
             "esg_score",
             "esg_reason",
+            "score_scope",
             "cluster_id",
             "cluster_name",
         ]
-        select_exprs = list(cols)
+        replacements = {"is_small_property": IRU_ATE_4_MF_SQL, "esg_reason": NEUTRAL_REASON,
+                        "score_scope": SCORE_SCOPES}
+        select_exprs = [f"{replacements[c]} AS {c}" if c in replacements else c for c in cols]
         use_simplify = bool(f.include_geometry and f.simplify)
         if f.include_geometry:
             cols.append("geometry")
@@ -364,12 +441,11 @@ class CarQueryEngine:
                     "ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.0002)) AS geometry"
                 )
             else:
-                select_exprs.append("ST_AsWKB(geometry) AS geometry")
+                geom = "ST_Transform(geometry, 'EPSG:4674', 'EPSG:4326', always_xy := true)" if f.geojson_crs84 else "geometry"
+                select_exprs.append(f"ST_AsWKB({geom}) AS geometry")
 
         select_cols = ", ".join(select_exprs)
-        con = self._get_con()
-
-        with self._lock:
+        with self.connection() as con:
             total = con.execute(
                 f"SELECT COUNT(*) FROM {source_sql} WHERE {where_sql}",
                 params,
@@ -380,7 +456,7 @@ class CarQueryEngine:
                 SELECT {select_cols}
                 FROM {source_sql}
                 WHERE {where_sql}
-                ORDER BY esg_score DESC, area DESC
+                ORDER BY esg_score DESC, area DESC, cod_imovel ASC, geoid ASC
                 LIMIT ? OFFSET ?
                 """,
                 [*params, limit, offset],
@@ -396,7 +472,8 @@ class CarQueryEngine:
                         if use_simplify:
                             rec["geometry"] = json.loads(raw_geom)
                         else:
-                            rec["geometry"] = mapping(wkb.loads(bytes(raw_geom)))
+                            geom = wkb.loads(bytes(raw_geom))
+                            rec["geometry"] = mapping(orient_polygons(geom) if f.geojson_crs84 else geom) if not geom.is_empty else None
                     except Exception:
                         rec["geometry"] = None
                 else:
@@ -420,20 +497,19 @@ class CarQueryEngine:
             "telemetry": self._record_telemetry(elapsed_ms, size_bytes, f.uf, False),
         }
 
-    def _extract_uf_from_code(self, code: str) -> str | None:
+    def uf_hint(self, code: str) -> str | None:
         c = code.strip().upper()
-        if c.startswith("GEOID-BR-") and len(c) >= 12:
-            uf = c[9:11]
-            if uf.isalpha():
-                return uf
-        if len(c) >= 3 and c[2] == "-" and c[:2].isalpha():
+        geoid = published_geoid(c)
+        if geoid:
+            return geoid[9:11]
+        if len(c) >= 3 and c[2] == "-" and c[:2] in UF_NAMES:
             return c[:2]
         return None
 
     def get_imovel_detail(self, cod_or_geoid: str) -> dict[str, Any] | None:
         t0 = time.perf_counter()
         key = cod_or_geoid.strip()
-        uf_hint = self._extract_uf_from_code(key)
+        uf_hint = self.uf_hint(key)
         f = QueryFilters(
             uf=uf_hint,
             geoid=key if key.upper().startswith("GEOID-") else None,
@@ -448,14 +524,13 @@ class CarQueryEngine:
 
         # Busca histórico real de retificações deste imóvel
         hist_records = []
-        hist_path = self.lakehouse_dir / "historico" / f"uf={item['uf']}" / "data.parquet"
-        if hist_path.exists():
-            con = self._get_con()
-            with self._lock:
+        hist_source = self.historico_relation(item["uf"])
+        if hist_source:
+            with self.connection() as con:
                 hrows = con.execute(
                     f"""
                     SELECT dat_criacao, status_imovel, area, m_fiscal, tipo_imovel, flg_ativo
-                    FROM read_parquet('{hist_path}')
+                    FROM {hist_source}
                     WHERE cod_imovel = ?
                     ORDER BY dat_criacao ASC
                     """,
@@ -473,13 +548,14 @@ class CarQueryEngine:
                     }
                 )
 
+        item["assessment"] = self.assessment_for(item)
         item["historico_retificacoes"] = hist_records
         item["telemetry"] = res["telemetry"]
         item["telemetry"]["detail_total_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
         return item
 
     def esg_check_batch(self, codes: list[str]) -> dict[str, Any]:
-        """Verificação bancária / crédito verde em lote (com Hive partition pruning por UF)."""
+        """Pré-triagem cadastral em lote (com Hive partition pruning por UF)."""
         t0 = time.perf_counter()
         cleaned = [c.strip() for c in codes if c and c.strip()][:500]
         if not cleaned:
@@ -488,13 +564,9 @@ class CarQueryEngine:
         # Agrupa códigos por UF para ler SOMENTE as partições necessárias (escala 8,45M imóveis!)
         by_uf: dict[str | None, list[str]] = {}
         for c in cleaned:
-            uf_h = self._extract_uf_from_code(c)
-            if uf_h and (self.enriched_dir / f"uf={uf_h}" / "data.parquet").exists():
+            uf_h = self.uf_hint(c)
+            if uf_h is None or uf_h in self._properties:
                 by_uf.setdefault(uf_h, []).append(c)
-            else:
-                by_uf.setdefault(None, []).append(c)
-
-        con = self._get_con()
         cols = [
             "cod_imovel",
             "geoid",
@@ -513,21 +585,27 @@ class CarQueryEngine:
             "esg_grade",
             "esg_score",
             "esg_reason",
+            "score_scope",
             "cluster_name",
             "data_atualizacao",
         ]
+        replacements = {"is_small_property": IRU_ATE_4_MF_SQL, "esg_reason": NEUTRAL_REASON,
+                        "score_scope": SCORE_SCOPES}
+        projection = ", ".join(f"{replacements[c]} AS {c}" if c in replacements else c for c in cols)
         all_rows = []
-        with self._lock:
+        with self.connection() as con:
             for uf_key, group in by_uf.items():
-                src = self._imoveis_glob(uf_key)
+                src = self._imoveis_source_sql(uf_key)
+                if src is None:
+                    continue
                 placeholders = ", ".join(["?"] * len(group))
                 rows = con.execute(
                     f"""
-                    SELECT {', '.join(cols)}
-                    FROM read_parquet('{src}', hive_partitioning=true)
+                    SELECT {projection}
+                    FROM {src}
                     WHERE cod_imovel IN ({placeholders}) OR geoid IN ({placeholders})
                     """,
-                    [*group, *group],
+                    [*group, *[published_geoid(g) or "" for g in group]],
                 ).fetchall()
                 all_rows.extend(rows)
 
@@ -535,14 +613,11 @@ class CarQueryEngine:
         for r in all_rows:
             rec = dict(zip(cols, r))
             rec["credit_recommendation"] = (
-                "APROVADO AUTOMÁTICO"
-                if rec["esg_grade"] == "A"
-                else "APROVADO COM MONITORAMENTO"
-                if rec["esg_grade"] == "B"
-                else "ANÁLISE MANUAL REQUERIDA"
-                if rec["esg_grade"] == "C"
-                else "BLOQUEADO / INCONFORMIDADE"
+                REVIEW_LABELS.get(rec["esg_grade"], "Sem classificação")
+                if rec["score_scope"] == "heuristica_legada" else "Sem classificação"
             )
+            rec["assessment"] = self.assessment_for(rec)
+            # Flag legada refere-se à projeção, não ao risco de vincular registros.
             rec["lgpd_personal_data_exposed"] = False
             results.append(rec)
 
@@ -552,8 +627,10 @@ class CarQueryEngine:
         return {
             "requested": len(cleaned),
             "found": len(results),
-            "lgpd_compliant": True,
-            "standard": "CAR-ZeroLoad GeoID (FAO/AgStack + LGPD Lei 13.709/2018)",
+            "lgpd_compliant": False,  # Não há atestado de conformidade.
+            "privacy_scope": "A projeção não inclui CPF ou titular; o código, o GeoID e a localização "
+                             "podem vincular registros. Não implica anonimato nem certificação LGPD.",
+            "standard": "CAR-ZeroLoad GeoID legado (formato próprio)",
             "results": results,
             "telemetry": tel,
         }
@@ -561,41 +638,43 @@ class CarQueryEngine:
     def export_filtered(self, f: QueryFilters, fmt: str = "geojson") -> tuple[bytes, str, str]:
         """Exporta apenas o recorte pré-filtrado em GeoJSON, CSV ou GeoParquet."""
         fmt_l = fmt.lower().strip()
-        src = self._imoveis_glob(f.uf)
+        src = self.imoveis_relation(f.uf, f.bbox) if fmt_l in {"csv", "geoparquet"} else None
         where_sql, params = self._build_where(f)
         limit = max(1, min(5000, int(f.limit)))
-        con = self._get_con()
-
         if fmt_l == "geoparquet":
-            with self._lock:
-                tbl = con.execute(
+            with self.connection() as con:
+                tbl = con.sql(
                     f"""
-                    SELECT * EXCLUDE (geometry), ST_AsWKB(geometry) AS geometry
-                    FROM read_parquet('{src}', hive_partitioning=true)
+                    SELECT * REPLACE ({NEUTRAL_REASON} AS esg_reason, {IRU_ATE_4_MF_SQL} AS is_small_property)
+                    FROM (SELECT COLUMNS('^({_PUBLIC_PARQUET_ATTRS})$'), ST_AsWKB(geometry) AS geometry,
+                                 {SCORE_SCOPES} AS score_scope
+                    FROM {src}
                     WHERE {where_sql}
-                    LIMIT ?
+                    ORDER BY esg_score DESC, area DESC, cod_imovel ASC, geoid ASC
+                    LIMIT ? OFFSET ?) snapshot_rows
                     """,
-                    [*params, limit],
+                    params=[*params, limit, max(0, int(f.offset))],
                 ).to_arrow_table()
             buf = io.BytesIO()
-            pq.write_table(tbl, buf, compression="zstd")
+            pq.write_table(attach_geo_metadata(tbl), buf, compression="zstd")
             return buf.getvalue(), "application/vnd.apache.parquet", "sicar_recorte.parquet"
 
         if fmt_l == "csv":
-            with self._lock:
+            with self.connection() as con:
                 df = con.execute(
                     f"""
                     SELECT cod_imovel, geoid, uf, municipio, cod_municipio_ibge,
                            status_imovel, condicao, tipo_imovel, area, m_fiscal,
-                           is_small_property, dat_criacao, data_atualizacao,
+                           {IRU_ATE_4_MF_SQL} AS is_small_property, dat_criacao, data_atualizacao,
                            overlap_count, overlap_pct, rectification_count,
-                           iso19157_score, esg_grade, esg_score, cluster_name,
+                           iso19157_score, esg_grade, esg_score, {SCORE_SCOPES} AS score_scope, cluster_name,
                            centroid_lon, centroid_lat
-                    FROM read_parquet('{src}', hive_partitioning=true)
+                    FROM {src}
                     WHERE {where_sql}
-                    LIMIT ?
+                    ORDER BY esg_score DESC, area DESC, cod_imovel ASC, geoid ASC
+                    LIMIT ? OFFSET ?
                     """,
-                    [*params, limit],
+                    [*params, limit, max(0, int(f.offset))],
                 ).df()
             return df.to_csv(index=False).encode("utf-8"), "text/csv; charset=utf-8", "sicar_recorte.csv"
 
@@ -622,8 +701,9 @@ class CarQueryEngine:
             "sicar_recorte.geojson",
         )
 
-    def run_readonly_sql(self, sql: str, limit: int = 100) -> list[dict[str, Any]]:
+    def _run_generated_sql(self, sql: str, limit: int = 100, *, uf: str | None = None) -> list[dict[str, Any]]:
         """Executa SQL somente leitura sobre a view virtual 'imoveis' (usado pelo NL-to-SQL)."""
+        # Uso exclusivo pelo compilador determinístico; nunca recebe SQL da requisição.
         cleaned = sql.strip().rstrip(";")
         if not cleaned.upper().startswith("SELECT"):
             raise ValueError("Apenas consultas SELECT são permitidas.")
@@ -633,12 +713,11 @@ class CarQueryEngine:
             if f" {kw} " in f" {upper} ":
                 raise ValueError(f"Comando proibido detectado: {kw}")
 
-        src = self._imoveis_glob(None)
-        con = self._get_con()
-        with self._lock:
+        src = self.imoveis_relation(uf)
+        with self.connection() as con:
             con.execute(
                 f"CREATE OR REPLACE TEMP VIEW imoveis AS "
-                f"SELECT * EXCLUDE (geometry) FROM read_parquet('{src}', hive_partitioning=true)"
+                f"SELECT * EXCLUDE (geometry) FROM {src}"
             )
             cur = con.execute(cleaned)
             cols = [d[0] for d in cur.description]
@@ -646,7 +725,7 @@ class CarQueryEngine:
         return [dict(zip(cols, r)) for r in rows]
 
     def get_map_clusters(self, f: QueryFilters | None = None) -> dict[str, Any]:
-        """Resumo espacial por UF para visão nacional (27 UFs) em < 20 ms."""
+        """Resumo espacial por UF para visão geral do snapshot."""
         t0 = time.perf_counter()
         active_filters = f or QueryFilters()
         filter_payload = {
@@ -665,21 +744,12 @@ class CarQueryEngine:
             out["telemetry"] = self._record_telemetry(elapsed_ms, cached["_size_bytes"], None, True)
             return out
 
-        disk_cache_path = self.enriched_dir / "national_map_clusters_cache.json"
-        if is_unfiltered and disk_cache_path.exists():
+        disk_cache_path = self.local_cache_path("national_map_clusters_cache.json") if is_unfiltered else None
+        if disk_cache_path is not None:
             try:
                 loaded = json.loads(disk_cache_path.read_text(encoding="utf-8"))
-                ufs_on_disk = sorted([p.name.split("=", 1)[1] for p in self.enriched_dir.glob("uf=*")])
                 clusters_loaded = loaded.get("clusters") or []
-                if len(clusters_loaded) == len(ufs_on_disk) and clusters_loaded:
-                    for uf_code, bb in (loaded.get("_uf_full_bboxes") or {}).items():
-                        if isinstance(bb, list) and len(bb) == 4:
-                            self._uf_full_bboxes[uf_code.upper()] = (
-                                float(bb[0]),
-                                float(bb[1]),
-                                float(bb[2]),
-                                float(bb[3]),
-                            )
+                if {row["uf"] for row in clusters_loaded} == self._properties.keys():
                     payload_core = {
                         "total_imoveis": int(loaded["total_imoveis"]),
                         "total_ufs": int(loaded["total_ufs"]),
@@ -696,11 +766,9 @@ class CarQueryEngine:
             except Exception:
                 pass
 
-        src = self._imoveis_glob(active_filters.uf)
+        src = self.imoveis_relation(active_filters.uf)
         where_sql, params = self._build_where(active_filters)
-        con = self._get_con()
-
-        with self._lock:
+        with self.connection() as con:
             rows = con.execute(
                 f"""
                 SELECT
@@ -715,12 +783,8 @@ class CarQueryEngine:
                     ROUND(QUANTILE_CONT(CASE WHEN xmin BETWEEN -74 AND -34 THEN xmin END, 0.01), 4) AS min_lon,
                     ROUND(QUANTILE_CONT(CASE WHEN ymin BETWEEN -34 AND 6 THEN ymin END, 0.01), 4) AS min_lat,
                     ROUND(QUANTILE_CONT(CASE WHEN xmax BETWEEN -74 AND -34 THEN xmax END, 0.99), 4) AS max_lon,
-                    ROUND(QUANTILE_CONT(CASE WHEN ymax BETWEEN -34 AND 6 THEN ymax END, 0.99), 4) AS max_lat,
-                    MIN(xmin) AS strict_min_lon,
-                    MIN(ymin) AS strict_min_lat,
-                    MAX(xmax) AS strict_max_lon,
-                    MAX(ymax) AS strict_max_lat
-                FROM read_parquet('{src}', hive_partitioning=true)
+                    ROUND(QUANTILE_CONT(CASE WHEN ymax BETWEEN -34 AND 6 THEN ymax END, 0.99), 4) AS max_lat
+                FROM {src}
                 WHERE {where_sql}
                 GROUP BY uf
                 ORDER BY total_imoveis DESC
@@ -729,7 +793,6 @@ class CarQueryEngine:
             ).fetchall()
 
         clusters: list[dict[str, Any]] = []
-        full_bboxes: dict[str, list[float]] = {}
         total_imoveis = 0
         area_total_ha = 0.0
 
@@ -762,8 +825,6 @@ class CarQueryEngine:
                     "bbox": [min_lon, min_lat, max_lon, max_lat],
                 }
             )
-            if r[12] is not None and r[13] is not None and r[14] is not None and r[15] is not None:
-                full_bboxes[uf_code] = [float(r[12]), float(r[13]), float(r[14]), float(r[15])]
             total_imoveis += cnt
             area_total_ha += area
 
@@ -775,17 +836,6 @@ class CarQueryEngine:
         }
         size_bytes = len(json.dumps(payload_core, default=str).encode("utf-8"))
         self._cache_set(ckey, {**payload_core, "_size_bytes": size_bytes})
-
-        if is_unfiltered and clusters:
-            for uf_code, bb in full_bboxes.items():
-                self._uf_full_bboxes[uf_code] = (bb[0], bb[1], bb[2], bb[3])
-            try:
-                disk_cache_path.write_text(
-                    json.dumps({**payload_core, "_uf_full_bboxes": full_bboxes}, ensure_ascii=False, indent=2),
-                    encoding="utf-8",
-                )
-            except Exception:
-                pass
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
@@ -801,19 +851,34 @@ class CarQueryEngine:
         t["overall_reduction_pct"] = (
             round((total_avoided / max(1, total_avoided + total_served)) * 100.0, 2)
             if t["total_queries"] > 0
-            else 99.4
+            else 0.0
         )
-        t["ufs_loaded"] = sorted(
-            [p.name.split("=", 1)[1] for p in self.enriched_dir.glob("uf=*")]
-        )
+        t["ufs_loaded"] = sorted(self._properties)
+        t["storage"] = "remote" if self.remote else "local"
         return t
 
 
 _ENGINE_SINGLETON: CarQueryEngine | None = None
+_ENGINE_LOCK = threading.Lock()
 
 
 def get_engine() -> CarQueryEngine:
     global _ENGINE_SINGLETON
-    if _ENGINE_SINGLETON is None:
-        _ENGINE_SINGLETON = CarQueryEngine()
-    return _ENGINE_SINGLETON
+    with _ENGINE_LOCK:
+        if _ENGINE_SINGLETON is None:
+            bundle = os.getenv("CAR_ASSESSMENT_DIR")
+            _ENGINE_SINGLETON = CarQueryEngine(
+                assessment_dir=Path(bundle) if bundle else None,
+                remote=RemoteSnapshot.from_env(),
+                pool_size=int(os.getenv("CAR_DUCKDB_POOL_SIZE", "4")),
+                threads=int(os.getenv("CAR_DUCKDB_THREADS", "2")),
+            )
+        return _ENGINE_SINGLETON
+
+
+def close_engine() -> None:
+    global _ENGINE_SINGLETON
+    with _ENGINE_LOCK:
+        old, _ENGINE_SINGLETON = _ENGINE_SINGLETON, None
+    if old is not None:
+        old.close()

@@ -15,17 +15,18 @@ def test_health() -> None:
     body = r.json()
     assert body["status"] == "ok"
     assert body["license"] == "GPL-3.0"
-    assert body["rer_dsp_compatible"] is True
-    assert r.headers.get("X-LGPD-Personal-Data") == "none"
+    assert body["rer_dsp_compatible"] is False
+    assert r.headers.get("X-LGPD-Personal-Data") == "not-assessed"
 
 
-def test_granular_query_and_bandwidth_savings() -> None:
+def test_granular_query_and_legacy_estimates() -> None:
     r = client.get("/api/v1/imoveis", params={"uf": "DF", "max_mf": 4.0, "limit": 20})
     assert r.status_code == 200
     data = r.json()
     assert data["total_matched"] > 0
     assert 0 < data["returned"] <= 20
-    assert data["telemetry"]["bandwidth_reduction_pct"] > 90.0
+    tel = data["telemetry"]
+    assert tel["bandwidth_saved_bytes"] == max(0, tel["traditional_wfs_bytes"] - tel["bytes_served"])
     for item in data["items"]:
         assert item["uf"] == "DF"
         assert item["m_fiscal"] <= 4.0
@@ -46,11 +47,12 @@ def test_imovel_detail_and_esg_geoid() -> None:
     assert "geometry" in det
     assert "historico_retificacoes" in det
 
-    # Consulta pelo Passaporte GeoID anônimo (LGPD-safe)
+    # Lookup pelo identificador geométrico legado; não prova anonimato.
     r_esg = client.get(f"/api/v1/esg-check/{geoid}")
     assert r_esg.status_code == 200
     esg = r_esg.json()
-    assert esg["lgpd_compliant"] is True
+    assert esg["lgpd_compliant"] is False
+    assert "Não implica anonimato" in esg["privacy_scope"]
     assert esg["result"]["lgpd_personal_data_exposed"] is False
     assert esg["result"]["esg_grade"] in {"A", "B", "C", "D"}
 
@@ -144,7 +146,7 @@ def test_ogc_api_features() -> None:
     assert client.get("/ogc").status_code == 200
     conf = client.get("/ogc/conformance")
     assert conf.status_code == 200
-    assert any("ogcapi-features-1" in c for c in conf.json()["conformsTo"])
+    assert conf.json()["conformsTo"] == []  # Sem alegação de conformidade formal.
 
     colls = client.get("/ogc/collections")
     assert colls.status_code == 200

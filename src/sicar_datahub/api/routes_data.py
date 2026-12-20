@@ -19,7 +19,7 @@ class EsgBatchRequest(BaseModel):
         ...,
         min_length=1,
         max_length=500,
-        description="Lista de cod_imovel ou Passaportes GeoID para verificação ESG em lote.",
+        description="Lista de códigos CAR ou GeoIDs para pré-triagem em lote.",
     )
 
 
@@ -42,14 +42,15 @@ def list_imoveis(
     municipio: str | None = Query(None, description="Filtro parcial por nome do município"),
     cod_municipio_ibge: int | None = Query(None),
     cod_imovel: str | None = Query(None),
-    geoid: str | None = Query(None, description="Passaporte GeoID anônimo"),
+    geoid: str | None = Query(None, description="Identificador geométrico legado, não anonimizado"),
     status_imovel: str | None = Query(None, description="AT, PE, SU, CA"),
     condicao: str | None = Query(None, description="Filtro parcial na condição de análise"),
     tipo_imovel: str | None = Query(None, description="IRU, AST, PCT"),
     min_area: float | None = Query(None),
     max_area: float | None = Query(None),
     min_mf: float | None = Query(None, description="Módulos fiscais mínimo"),
-    max_mf: float | None = Query(None, description="Módulos fiscais máximo (ex: 4 para agricultura familiar)"),
+    max_mf: float | None = Query(None, description="Limite superior de módulos fiscais; não comprova agricultura familiar"),
+    iru_ate_4_mf: bool | None = Query(None, description="IRU com 0 < MF ≤ 4"),
     updated_since: str | None = Query(None, description="Data ISO mínima de atualização (ex: 2024-01-01)"),
     updated_before: str | None = Query(None, description="Data ISO máxima de atualização (ex: 2024-12-31)"),
     created_after: str | None = Query(None, description="Data ISO mínima de criação (ex: 2024-01-01)"),
@@ -82,6 +83,7 @@ def list_imoveis(
         max_area=max_area,
         min_mf=min_mf,
         max_mf=max_mf,
+        iru_ate_4_mf=iru_ate_4_mf,
         updated_since=updated_since,
         updated_before=updated_before,
         created_after=created_after,
@@ -103,22 +105,30 @@ def list_imoveis(
 
 @router.get("/map/clusters", summary="Resumo espacial por UF (27 estados) para visão nacional com bolhas proporcionais")
 def map_clusters(
+    municipio: str | None = Query(None),
+    cod_municipio_ibge: int | None = Query(None),
+    condicao: str | None = Query(None),
     status_imovel: str | None = Query(None, description="AT, PE, SU, CA"),
     tipo_imovel: str | None = Query(None, description="IRU, AST, PCT"),
     esg_grade: str | None = Query(None, description="A, B, C ou D"),
     has_overlap: bool | None = Query(None),
     min_mf: float | None = Query(None),
     max_mf: float | None = Query(None),
+    iru_ate_4_mf: bool | None = Query(None, description="IRU com 0 < MF ≤ 4"),
     updated_since: str | None = Query(None),
     updated_before: str | None = Query(None),
 ) -> dict[str, Any]:
     f = QueryFilters(
+        municipio=municipio,
+        cod_municipio_ibge=cod_municipio_ibge,
+        condicao=condicao,
         status_imovel=status_imovel,
         tipo_imovel=tipo_imovel,
         esg_grade=esg_grade,
         has_overlap=has_overlap,
         min_mf=min_mf,
         max_mf=max_mf,
+        iru_ate_4_mf=iru_ate_4_mf,
         updated_since=updated_since,
         updated_before=updated_before,
     )
@@ -138,11 +148,13 @@ def export_imoveis(
     format: str = Query("geojson", pattern="^(geojson|csv|geoparquet)$"),
     uf: str | None = Query(None),
     municipio: str | None = Query(None),
+    cod_municipio_ibge: int | None = Query(None),
     status_imovel: str | None = Query(None),
     condicao: str | None = Query(None),
     tipo_imovel: str | None = Query(None),
     max_mf: float | None = Query(None),
     min_mf: float | None = Query(None),
+    iru_ate_4_mf: bool | None = Query(None, description="IRU com 0 < MF ≤ 4"),
     updated_since: str | None = Query(None, description="Data ISO mínima de atualização (ex: 2024-01-01)"),
     updated_before: str | None = Query(None, description="Data ISO máxima de atualização (ex: 2024-12-31)"),
     created_after: str | None = Query(None, description="Data ISO mínima de criação (ex: 2024-01-01)"),
@@ -155,11 +167,13 @@ def export_imoveis(
     f = QueryFilters(
         uf=uf,
         municipio=municipio,
+        cod_municipio_ibge=cod_municipio_ibge,
         status_imovel=status_imovel,
         condicao=condicao,
         tipo_imovel=tipo_imovel,
         max_mf=max_mf,
         min_mf=min_mf,
+        iru_ate_4_mf=iru_ate_4_mf,
         updated_since=updated_since,
         updated_before=updated_before,
         created_after=created_after,
@@ -180,30 +194,34 @@ def export_imoveis(
     )
 
 
-@router.get("/esg-check/{cod_or_geoid}", summary="Passaporte GeoID + Verificação ESG / Crédito Verde (LGPD-safe)")
+@router.get("/esg-check/{cod_or_geoid}", summary="Pré-triagem por código CAR ou GeoID")
 def esg_check_single(cod_or_geoid: str) -> dict[str, Any]:
     res = get_engine().esg_check_batch([cod_or_geoid])
     if not res["results"]:
         raise HTTPException(status_code=404, detail=f"Imóvel ou GeoID não encontrado: {cod_or_geoid}")
     return {
-        "lgpd_compliant": True,
+        "lgpd_compliant": res["lgpd_compliant"],
+        "privacy_scope": res["privacy_scope"],
         "standard": res["standard"],
         "result": res["results"][0],
         "telemetry": res["telemetry"],
     }
 
 
-@router.post("/esg-check/batch", summary="Verificação ESG / Crédito Verde em lote para bancos e cooperativas")
+@router.post("/esg-check/batch", summary="Pré-triagem cadastral e cruzamentos em lote")
 def esg_check_batch(req: EsgBatchRequest) -> dict[str, Any]:
     return get_engine().esg_check_batch(req.codes)
 
 
-@router.get("/telemetry", summary="Telemetria em tempo real de economia de banda e latência")
+@router.get("/telemetry", summary="Tempos do motor e estimativas de tamanho (não mede tráfego real)")
 def telemetry() -> dict[str, Any]:
+    """Comparações legadas usam JSON estimado e uma referência WFS local ou de fallback.
+    Não medem tráfego HTTP, I/O em storage remoto ou economia real.
+    """
     return get_engine().get_telemetry()
 
 
-@router.get("/benchmarks", summary="Resultados reais de benchmark (WFS tradicional vs CAR-ZeroLoad)")
+@router.get("/benchmarks", summary="Benchmark local: motor CAR-ZeroLoad vs SQL direto no mesmo snapshot")
 def benchmarks() -> dict[str, Any]:
     bpath = BENCHMARKS_DIR / "benchmark_results.json"
     if not bpath.exists():
