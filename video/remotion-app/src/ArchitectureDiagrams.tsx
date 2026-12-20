@@ -43,15 +43,15 @@ export const DiagramOldRequest: React.FC<{ active?: boolean }> = ({ active = fal
     {/* Search Magnifier Icon */}
     <circle cx="46" cy="38" r="8.5" stroke={PALETTE.ink} strokeWidth="2.2" />
     <line x1="52.5" y1="44.5" x2="58" y2="50" stroke={PALETTE.ink} strokeWidth="2.4" strokeLinecap="round" />
-    <text
+      <text
       x="72"
       y="42.5"
       fill={PALETTE.ink}
       fontFamily={FONTS.mono}
-      fontSize="13.5"
+      fontSize="13.2"
       fontWeight="700"
     >
-      1 fazenda · filtro simples
+      Recorte filtrado · lote
     </text>
 
     {/* Mini User / Analyst Pill */}
@@ -122,21 +122,21 @@ export const DiagramOldRequest: React.FC<{ active?: boolean }> = ({ active = fal
     <circle cx="196" cy="198" r="3" fill={PALETTE.white} />
 
     {/* Callout Tag pointing to the tiny parcel */}
-    <rect x="218" y="246" width="96" height="44" rx="8" fill={PALETTE.ink} />
-    <text x="266" y="265" textAnchor="middle" fill={PALETTE.greenPale} fontFamily={FONTS.mono} fontSize="10.5" fontWeight="700">
-      DADO ÚTIL
+    <rect x="208" y="246" width="110" height="44" rx="8" fill={PALETTE.ink} />
+    <text x="263" y="265" textAnchor="middle" fill={PALETTE.greenPale} fontFamily={FONTS.mono} fontSize="10.2" fontWeight="700">
+      WMS 1-A-1 OK
     </text>
-    <text x="266" y="281" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="13.5" fontWeight="700">
-      ~115 KB
+    <text x="263" y="281" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="12" fontWeight="700">
+      Lote: bloqueia
     </text>
 
     {/* Bottom Warning Pill */}
     <rect x="24" y="328" width="312" height="44" rx="11" fill={PALETTE.redBg} stroke={PALETTE.redLine} strokeWidth="1.5" />
-    <text x="180" y="347" textAnchor="middle" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="11.5" fontWeight="700">
-      PROBLEMA: NÃO FILTRA ANTES
+    <text x="180" y="347" textAnchor="middle" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="11.2" fontWeight="700">
+      WAF / CAPTCHA NA AUTOMAÇÃO
     </text>
-    <text x="180" y="363" textAnchor="middle" fill={PALETTE.inkMid} fontFamily={FONTS.body} fontSize="12.5" fontWeight="600">
-      Obriga baixar o estado inteiro
+    <text x="180" y="363" textAnchor="middle" fill={PALETTE.inkMid} fontFamily={FONTS.body} fontSize="12.2" fontWeight="600">
+      Sem filtro prévio para recorte ou lote
     </text>
   </svg>
 );
@@ -162,11 +162,11 @@ export const DiagramOldMonolithWfs: React.FC<{ active?: boolean }> = ({ active =
       d="M30 28C30 20.3 36.3 14 44 14H316C323.7 14 330 20.3 330 28V48H30V28Z"
       fill={PALETTE.red}
     />
-    <text x="48" y="36" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="12" fontWeight="700">
-      S3 · PACOTE MONOLÍTICO
+    <text x="48" y="36" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="11.8" fontWeight="700">
+      S3 · PACOTE ESTADUAL
     </text>
-    <text x="314" y="36" textAnchor="end" fill={PALETTE.redSoft} fontFamily={FONTS.mono} fontSize="12" fontWeight="700">
-      2,16 GB
+    <text x="314" y="36" textAnchor="end" fill={PALETTE.redSoft} fontFamily={FONTS.mono} fontSize="11.5" fontWeight="700">
+      MONOLÍTICO
     </text>
 
     {/* Dense Packed Rows (No spatial partition, no columns) */}
@@ -178,8 +178,8 @@ export const DiagramOldMonolithWfs: React.FC<{ active?: boolean }> = ({ active =
     ))}
     {/* Overlay Tag */}
     <rect x="86" y="72" width="188" height="32" rx="8" fill={PALETTE.ink} fillOpacity="0.92" />
-    <text x="180" y="92.5" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="12.5" fontWeight="700">
-      MG.gpkg / CSV inteiro
+    <text x="180" y="92.5" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="12.2" fontWeight="700">
+      UF.gpkg / CSV inteiro
     </text>
 
     {/* Heavy Arrows Pushing Down into GeoServer WFS Funnel */}
@@ -286,10 +286,10 @@ export const DiagramOldRamOverflow: React.FC<{ active?: boolean }> = ({ active =
       textAnchor="middle"
       fill={PALETTE.white}
       fontFamily={FONTS.mono}
-      fontSize="15.5"
+      fontSize="14.5"
       fontWeight="800"
     >
-      byte[] · 2,16 GB RAM
+      byte[] · 100% na RAM
     </text>
 
     {/* Stacked Memory Slabs Showing Entire State Loaded Just to Filter 1 Parcel */}
@@ -379,32 +379,32 @@ export const DiagramOldWaitResult: React.FC<{ active?: boolean }> = ({ active = 
     <circle cx="180" cy="126" r="7" fill={PALETTE.ink} />
 
     {/* Badge on right of clock */}
-    <rect x="232" y="108" width="76" height="34" rx="17" fill={PALETTE.red} />
-    <text x="270" y="130" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="14" fontWeight="800">
-      30 min
+    <rect x="224" y="108" width="90" height="34" rx="17" fill={PALETTE.red} />
+    <text x="269" y="130" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="12.5" fontWeight="800">
+      BLOQUEIO
     </text>
 
     {/* Two High-Contrast Output Metric Plates */}
     <rect x="24" y="242" width="150" height="84" rx="12" fill={PALETTE.white} stroke={PALETTE.redLine} strokeWidth="1.8" />
-    <text x="99" y="268" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10.8" fontWeight="700">
-      TRAFEGADO
+    <text x="99" y="268" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10.2" fontWeight="700">
+      ACESSO ROBÔ
     </text>
-    <text x="99" y="302" textAnchor="middle" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="26" fontWeight="800">
-      2,16 GB
+    <text x="99" y="302" textAnchor="middle" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="17" fontWeight="800">
+      WAF/CAPTCHA
     </text>
 
     <rect x="186" y="242" width="150" height="84" rx="12" fill={PALETTE.red} />
-    <text x="261" y="268" textAnchor="middle" fill={PALETTE.redSoft} fontFamily={FONTS.mono} fontSize="10.8" fontWeight="700">
-      ESPERA MÉDIA
+    <text x="261" y="268" textAnchor="middle" fill={PALETTE.redSoft} fontFamily={FONTS.mono} fontSize="10.2" fontWeight="700">
+      DOWNLOAD UF
     </text>
-    <text x="261" y="302" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="26" fontWeight="800">
-      ~30 min
+    <text x="261" y="302" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="17" fontWeight="800">
+      100% INTEIRO
     </text>
 
     {/* Bottom Summary Tag */}
     <rect x="24" y="340" width="312" height="34" rx="10" fill={PALETTE.ink} />
-    <text x="180" y="362" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="12" fontWeight="700">
-      Para consultar 1 única fazenda
+    <text x="180" y="362" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="11.5" fontWeight="700">
+      Sem lote 0 CPF · sem GeoParquet / OGC
     </text>
   </svg>
 );
@@ -1013,10 +1013,10 @@ export const DiagramGeoParquet: React.FC<{ active?: boolean }> = ({ active = fal
           textAnchor="middle"
           fill={PALETTE.inkMid}
           fontFamily={FONTS.mono}
-          fontSize="22"
+          fontSize="18"
           fontWeight="700"
         >
-          14,6 GB
+          EPSG:4674
         </text>
         <text
           x="92"
@@ -1024,10 +1024,10 @@ export const DiagramGeoParquet: React.FC<{ active?: boolean }> = ({ active = fal
           textAnchor="middle"
           fill={PALETTE.muted}
           fontFamily={FONTS.mono}
-          fontSize="11"
+          fontSize="10.5"
           fontWeight="600"
         >
-          BRUTO · 27 UFs
+          PyQGIS · GDAL
         </text>
 
         {/* Compression Press Chevrons + ZSTD tag */}
@@ -1324,52 +1324,52 @@ export const DiagramBboxRange: React.FC<{ active?: boolean }> = ({ active = fals
       <path d="M198 258L207 265L198 272" stroke={PALETTE.green} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* HTTP Range Byte Packet Card (bottom-right) */}
-      <rect x="212" y="218" width="132" height="96" rx="13" fill={PALETTE.ink} />
+      <rect x="210" y="216" width="136" height="98" rx="13" fill={PALETTE.ink} />
       <text
         x="278"
-        y="241"
+        y="239"
         textAnchor="middle"
         fill={PALETTE.greenPale}
         fontFamily={FONTS.mono}
-        fontSize="11"
+        fontSize="10.5"
         fontWeight="700"
-        letterSpacing="0.6"
+        letterSpacing="0.5"
       >
-        HTTP RANGE
+        HTTP RANGE 206
       </text>
       <text
         x="278"
-        y="273"
+        y="271"
         textAnchor="middle"
         fill={PALETTE.white}
         fontFamily={FONTS.mono}
-        fontSize="24"
+        fontSize="18.5"
         fontWeight="800"
       >
-        115 KB
+        3,31% lido
       </text>
-      <rect x="230" y="284" width="96" height="20" rx="10" fill="rgba(134, 239, 172, 0.16)" />
+      <rect x="224" y="284" width="108" height="20" rx="10" fill="rgba(134, 239, 172, 0.16)" />
       <text
         x="278"
         y="298"
         textAnchor="middle"
         fill={PALETTE.greenPale}
         fontFamily={FONTS.mono}
-        fontSize="10.2"
+        fontSize="9.8"
         fontWeight="700"
       >
-        pula 99,99%
+        SeaweedFS real
       </text>
 
       {/* Bottom Byte-Offset Bar */}
       <g>
         <rect x="18" y="332" width="326" height="24" rx="12" fill={PALETTE.neutralBg} />
-        <rect x="170" y="336" width="14" height="16" rx="4" fill={PALETTE.green} />
-        <text x="94" y="348" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10.2" fontWeight="600">
-          99,99% ignorado
+        <rect x="170" y="336" width="16" height="16" rx="4" fill={PALETTE.green} />
+        <text x="94" y="348" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10" fontWeight="600">
+          96,7% pulado (18 GETs)
         </text>
-        <text x="264" y="348" textAnchor="middle" fill={PALETTE.green} fontFamily={FONTS.mono} fontSize="10.4" fontWeight="700">
-          faixa de bytes exata
+        <text x="266" y="348" textAnchor="middle" fill={PALETTE.green} fontFamily={FONTS.mono} fontSize="10" fontWeight="700">
+          6,76 MB → 13,2 KB
         </text>
       </g>
     </svg>
@@ -1382,23 +1382,23 @@ export const DiagramBboxRange: React.FC<{ active?: boolean }> = ({ active = fals
 export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = false }) => (
   <svg width="100%" height="100%" viewBox="0 0 360 370" fill="none">
     {/* Top Floating Badges (clear of orbital ring!) */}
-    <rect x="26" y="14" width="90" height="30" rx="15" fill={PALETTE.green} />
+    <rect x="18" y="14" width="112" height="30" rx="15" fill={PALETTE.green} />
     <text
-      x="71"
+      x="74"
       y="33.5"
       textAnchor="middle"
       fill={PALETTE.white}
       fontFamily={FONTS.mono}
-      fontSize="14"
+      fontSize="13.5"
       fontWeight="700"
     >
-      0,2 s
+      31,3 ms
     </text>
 
     <rect
-      x="204"
+      x="198"
       y="14"
-      width="130"
+      width="142"
       height="30"
       rx="15"
       fill={PALETTE.white}
@@ -1406,17 +1406,17 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
       strokeWidth="1.8"
     />
     {/* Crisp Lightning Bolt Icon */}
-    <path d="M224 20.5L217 30H223L221 38L230 28H223.5L224 20.5Z" fill={PALETTE.green} />
+    <path d="M218 20.5L211 30H217L215 38L224 28H217.5L218 20.5Z" fill={PALETTE.green} />
     <text
-      x="278"
+      x="280"
       y="33.5"
       textAnchor="middle"
       fill={PALETTE.green}
       fontFamily={FONTS.mono}
-      fontSize="12"
+      fontSize="11.5"
       fontWeight="700"
     >
-      Cache LRU
+      40 cons. LRU
     </text>
 
     {/* Outer Cache LRU Orbital Ring */}
@@ -1476,11 +1476,11 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
       textAnchor="middle"
       fill={PALETTE.greenPale}
       fontFamily={FONTS.mono}
-      fontSize="11.5"
+      fontSize="11"
       fontWeight="700"
-      letterSpacing="0.9"
+      letterSpacing="0.7"
     >
-      SPATIAL · C++
+      POOL 4×2 · SPATIAL
     </text>
 
     {/* Clean 3-Way Branching Output Arrows (starting cleanly from bottom of engine core) */}
@@ -1505,11 +1505,11 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
         strokeLinejoin="round"
       />
       <circle cx="64" cy="288" r="4" fill={PALETTE.green} />
-      <text x="64" y="328" textAnchor="middle" fill={PALETTE.ink} fontFamily={FONTS.display} fontSize="15" fontWeight="800">
-        Mapa
+      <text x="64" y="328" textAnchor="middle" fill={PALETTE.ink} fontFamily={FONTS.display} fontSize="14.5" fontWeight="800">
+        Piloto MT
       </text>
-      <text x="64" y="344" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10.2" fontWeight="600">
-        Web · Zoom
+      <text x="64" y="344" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="9.6" fontWeight="600">
+        IBAMA·ICMBio
       </text>
     </g>
 
@@ -1525,11 +1525,11 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
       />
       <path d="M158 291L180 302L202 291" stroke={PALETTE.green} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M158 299L180 310L202 299" stroke={PALETTE.green} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <text x="180" y="328" textAnchor="middle" fill={PALETTE.ink} fontFamily={FONTS.display} fontSize="15" fontWeight="800">
-        QGIS / OGC
+      <text x="180" y="328" textAnchor="middle" fill={PALETTE.ink} fontFamily={FONTS.display} fontSize="14.5" fontWeight="800">
+        PyQGIS / OGC
       </text>
-      <text x="180" y="344" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10.2" fontWeight="600">
-        API Aberta
+      <text x="180" y="344" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="9.8" fontWeight="600">
+        EPSG:4674
       </text>
     </g>
 
@@ -1544,8 +1544,8 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
         strokeLinejoin="round"
       />
       <path d="M289.5 289.5L294 294L303.5 284.5" stroke={PALETTE.green} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-      <text x="296" y="328" textAnchor="middle" fill={PALETTE.ink} fontFamily={FONTS.display} fontSize="15" fontWeight="800">
-        Bancos
+      <text x="296" y="328" textAnchor="middle" fill={PALETTE.ink} fontFamily={FONTS.display} fontSize="14.5" fontWeight="800">
+        Pré-triagem
       </text>
       <rect x="267" y="333" width="58" height="16" rx="8" fill={PALETTE.greenSoft} />
       <text x="296" y="344.5" textAnchor="middle" fill={PALETTE.green} fontFamily={FONTS.mono} fontSize="10.2" fontWeight="700">

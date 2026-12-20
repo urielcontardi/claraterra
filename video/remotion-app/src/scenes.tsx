@@ -2281,7 +2281,7 @@ export const Scene07Escala: React.FC = () => {
           transform: `translateY(${interpolate(ctaSp, [0, 1], [12, 0])}px)`,
         }}
       >
-        <span>Teste ao vivo agora</span>
+        <span>Vídeo histórico</span>
         <span style={{ color: COLORS.lineStrong }}>|</span>
         <span
           style={{
@@ -2290,7 +2290,7 @@ export const Scene07Escala: React.FC = () => {
             color: COLORS.brand,
           }}
         >
-          https://proposal.contardi.dev
+          Não usar na inscrição
         </span>
         <span style={{ color: COLORS.lineStrong }}>|</span>
         <span style={{ color: COLORS.inkMuted, fontSize: 17 }}>

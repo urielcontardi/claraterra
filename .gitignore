@@ -11,19 +11,26 @@ data/raw/
 data/lakehouse/imoveis/
 data/lakehouse/historico/
 data/enriched/uf=*/
-data/lgpd_audit.jsonl
+data/enriched/*.parquet
+data/*.jsonl
 
 # Logs e ambiente local
 *.log
 .env
 .DS_Store
 
-# Video build artifacts (reproduzíveis via video/generate_audio.py + Remotion)
+# Video build artifacts, capturas, áudios, previews e stems (reproduzíveis via scripts em video/)
 video/.venv/
 video/remotion-app/node_modules/
 video/remotion-app/out/
 video/remotion-app/public/
 video/assets/audio/
+video/assets/captures/
+video/assets/captures_final/
+video/audio*/
+video/stems/
+video/previews/
+**/preview_*.png
 *.mp4
 *.wav
-
+*.mp3
