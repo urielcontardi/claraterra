@@ -1,6 +1,6 @@
 # CAR-ZeroLoad — Fontes Oficiais e Checklist de Submissão (InovaCAR)
 
-**Conferido em 20/12/2026 · Inscrição: Ciclo 1 · Fase 1 · Desafio 3 (Ampliando o acesso aos dados do CAR).**
+**Conferido em 21/12/2026 · Inscrição: Ciclo 1 · Fase 1 · Desafio 3 (Ampliando o acesso aos dados do CAR).**
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## 2. Regras de Avaliação e Envio (§§6–7 e §§11–13)
 
-- **Entregáveis obrigatórios (§§6.1–6.2):** respostas estruturadas aos critérios + **dois vídeos MP4 distintos** (1. **Pitch Executivo**; 2. **Demonstração do Protótipo**), com duração máxima de **3:00 cada** (nossas entregas finais têm **`2m45,9s` / `165,91s`** e **`2m41,9s` / `161,88s`**, estritamente `< 180s`, garantindo folga segura contra o corte aos 3:00 previsto no §6.3).
+- **Entregáveis obrigatórios (§§6.1–6.2):** respostas estruturadas aos critérios + **dois vídeos MP4 distintos e 100% complementares** (1. **Pitch Executivo**; 2. **Demonstração do Protótipo**), com duração máxima de **3:00 cada** (nossas entregas finais têm **`2m36,7s` / `156,72s`** e **`2m41,9s` / `161,88s`**, estritamente `< 180s`, garantindo folga segura contra o corte aos 3:00 previsto no §6.3 e zero repetição de cenas entre Pitch e Protótipo).
 - **Pesos e desempate (§§7.10–7.12, notas 1 a 5):**
   1. **Aderência ao desafio** — Peso 2 (1º critério de desempate);
   2. **Capacidade de desenvolvimento** — Peso 2 (2º critério de desempate);
@@ -49,7 +49,7 @@ Os dois arquivos MP4 finais estão renderizados, verificados e disponíveis loca
 
 | Vídeo Final | Duração | Tamanho | Especificação Técnica | SHA-256 | Pré-visualização (Preview) |
 |---|---|---|---|---|---|
-| **`CAR-ZeroLoad_Pitch_Final_3min.mp4`** | **`2m45,9s`** (`165,91s`) | **`28,13 MB`** (`29.501.348 B`) | 1920×1080 · 30 fps · H.264 · AAC estéreo | `4d101bef...4220f09` | [CAR-ZeroLoad_Pitch_Final_3min.mp4](https://proposal.contardi.dev/static/CAR-ZeroLoad_Pitch_Final_3min.mp4) |
+| **`CAR-ZeroLoad_Pitch_Final_3min.mp4`** | **`2m36,7s`** (`156,72s`) | **`14,18 MB`** (`14.870.828 B`) | 1920×1080 · 30 fps · H.264 · AAC estéreo | `cf8ba109...bbdd7fa4` | [CAR-ZeroLoad_Pitch_Final_3min.mp4](https://proposal.contardi.dev/static/CAR-ZeroLoad_Pitch_Final_3min.mp4) |
 | **`CAR-ZeroLoad_Prototipo_Final_3min.mp4`** | **`2m41,9s`** (`161,88s`) | **`57,08 MB`** (`59.854.870 B`) | 1920×1080 · 30 fps · H.264 · AAC estéreo | `30c6dc50...96b35113` | [CAR-ZeroLoad_Prototipo_Final_3min.mp4](https://proposal.contardi.dev/static/CAR-ZeroLoad_Prototipo_Final_3min.mp4) |
 
 - **Stems limpos para eventual regravação em voz humana (Cláusula 13.1):** caso o proponente prefira substituir a locução TTS pela própria voz humana antes do upload oficial na plataforma da Enap, os stems sem voz e trilhas separadas estão prontos localmente em `video/stems/`:
@@ -62,7 +62,7 @@ Os dois arquivos MP4 finais estão renderizados, verificados e disponíveis loca
 
 - [x] **Marca única `CAR-ZeroLoad`:** verificada em 100% dos textos, slides, legendas e nomes de arquivo finais.
 - [ ] **Dados do proponente:** todos os blocos `[PREENCHER PELO PROPONENTE: ...]` preenchidos diretamente no formulário oficial (elegibilidade §4, equipe, experiência, disponibilidade ≥ 60% na Fase 2 e URL do repositório GitHub se aplicável).
-- [x] **Vídeo 1 — Pitch Executivo (`CAR-ZeroLoad_Pitch_Final_3min.mp4`):** produzido a partir de [`roteiro_video_pitch.md`](roteiro_video_pitch.md) (`2m45,9s` / `165,91s` · `28,13 MB` · 1920×1080 30fps · AAC estéreo · preview em `https://proposal.contardi.dev/static/CAR-ZeroLoad_Pitch_Final_3min.mp4`).
+- [x] **Vídeo 1 — Pitch Executivo (`CAR-ZeroLoad_Pitch_Final_3min.mp4`):** produzido a partir de [`roteiro_video_pitch.md`](roteiro_video_pitch.md) em 6 cenas editoriais/SVG 100% desduplicadas do Protótipo (`2m36,7s` / `156,72s` · `14,18 MB` · 1920×1080 30fps · AAC estéreo · SHA-256 `cf8ba109...bbdd7fa4` · preview em `https://proposal.contardi.dev/static/CAR-ZeroLoad_Pitch_Final_3min.mp4`).
 - [x] **Vídeo 2 — Demonstração Técnica (`CAR-ZeroLoad_Prototipo_Final_3min.mp4`):** produzido a partir de [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md), mostrando o produto ao vivo de ponta a ponta (`2m41,9s` / `161,88s` · `57,08 MB` · 1920×1080 30fps · AAC estéreo · preview em `https://proposal.contardi.dev/static/CAR-ZeroLoad_Prototipo_Final_3min.mp4`).
 - [ ] **Revisão final de áudio e direitos (§§11–13 / Cláusula 13.1):** revisar os dois MP4 na íntegra; opcionalmente substituir a locução TTS pela voz humana do proponente usando os stems em `video/stems/` (`pitch_no_voice.mp4`, `prototipo_no_voice.mp4`, `*_bgm.wav`), e confirmar créditos de mapas-base (OSM / Esri World Imagery) e dados públicos oficiais.
 - [x] **Demo ao vivo (`https://proposal.contardi.dev/`):** operacional (`/health` HTTP 200) e vídeos acessíveis em `/static/CAR-ZeroLoad_*_Final_3min.mp4`; conferir visualmente no navegador antes do envio.

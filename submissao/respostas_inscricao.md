@@ -5,7 +5,7 @@
 - **Nome da solução:** **CAR-ZeroLoad** — Motor Cloud-Native de Consulta Seletiva, Interoperabilidade Geoespacial e Pré-Triagem do CAR
 - **Demonstração ao vivo:** [https://proposal.contardi.dev/](https://proposal.contardi.dev/)
 - **Vídeos finais verificados (upload obrigatório no formulário Enap · pré-visualização online):**
-  - **Pitch Executivo:** `CAR-ZeroLoad_Pitch_Final_3min.mp4` (`2m45,9s` / `165,91s` · `28,13 MB` · 1080p 30fps AAC estéreo · [preview](https://proposal.contardi.dev/static/CAR-ZeroLoad_Pitch_Final_3min.mp4))
+  - **Pitch Executivo:** `CAR-ZeroLoad_Pitch_Final_3min.mp4` (`2m36,7s` / `156,72s` · `14,18 MB` · 1080p 30fps AAC estéreo · [preview](https://proposal.contardi.dev/static/CAR-ZeroLoad_Pitch_Final_3min.mp4))
   - **Demonstração do Protótipo:** `CAR-ZeroLoad_Prototipo_Final_3min.mp4` (`2m41,9s` / `161,88s` · `57,08 MB` · 1080p 30fps AAC estéreo · [preview](https://proposal.contardi.dev/static/CAR-ZeroLoad_Prototipo_Final_3min.mp4))
   - *Stems limpos sem voz (`pitch_no_voice.mp4`, `prototipo_no_voice.mp4`, `*_bgm.wav`) disponíveis em `video/stems/` para eventual substituição do TTS por voz humana do proponente antes do protocolo (Cláusula 13.1).*
 - **Licença do código próprio:** `GPL-3.0-or-later` (100% compatível com o ecossistema público `Rural-Environmental-Registry/dsp-*` do CAR DPG)

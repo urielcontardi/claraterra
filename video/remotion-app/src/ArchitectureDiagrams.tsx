@@ -229,7 +229,105 @@ export const DiagramOldMonolithWfs: React.FC<{ active?: boolean }> = ({ active =
 );
 
 /**
- * OLD STAGE 03: Memória RAM do servidor estourando (JVM Heap · byte[] 99%)
+ * OLD STAGE 03 (HONEST & GROUNDED): Filtro local pós-download / GeoServer WFS sem corte prévio
+ * Sem citar "RAM byte[]" ou alegações sem lastro.
+ */
+export const DiagramOldWfsLocalFilter: React.FC<{ active?: boolean }> = ({ active = false }) => (
+  <svg width="100%" height="100%" viewBox="0 0 360 390" fill="none">
+    {/* Local GIS / Pipeline Workstation Frame */}
+    <rect
+      x="26"
+      y="18"
+      width="308"
+      height="252"
+      rx="16"
+      fill={PALETTE.white}
+      stroke={active ? PALETTE.red : PALETTE.ink}
+      strokeWidth={active ? "2.6" : "2.1"}
+    />
+
+    {/* Top Title Bar */}
+    <path
+      d="M26 34C26 25.2 33.2 18 42 18H318C326.8 18 334 25.2 334 34V60H26V34Z"
+      fill={PALETTE.ink}
+    />
+    <circle cx="48" cy="39" r="5" fill={PALETTE.red} />
+    <circle cx="65" cy="39" r="5" fill="#F59E0B" />
+    <circle cx="82" cy="39" r="5" fill="#94A3B8" />
+    <text x="316" y="43.5" textAnchor="end" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="11.4" fontWeight="700">
+      FILTRO LOCAL · GIS / WFS
+    </text>
+
+    {/* Huge Payload Downloaded vs Tiny Useful Subset */}
+    <text x="46" y="86" fill={PALETTE.ink} fontFamily={FONTS.mono} fontSize="10.8" fontWeight="700">
+      PACOTE DA UF INTEIRA
+    </text>
+    <text x="314" y="86" textAnchor="end" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="11.2" fontWeight="800">
+      100% BAIXADO
+    </text>
+
+    {/* Full Red Bar representing 100% state downloaded */}
+    <rect x="46" y="96" width="268" height="36" rx="8" fill={PALETTE.redSoft} stroke={PALETTE.red} strokeWidth="1.8" />
+    <rect x="50" y="100" width="260" height="28" rx="5" fill={PALETTE.red} />
+    {[76, 108, 140, 172, 204, 236, 268].map((x) => (
+      <line
+        key={x}
+        x1={x}
+        y1="100"
+        x2={x - 12}
+        y2="128"
+        stroke={PALETTE.white}
+        strokeOpacity="0.18"
+        strokeWidth="5"
+      />
+    ))}
+    <text x="180" y="119" textAnchor="middle" fill={PALETTE.white} fontFamily={FONTS.mono} fontSize="12.5" fontWeight="800">
+      Milhões de registros excedentes
+    </text>
+
+    {/* Downward filter arrow */}
+    <path d="M180 138V162" stroke={PALETTE.inkMid} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M174 156L180 164L186 156" stroke={PALETTE.inkMid} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+
+    {/* Tiny useful slice extracted after manual/local filtering */}
+    <text x="46" y="182" fill={PALETTE.inkMid} fontFamily={FONTS.mono} fontSize="11.2" fontWeight="700">
+      RECORTE REALMENTE DESEJADO
+    </text>
+    <text x="314" y="182" textAnchor="end" fill={PALETTE.green} fontFamily={FONTS.mono} fontSize="11.8" fontWeight="700">
+      &lt; 1% ÚTIL
+    </text>
+    <rect x="46" y="191" width="268" height="24" rx="6" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1.4" />
+    <rect x="50" y="195" width="22" height="16" rx="3.5" fill={PALETTE.green} />
+    <text x="186" y="207" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10.8" fontWeight="600">
+      &gt; 99% descartado após o download
+    </text>
+
+    {/* Mini Process Chips */}
+    <rect x="46" y="229" width="128" height="26" rx="7" fill={PALETTE.redBg} stroke={PALETTE.redLine} strokeWidth="1.2" />
+    <text x="110" y="246" textAnchor="middle" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="10.5" fontWeight="700">
+      Descompacta UF
+    </text>
+    <rect x="186" y="229" width="128" height="26" rx="7" fill={PALETTE.redBg} stroke={PALETTE.redLine} strokeWidth="1.2" />
+    <text x="250" y="246" textAnchor="middle" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="10.5" fontWeight="700">
+      Filtra na ponta
+    </text>
+
+    {/* Bottom Summary Box */}
+    <rect x="26" y="294" width="308" height="78" rx="12" fill={PALETTE.redBg} stroke={PALETTE.redLine} strokeWidth="1.5" />
+    <text x="180" y="321" textAnchor="middle" fill={PALETTE.red} fontFamily={FONTS.mono} fontSize="12.5" fontWeight="700">
+      SEM PRÉ-FILTRAGEM NO SERVIDOR
+    </text>
+    <text x="180" y="343" textAnchor="middle" fill={PALETTE.inkMid} fontFamily={FONTS.body} fontSize="13.2" fontWeight="600">
+      Egress alto no S3 e retrabalho manual
+    </text>
+    <text x="180" y="361" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="10.8" fontWeight="600">
+      Exemplo AP: 6,76 MB transferidos p/ 41 imóveis
+    </text>
+  </svg>
+);
+
+/**
+ * OLD STAGE 03 (LEGACY — kept exported for legacy scenes.tsx compatibility)
  */
 export const DiagramOldRamOverflow: React.FC<{ active?: boolean }> = ({ active = false }) => (
   <svg width="100%" height="100%" viewBox="0 0 360 390" fill="none">
@@ -1066,10 +1164,10 @@ export const DiagramGeoParquet: React.FC<{ active?: boolean }> = ({ active = fal
           textAnchor="middle"
           fill={PALETTE.white}
           fontFamily={FONTS.mono}
-          fontSize="20"
+          fontSize="18.5"
           fontWeight="700"
         >
-          3,4 GB
+          3,40 GiB
         </text>
         <text
           x="290"
@@ -1077,10 +1175,10 @@ export const DiagramGeoParquet: React.FC<{ active?: boolean }> = ({ active = fal
           textAnchor="middle"
           fill={PALETTE.greenPale}
           fontFamily={FONTS.mono}
-          fontSize="11.5"
+          fontSize="10.8"
           fontWeight="700"
         >
-          -77% menor
+          27 UFs · ZSTD
         </text>
       </g>
     </svg>
@@ -1382,9 +1480,9 @@ export const DiagramBboxRange: React.FC<{ active?: boolean }> = ({ active = fals
 export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = false }) => (
   <svg width="100%" height="100%" viewBox="0 0 360 370" fill="none">
     {/* Top Floating Badges (clear of orbital ring!) */}
-    <rect x="18" y="14" width="112" height="30" rx="15" fill={PALETTE.green} />
+    <rect x="18" y="14" width="122" height="30" rx="15" fill={PALETTE.green} />
     <text
-      x="74"
+      x="79"
       y="33.5"
       textAnchor="middle"
       fill={PALETTE.white}
@@ -1392,13 +1490,13 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
       fontSize="13.5"
       fontWeight="700"
     >
-      31,3 ms
+      36,58 ms
     </text>
 
     <rect
-      x="198"
+      x="194"
       y="14"
-      width="142"
+      width="148"
       height="30"
       rx="15"
       fill={PALETTE.white}
@@ -1406,9 +1504,9 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
       strokeWidth="1.8"
     />
     {/* Crisp Lightning Bolt Icon */}
-    <path d="M218 20.5L211 30H217L215 38L224 28H217.5L218 20.5Z" fill={PALETTE.green} />
+    <path d="M214 20.5L207 30H213L211 38L220 28H213.5L214 20.5Z" fill={PALETTE.green} />
     <text
-      x="280"
+      x="278"
       y="33.5"
       textAnchor="middle"
       fill={PALETTE.green}
@@ -1416,7 +1514,7 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
       fontSize="11.5"
       fontWeight="700"
     >
-      40 cons. LRU
+      0,72 ms/req
     </text>
 
     {/* Outer Cache LRU Orbital Ring */}
