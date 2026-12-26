@@ -33,223 +33,208 @@ VOICE = "pt-BR-AntonioNeural"
 FPS = 30
 
 # ==============================================================================
-# ROTEIRO 1: PITCH EXECUTIVO DESDUPLICADO (CAR-ZeroLoad) — 6 CENAS (~144s / 2m24s)
-# ZERO sobreposição visual com o Vídeo 2 (Protótipo Técnico ao Vivo).
-# Números 100% sincronizados com data/benchmarks/benchmark_results.json (20/12 15:22 UTC).
+# ROTEIRO 1: PITCH EXECUTIVO DESDUPLICADO (CAR-ZeroLoad C1 v2) — 6 CENAS (~150s)
+# 100% editorial/vetorial SVG — ZERO repetição com o Vídeo 2 (Protótipo ao Vivo).
+# Números 100% verificados em manifest_v2.json, demo_results.json e benchmark_results.json.
 # ==============================================================================
 PITCH_SCENES: list[dict[str, Any]] = [
     {
-        "id": "P01_gancho",
-        "chapter": "01 · Escala e Desafio",
-        "title": "8.453.552 Imóveis · 27 Estados · 6,27M na Fila",
-        "pad_after_s": 0.45,
+        "id": "P01_gancho_d20_d21",
+        "chapter": "01 · Convergência D-20 / D-21",
+        "title": "D-20 EUDR (30/06/2027) + D-21 CMN 5.303 (01/07/2027)",
+        "pad_after_s": 0.40,
         "spoken_text": (
-            "O CAR reúne oito milhões, quatrocentos e cinquenta e três mil imóveis reais nos vinte e sete estados — "
-            "oitocentos e quarenta vírgula seis milhões de hectares e seis vírgula vinte e sete milhões na fila, com média de sete vírgula nove anos. "
-            "Para o Desafio Três do Inova CAR, criamos o CAR Zero Load: consulta seletiva, aberta e em milissegundos."
+            "Vinte dias após o Demodêi de junho de dois mil e vinte e sete entra em vigor a E-U-D-R para pequenos exportadores. "
+            "No dia seguinte, primeiro de julho, dispara a trava PRODES da C-M-N cinco mil trezentos e três — "
+            "sobre oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados, com seis vírgula vinte e sete milhões na fila. "
+            "Para o Desafio Três, criamos o CAR Zero Load C-Um v-dois."
         ),
         "caption_text": (
-            "O CAR reúne 8.453.552 imóveis reais nas 27 UFs — 840,6M ha e 6,27M na fila (média de 7,9 anos). "
-            "Para o Desafio 3 do InovaCAR, criamos o CAR-ZeroLoad: consulta seletiva, aberta e em milissegundos."
+            "Demoday 10/06/2027 → D-20 EUDR PME (30/06/2027 · Reg. UE 2025/2650) + D-21 CMN 5.303/2026 (> 4–15 MF · 01/07/2027). "
+            "8.453.552 imóveis no CAR (27 UFs · 6,27M na fila). Apresentamos o CAR-ZeroLoad C1 v2."
         ),
     },
     {
-        "id": "P02_dor_real",
-        "chapter": "02 · Por Que a Dor Existe",
-        "title": "Do Mapa 1-a-1 ao Abismo do Tudo-ou-Nada",
-        "pad_after_s": 0.45,
+        "id": "P02_slide_hoje",
+        "chapter": "02 · Hoje · O Gargalo Real",
+        "title": "consulta.car.gov.br (dsp-*) vs. Abismo do Tudo-ou-Nada",
+        "pad_after_s": 0.40,
         "spoken_text": (
-            "O portal oficial e a base aberta Dê Ésse Pê já resolvem a consulta humana um a um no mapa amarelo e publicam pacotes estaduais no Seaweed Ésse Três. "
-            "O problema é o abismo do tudo ou nada: quem precisa de recortes filtrados, análise em lote, Quê Gis e Ó Gê Cê ou acesso programático ainda enfrenta bloqueio contra robôs ou precisa baixar o estado inteiro."
+            "O portal oficial e o Dê Ésse Pê resolvem o mapa um a um e publicam pacotes estaduais no Seaweed armazenamento ésse três. "
+            "Mas persiste o abismo do tudo ou nada: recortes filtrados, Trêices Êne Tê e carteiras esbarram em bloqueios contra robôs, "
+            "download do estado inteiro, seis órgãos isolados — ou nuvens pagas que exigem upload de carteira e CPF, excluindo mais de mil e oitocentas cooperativas."
         ),
         "caption_text": (
-            "O consulta.car.gov.br (dsp-*) já resolve a consulta humana 1-a-1 no mapa amarelo WMS e publica pacotes estaduais no SeaweedFS S3. "
-            "Mas cria o abismo do tudo-ou-nada: recortes filtrados, análise em lote, QGIS/OGC e acesso programático esbarram em WAF/CAPTCHA ou no download integral da UF."
+            "Slide A — Hoje: consulta.car.gov.br (dsp-*) resolve WMS 1-a-1 e pacotes S3, mas cria o abismo do tudo-ou-nada: "
+            "WAF/CAPTCHA, .gpkg monolítico, 6 órgãos isolados e nuvens que exigem upload de carteira/CPF (> 1.800 cooperativas excluídas)."
         ),
     },
     {
-        "id": "P03_slide_hoje",
-        "chapter": "03 · Hoje · O Gargalo",
-        "title": "WMS 1-a-1 vs. Pacote Estadual Monolítico no S3",
-        "pad_after_s": 0.45,
+        "id": "P03_slide_arquitetura_zeroload",
+        "chapter": "03 · Arquitetura 4 Camadas + Zero-Data-Egress",
+        "title": "Read-Only no SeaweedFS S3 · HTTP 206 (3,31%) · 0 Bytes Carteira",
+        "pad_after_s": 0.40,
         "spoken_text": (
-            "Hoje o fluxo oscila entre dois extremos. "
-            "No portal um a um, proteções contra automação travam rotinas técnicas e carteiras. "
-            "Nos pacotes estaduais monolíticos no Ésse Três e no Géo Sérver, extrair um único município ou lote obriga transferir e filtrar milhões de registros excedentes."
+            "O CAR Zero Load acopla em quatro camadas, somente leitura, sobre o armazenamento ésse três oficial. "
+            "Vinte e sete partições Geo Parquê um ponto um em três vírgula quatro gigabytes, validadas no Pi Quê Gis e Gê Dal, "
+            "lendo só três vírgula trinta e um por cento via HTTP duzentos e seis — Serra do Navio caiu de seis vírgula setenta e seis megabytes para treze vírgula dois kilobytes — "
+            "e respondendo quarenta consultas em trinta e seis vírgula cinquenta e oito milissegundos no Dâck Dê Bê. "
+            "No modo Zero Data Egress, carteiras e M-T-E rodam na própria máquina: zero bytes e zero CPFs na rede."
         ),
         "caption_text": (
-            "Slide A — Hoje · O Gargalo Real: dois extremos sem meio-termo. "
-            "Na consulta web 1-a-1 WMS, barreiras WAF/CAPTCHA travam automação e carteiras. "
-            "Nos pacotes estaduais monolíticos (.gpkg/.csv) no S3 e no GeoServer WFS, transfere-se e filtra-se milhões de registros excedentes."
+            "Slide B — 4 Camadas + Zero-Data-Egress (read-only no SeaweedFS S3): GeoParquet 1.1 (3,40 GiB · PyQGIS/GDAL) · "
+            "HTTP 206 Range (3,31% lido · AP 6,76 MB → 13,2 KB) · DuckDB Pool (36,58 ms / 40 cons.) · "
+            "CLI zeroload_local: 0 bytes de carteira e 0 CPFs na rede."
         ),
     },
     {
-        "id": "P04_slide_arquitetura",
-        "chapter": "04 · Arquitetura em 4 Camadas",
-        "title": "Read-Only sobre o SeaweedFS S3 Oficial · HTTP Range 206",
+        "id": "P04_sete_camadas_e_bonus",
+        "chapter": "04 · 27 UFs × 7 Camadas + Bônus Verde",
+        "title": "Sidecar EPSG:6933 (266,4 MiB · < 37 ms) + OpenASV-SINAFLOR Neutra",
+        "pad_after_s": 0.40,
+        "spoken_text": (
+            "Pré-cruzamos todos os oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados contra sete camadas federais "
+            "em duzentos e sessenta e seis megabytes, consultáveis em menos de trinta e sete milissegundos: "
+            "IBAMA, FUNAI, ICMBio, Quilombolas, Florestas Tipo B, PRODES dos seis biomas e a Camada Sete Open A-S-V Sinaflór — "
+            "identificando de forma neutra cento e vinte e sete vírgula cinco mil imóveis com autorização federal publicada, sem rótulos acusatórios. "
+            "O motor YAML filtra ruídos de borda e alimenta o Agro Brasil Mais Sustentável do Serpro como triagem nível um."
+        ),
+        "caption_text": (
+            "Slide C — 27/27 UFs × 7/7 Camadas Federais (EPSG:6933 · 266,4 MiB · < 37 ms): OpenASV-SINAFLOR neutra Do No Harm "
+            "(127,5 mil com asv_federal_publicada) + Sliver (< 0,5 ha e < 1%) + Modo Bônus Verde ≤ 4 MF (Triagem Nível 1 → Serpro AB+S)."
+        ),
+    },
+    {
+        "id": "P05_dpg_global_colombia",
+        "chapter": "05 · Prova Real UN DPGA (Colômbia)",
+        "title": "9.260 UAFs × 1.941 RUNAP × 989 Resguardos · 0 Linhas Alteradas",
+        "pad_after_s": 0.40,
+        "spoken_text": (
+            "E provamos o CAR Zero Load como Bem Público Digital global nos nove indicadores da Dê Pê Gê A. "
+            "Sem alterar uma única linha de código, carregamos cinquenta e dois vírgula cinco megabytes da Colômbia: "
+            "nove mil duzentas e sessenta parcelas cruzadas contra mil novecentos e quarenta e um parques RUNAP e novecentos e oitenta e nove resguardos "
+            "em quatro vírgula quinze segundos — setenta e cinco vírgula sete milissegundos por parcela, salvando quinhentas e dezoito propriedades de erros de borda."
+        ),
+        "caption_text": (
+            "Slide D — Prova Real UN DPGA (Colômbia · 9 indicadores · 0 linhas alteradas): 9.260 UAFs ANT × 1.941 RUNAP × 989 Resguardos "
+            "(52,5 MiB · CC BY-SA 4.0) em 4,15 s (75,7 ms/parcela) · 518 slivers salvos."
+        ),
+    },
+    {
+        "id": "P06_negocio_tco_cta",
+        "chapter": "06 · TCO, Modelo Red Hat & Protótipo",
+        "title": "GPL-3.0-or-later · R$ 49,5 mil · 57 Testes · proposal.contardi.dev",
         "pad_after_s": 0.50,
         "spoken_text": (
-            "O CAR Zero Load acopla em quatro camadas, somente leitura, sobre o Seaweed Ésse Três oficial. "
-            "Um: vinte e sete partições estaduais em três vírgula quatro gigabytes. "
-            "Dois: Geo Parquê um ponto um colunar em SIRGAS dois mil, validado no Pi Quê Gis e Gê Dal. "
-            "Três: HTTP Range duzentos e seis com índice espacial, lendo só três vírgula trinta e um por cento no Seaweed real — em Serra do Navio, o CSV caiu de seis vírgula setenta e seis megabytes para treze vírgula dois kilobytes. "
-            "Quatro: pool Dâck Dê Bê com cache respondendo quarenta consultas em trinta e seis vírgula cinquenta e oito milissegundos, mais Ó Gê Cê e piloto ambiental."
+            "Código aberto Gê Pê Éle três, sem contradição com a Cláusula treze ponto dois, com cinquenta e sete testes automatizados "
+            "e TCO piloto de quarenta e nove mil e quinhentos reais. "
+            "No modelo Red Hat, o núcleo é gratuito; monetizamos Dossiê PIX de cento e quarenta e nove a cento e noventa e nove reais "
+            "e serviço gerenciado para cooperativas — equilíbrio em catorze clientes e margem de cinquenta e cinco a sessenta e cinco por cento. "
+            "Teste em proposal ponto contardi ponto dev — e no vídeo do Protótipo, veja tudo isso rodando ao vivo na tela."
         ),
         "caption_text": (
-            "Slide B — Arquitetura 4 Camadas (read-only no SeaweedFS S3): 1) 27 UFs em 3,40 GiB ZSTD; 2) GeoParquet 1.1 (PyQGIS/GDAL · EPSG:4674); "
-            "3) HTTP Range 206 + BBOX (3,31% lido em SeaweedFS 4.58 real · Serra do Navio/AP: 6,76 MB → 13,2 KB); "
-            "4) DuckDB Pool + Cache LRU (36,58 ms em 40 consultas · 0,72 ms/req) + OGC (/ogc) + Piloto IBAMA/FUNAI/ICMBio."
-        ),
-    },
-    {
-        "id": "P05_impacto_ecossistema",
-        "chapter": "05 · Impacto nos 3 Públicos",
-        "title": "Governo · Pesquisa & GIS · Bancos & Cadeias Produtivas",
-        "pad_after_s": 0.45,
-        "spoken_text": (
-            "O impacto atinge três públicos com provas medidas. "
-            "Governo: menos carga no Ésse Três, painel de gargalos nas vinte e sete UFs e piloto ambiental em Mato Grosso cruzando nove mil novecentos e quarenta e três imóveis com IBAMA, FUNAI e ICMBio. "
-            "Pesquisa e GIS: Geo Parquê pronto para Quê Gis e busca offline nos cinco mil quinhentos e setenta e um municípios do IBGE com Ésse Quê Éle auditável. "
-            "Bancos e cadeias: pré-triagem em lote com zero CPF, auditoria H-MAC e base pronta para C M N cinco mil e oitenta e um e E-U-D-R."
-        ),
-        "caption_text": (
-            "Impacto nos 3 públicos: Governo (MGI/SFB/OEMAs) — menos egress S3, Gargalos 27 UFs e Piloto MT (9.943 imóveis × IBAMA 989, FUNAI 29, ICMBio 72 · EPSG:6933). "
-            "Pesquisa & GIS — GeoParquet 1.1 (PyQGIS/GDAL), NLP offline (5.571 municípios IBGE) + SQL auditável. "
-            "Bancos & Cadeias — pré-triagem em lote (0 CPF), log LGPD v2 (HMAC-SHA256) e base CMN 5.081 / EUDR."
-        ),
-    },
-    {
-        "id": "P06_tco_escala_cta",
-        "chapter": "06 · TCO, Fase 2 e Protótipo",
-        "title": "GPL-3.0 · R$ 49,5 mil/Ano 1 · Roteiro 12 Semanas",
-        "pad_after_s": 0.60,
-        "spoken_text": (
-            "Código cem por cento aberto Gê Pê Éle três — mesma licença do Rural Environmental Registry — com TCO de referência de quarenta e nove mil e quinhentos reais no primeiro ano, zero lock-in e zero API paga de IA. "
-            "Núcleo público gratuito sustentado por conectores e SLA corporativos. "
-            "Na Fase Dois, em doze semanas: piloto no ambiente oficial, certificação Ó Gê Cê e escala ambiental. "
-            "Teste em proposal ponto contardi ponto dev. "
-            "No vídeo do Protótipo, veja tudo isso funcionando ao vivo na tela."
-        ),
-        "caption_text": (
-            "GPL-3.0 (compatível Rural-Environmental-Registry) · TCO Ano 1 ref.: R$ 49,5 mil (0 lock-in · 0 API paga de IA) · 34 testes (32 nativos + 2 opt-in). "
-            "Núcleo público gratuito + conectores/SLA corporativos · Fase 2 (12 semanas): piloto oficial, certificação OGC e escala ambiental. "
-            "https://proposal.contardi.dev/ — No vídeo do Protótipo, veja tudo isso funcionando ao vivo na tela."
+            "GPL-3.0-or-later · 57 testes (55 nativos + 2 opt-in) · TCO piloto R$ 49,5 mil · Modelo Red Hat: Dossiê PIX (R$ 149–199) + "
+            "Managed Service Cooperativas (R$ 1,5k–6k/mês · breakeven 14 clientes · margem op. 55–65%). "
+            "https://proposal.contardi.dev/ — No vídeo do Protótipo, veja tudo isso rodando ao vivo na tela."
         ),
     },
 ]
 
 # ==============================================================================
-# ROTEIRO 2: PROTÓTIPO TÉCNICO AO VIVO (CAR-ZeroLoad) — 7 CENAS (~158s, ~93% tela real)
+# ROTEIRO 2: PROTÓTIPO TÉCNICO AO VIVO (CAR-ZeroLoad C1 v2) — 6 CENAS (~158s, ~93% tela real)
+# ZERO repetição com o Vídeo 1 (Pitch Executivo SVG).
 # ==============================================================================
 PROTOTIPO_SCENES: list[dict[str, Any]] = [
     {
         "id": "D01_abertura",
         "chapter": "01 · Demonstração ao Vivo",
-        "title": "CAR-ZeroLoad · Protótipo Técnico em Produção",
+        "title": "CAR-ZeroLoad C1 v2 · Protótipo Técnico em Produção",
         "min_duration_s": 5.0,
+        "pad_after_s": 0.25,
+        "spoken_text": (
+            "Esta é a demonstração ao vivo do CAR Zero Load C-Um v-dois nos vinte e sete estados."
+        ),
+        "caption_text": (
+            "CAR-ZeroLoad C1 v2 · Demonstração técnica ao vivo · 27 UFs (https://proposal.contardi.dev/)."
+        ),
+    },
+    {
+        "id": "D02_mapa_inspetor_7camadas",
+        "chapter": "02 · Mapa & Inspetor 7 Camadas",
+        "title": "27 UFs → Satélite z14 → Jaciara/MT (OpenASV) & Altamira/PA (>300 ha)",
         "pad_after_s": 0.40,
         "spoken_text": (
-            "Esta é a demonstração técnica ao vivo do CAR Zero Load, rodando nos vinte e sete estados."
+            "Começamos no mapa nacional com oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados. "
+            "No satélite em Jaciara, Mato Grosso, abrimos este imóvel com código sem CPF: "
+            "o inspetor exibe em menos de trinta e sete milissegundos o semáforo de cinco normas e as sete camadas em EPSG seis nove três três — "
+            "com cinquenta vírgula três hectares de PRODES conciliados de forma neutra a sessenta e cinco vírgula três hectares no Open A-S-V Sinaflór. "
+            "Em contraste, este imóvel de setecentos e dezessete hectares em Altamira, Pará, mostra embargo do IBAMA, PRODES pós dois mil e vinte e o gatilho da C-M-N cinco mil duzentos e sessenta e sete."
         ),
         "caption_text": (
-            "CAR-ZeroLoad · Demonstração técnica ao vivo · 27 UFs (https://proposal.contardi.dev/)."
+            "Mapa 27 UFs (8,45M · 3,40 GiB) → Satélite z14 → Inspetor 7 Camadas (< 37 ms · código sem CPF): "
+            "Jaciara/MT (PRODES 50,27 ha + OpenASV-SINAFLOR 65,32 ha = asv_federal_publicada) vs. "
+            "Altamira/PA (717,3 ha · Embargo IBAMA + PRODES pós-2020 + CMN 5.267 >300 ha)."
         ),
     },
     {
-        "id": "D02_mapa_satelite",
-        "chapter": "02 · Mapa & Satélite (z14)",
-        "title": "27 Estados (8,45M) → Sorriso/MT → Imóvel Vermelho Nota D",
-        "pad_after_s": 0.45,
+        "id": "D03_dossie_bonus_traces_cli",
+        "chapter": "03 · Dossiê 1-Clique, Bônus Verde & CLI",
+        "title": "Dossiê 4-Normas + Bônus Verde DF (5/5) + TRACES NT + Zero-Data-Egress",
+        "pad_after_s": 0.40,
         "spoken_text": (
-            "Começamos na visão nacional: oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados "
-            "em três vírgula quatro gigabytes particionados. "
-            "Clicamos em Mato Grosso, aproximamos os polígonos e ativamos o modo satélite no zoom catorze sobre Sorriso, "
-            "encaixando cada divisa sobre lavouras e matas. "
-            "Ao clicar nesse imóvel vermelho, o inspetor lateral exibe na hora: nota D, noventa e oito vírgula oito por cento de sobreposição, "
-            "código anônimo sem campo de CPF e a rastreabilidade com link oficial do SICAR."
+            "Na aba Dossiê e Pré-Triagem, geramos em um clique quatro dossiês reais com SHA duzentos e cinquenta e seis e zero CPF. "
+            "Destaque para este imóvel familiar em Brasília, com catorze vírgula quatro hectares e dois vírgula oitenta e oito módulos fiscais: "
+            "cinco normas verdes acendem o Modo Bônus Verde — triagem nível um para o Agro Brasil Mais Sustentável do Serpro, sem substituir análise de APP e Reserva Legal. "
+            "Baixamos o GeoJSON Trêices Êne Tê, conferimos o C-L-I Zero Data Egress — zero bytes de carteira e zero CPFs na rede — e abrimos o Dossiê H-T-M-L e P-D-F completo."
         ),
         "caption_text": (
-            "Visão nacional: 8,45M imóveis (27 UFs · 3,40 GiB ZSTD). Zoom em Mato Grosso + Satélite (z14) em Sorriso: "
-            "clique no imóvel vermelho (Nota D · 277,8 ha · 98,8% sobreposição) → Inspetor com GeoID (0 CPF) e Origem Oficial SICAR."
+            "Aba Dossiê & Pré-Triagem (1-Clique · SHA-256 · 0 CPF): 4 casos reais com Modo Bônus Verde "
+            "(Brasília/DF · 14,39 ha · 2,88 MF · 5/5 Verdes → Serpro AB+S), export GeoJSON TRACES NT, "
+            "CLI Zero-Data-Egress (0 bytes carteira / 0 CPFs) e Dossiê HTML/PDF auditável."
         ),
     },
     {
-        "id": "D03_piloto_mt",
-        "chapter": "03 · Piloto Ambiental MT",
-        "title": "Cruzamento Real EPSG:6933 · IBAMA + ICMBio vs Imóvel Limpo",
-        "pad_after_s": 0.45,
+        "id": "D04_dpg_colombia_yaml",
+        "chapter": "04 · DPG Global (Colômbia) & YAML",
+        "title": "Mapa Colômbia (Amazonas → Caquetá) + Rule-as-Code YAML + 9 Indicadores",
+        "pad_after_s": 0.40,
         "spoken_text": (
-            "Agora entramos no nosso piloto ambiental real no noroeste de Mato Grosso: nove mil novecentos e quarenta e três imóveis "
-            "cruzados em projeção equivalente EPSG seis nove três três contra bases oficiais do IBAMA, FUNAI e ICMBio, com manifesto criptográfico. "
-            "Neste imóvel de setecentos e oitenta e três hectares em Nova Bandeirantes, o inspetor aponta interseção real "
-            "com embargo do IBAMA em vinte e dois vírgula cinco por cento e unidade de conservação do ICMBio em noventa e oito por cento — "
-            "emitindo revisão sugerida. Em contraste, o imóvel de cento e vinte e seis hectares em Aripuanã aparece sem nenhuma interseção ambiental."
+            "Na aba Dê Pê Gê Global Colômbia, o mesmo motor Dâck Dê Bê — com zero linhas de código alteradas — "
+            "cruza nove mil duzentas e sessenta parcelas contra mil novecentos e quarenta e um parques RUNAP e novecentos e oitenta e nove resguardos em quatro vírgula quinze segundos. "
+            "Filtramos de Amazonas para Caquetá ao vivo no mapa, abrimos as regras declarativas YAML da C-M-N cinco mil cento e noventa e três, cinco mil trezentos e três e internacional com SHA duzentos e cinquenta e seis, "
+            "e conferimos os nove indicadores da Dê Pê Gê A."
         ),
         "caption_text": (
-            "Piloto Ambiental Real MT (9.943 imóveis · EPSG:6933 · SHA-256): Nova Bandeirantes (783,3 ha) mostra IBAMA Embargo (176,5 ha · 22,5%) "
-            "+ ICMBio UC (768,7 ha · 98,1%) + IRU×IRU → Revisão sugerida. Contraste: Aripuanã (126,1 ha) → 0 alertas ambientais (Consulta indicativa)."
+            "Aba DPG Global (Colômbia · 0 linhas alteradas): mapa real ANT UAF × RUNAP × Resguardos (Amazonas → Caquetá via DuckDB Spatial), "
+            "visualizador Rule-as-Code YAML (cmn_5193, cmn_5303, international_eudr_demo · SHA-256) e matriz dos 9 indicadores UN DPGA."
         ),
     },
     {
-        "id": "D04_nlp_datas_sql",
-        "chapter": "04 · Busca NLP & SQL Offline",
-        "title": "5.571 Municípios IBGE Offline + SQL Auditável + Desde 2024",
-        "pad_after_s": 0.45,
+        "id": "D05_nlp_gargalos_benchmark",
+        "chapter": "05 · NLP Offline, Gargalos & Benchmark",
+        "title": "5.571 IBGE Offline + Fila 27 UFs (6,27M) + Benchmark ao Vivo MG (57 Testes)",
+        "pad_after_s": 0.40,
         "spoken_text": (
-            "Na barra em português natural, digitamos: imóveis ativos em Alfenas até quatro módulos fiscais. "
-            "O interpretador determinístico, cem por cento offline sobre os cinco mil quinhentos e setenta e um municípios do IBGE, "
-            "resolve o código oficial sem nenhum modelo pago de inteligência artificial e abre o Ésse Quê Éle para auditoria completa. "
-            "Em seguida, nos filtros do recorte, um clique em Desde dois mil e vinte e quatro refina o mapa instantaneamente antes de baixar."
+            "Na busca offline nos cinco mil quinhentos e setenta e um municípios do IBGE, consultamos Alfenas com Ésse Quê Éle auditável e Geo Parquê validado no Pi Quê Gis. "
+            "Em Gargalos do CAR, acompanhamos seis vírgula vinte e sete milhões de imóveis na fila nas vinte e sete UFs. "
+            "E em Velocidade e Guia, medimos Minas Gerais ao vivo no navegador junto aos benchmarks de trinta e seis vírgula seis milissegundos e cinquenta e sete testes automatizados."
         ),
         "caption_text": (
-            "Busca em português 100% offline (5.571 municípios IBGE · 0 LLM pago): resolve Alfenas (IBGE 3101607) e exibe SQL auditável. "
-            "Nos Filtros do recorte, o atalho \"Desde 2024\" refina os polígonos no mapa instantaneamente antes do download."
+            "NLP offline (5.571 IBGE · 0 LLM + SQL auditável) + GeoParquet 1.1 (PyQGIS/GDAL) + /ogc · "
+            "Gargalos 27 UFs (6,27M fila) · Benchmark ao vivo MG + 40 consultas em 36,58 ms + SeaweedFS 3,31% + 57 testes automatizados."
         ),
     },
     {
-        "id": "D05_export_ogc_lote",
-        "chapter": "05 · Exportação, OGC & Lote",
-        "title": "GeoParquet 1.1 (PyQGIS) + /ogc + Pré-triagem em Lote (0 CPF)",
-        "pad_after_s": 0.45,
-        "spoken_text": (
-            "Com o recorte pronto, exportamos em CSV, GeoJSON ou Geo Parquê um ponto um — já validado no Pi Quê Gis quatro ponto quatro "
-            "e Gê Dal três ponto treze em SIRGAS dois mil — e servimos a coleção aberta no padrão Ó Gê Cê na rota barra ogc. "
-            "Na aba Pré-triagem, bancos e cooperativas testam carteiras em lote com um clique: cinco imóveis reais da nota A à nota D, "
-            "respondidos em milissegundos, com zero campos de CPF na resposta e panorama nacional dos vinte e sete estados."
-        ),
-        "caption_text": (
-            "Exportação seletiva em GeoParquet 1.1 (validado PyQGIS 4.4.1 / GDAL 3.13.3 · EPSG:4674) + OGC API Features (/ogc). "
-            "Aba Pré-triagem: lote real de 5 imóveis (A → D) em milissegundos com 0 CPF na resposta e panorama das 27 UFs."
-        ),
-    },
-    {
-        "id": "D06_gargalos_bench",
-        "chapter": "06 · Gargalos & Benchmark Real",
-        "title": "Fila Nacional (6,27M) + Medição ao Vivo MG + Frio vs Warm",
-        "pad_after_s": 0.45,
-        "spoken_text": (
-            "Na aba Gargalos do CAR, gestores públicos acompanham os vinte e sete estados: oito vírgula quarenta e cinco milhões de imóveis, "
-            "seis vírgula vinte e sete milhões aguardando análise, evolução anual, funil estadual e municípios críticos. "
-            "Por fim, em Velocidade e Guia, disparamos ao vivo uma consulta real em Minas Gerais direto no navegador "
-            "e conferimos o benchmark reproduzível: quarenta consultas caindo de mil e quarenta e cinco para trinta e um vírgula três milissegundos no cache aquecido, "
-            "com leitura parcial de três vírgula trinta e um por cento no Seaweed ésse três."
-        ),
-        "caption_text": (
-            "Gargalos do CAR (27 UFs): 8,45M imóveis · 6,27M na fila (7,89 anos) · funil e municípios críticos. "
-            "Velocidade & Guia: medição ao vivo MG no navegador + benchmark reproduzível (40 consultas: 1.045,5 ms frio → 31,3 ms warm) + SeaweedFS 3,31% lido."
-        ),
-    },
-    {
-        "id": "D07_encerramento",
-        "chapter": "07 · Código Aberto GPL-3.0",
-        "title": "CAR-ZeroLoad · Ao Vivo em proposal.contardi.dev",
+        "id": "D06_encerramento",
+        "chapter": "06 · Código Aberto GPL-3.0-or-later",
+        "title": "CAR-ZeroLoad C1 v2 · Ao Vivo em proposal.contardi.dev",
         "min_duration_s": 5.0,
-        "pad_after_s": 0.50,
+        "pad_after_s": 0.35,
         "spoken_text": (
-            "CAR Zero Load: código aberto Gê Pê Éle três, pronto para escalar em proposal ponto contardi ponto dev."
+            "CAR Zero Load C-Um v-dois: código aberto Gê Pê Éle três, ao vivo em proposal ponto contardi ponto dev."
         ),
         "caption_text": (
-            "CAR-ZeroLoad · GPL-3.0 · 27 UFs ao vivo em https://proposal.contardi.dev/ · InovaCAR · Desafio 3."
+            "CAR-ZeroLoad C1 v2 · GPL-3.0-or-later · UN DPGA · https://proposal.contardi.dev/ · InovaCAR · Desafio 3."
         ),
     },
 ]
@@ -524,8 +509,13 @@ async def main() -> None:
     )
     parser.add_argument(
         "--pitch-rate",
-        default="+17%",
-        help="Taxa de fala edge-tts para o Pitch (ex.: +17%).",
+        default="+18%",
+        help="Taxa de fala edge-tts para o Pitch (ex.: +18%).",
+    )
+    parser.add_argument(
+        "--proto-rate",
+        default="+15%",
+        help="Taxa de fala edge-tts para o Protótipo (ex.: +15%).",
     )
     args = parser.parse_args()
 
@@ -534,7 +524,7 @@ async def main() -> None:
         t_pitch = await build_track("pitch", PITCH_SCENES, rate=args.pitch_rate, seed_shift=0)
         tracks.append(("pitch", t_pitch))
     if args.only in ("prototipo", "both"):
-        t_proto = await build_track("prototipo", PROTOTIPO_SCENES, rate="+13%", seed_shift=1)
+        t_proto = await build_track("prototipo", PROTOTIPO_SCENES, rate=args.proto_rate, seed_shift=1)
         tracks.append(("prototipo", t_proto))
 
     for name, tl in tracks:

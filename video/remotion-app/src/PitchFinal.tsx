@@ -32,7 +32,7 @@ import {
   PipelineArrow,
 } from "./ArchitectureDiagrams";
 
-const PITCH_DARK_SCENES = new Set(["P01_gancho", "P06_tco_escala_cta"]);
+const PITCH_DARK_SCENES = new Set(["P01_gancho_d20_d21", "P06_negocio_tco_cta"]);
 
 const Eyebrow: React.FC<{
   text: string;
@@ -47,7 +47,7 @@ const Eyebrow: React.FC<{
       fontFamily: FONTS.mono,
       fontSize: 12.5,
       fontWeight: 600,
-      letterSpacing: 1.8,
+      letterSpacing: 1.7,
       textTransform: "uppercase",
       color: dark ? COLORS.sage : COLORS.inkMuted,
     }}
@@ -69,59 +69,76 @@ const Eyebrow: React.FC<{
 );
 
 /* ============================================================================
- * P01: GANCHO DE IMPACTO (#0D1B16) — ESCALA REAL + FILA DE 6,27M + CAR-ZEROLOAD
+ * P01: GANCHO D-20 EUDR + D-21 CMN 5.303 (#0D1B16)
  * ============================================================================ */
-const SceneP01Gancho: React.FC = () => {
+const SceneP01GanchoD20D21: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s0 = spring({ frame, fps, config: { damping: 22, stiffness: 95 } });
+  const tlSp = spring({ frame: frame - 16, fps, config: { damping: 20, stiffness: 100 } });
+
   const imoveis = Math.min(
     8453552,
-    Math.round(interpolate(frame, [8, 48], [0, 8453552], { extrapolateRight: "clamp" }))
-  );
-  const hectares = Math.min(
-    840.6,
-    interpolate(frame, [14, 56], [0, 840.6], { extrapolateRight: "clamp" })
+    Math.round(interpolate(frame, [10, 50], [0, 8453552], { extrapolateRight: "clamp" }))
   );
   const fila = Math.min(
     6.27,
-    interpolate(frame, [20, 62], [0, 6.27], { extrapolateRight: "clamp" })
+    interpolate(frame, [18, 58], [0, 6.27], { extrapolateRight: "clamp" })
   );
-
   const fmtInt = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-  const metrics = [
+  const milestones = [
     {
-      eyebrow: "BASE NACIONAL · 27 ESTADOS",
-      val: fmtInt(imoveis),
-      lbl: "Imóveis rurais reais integrados",
-      sub: "Snapshot SICAR das 27 UFs em 3,40 GiB GeoParquet ZSTD",
-      tone: "default" as const,
-      delay: 10,
+      badge: "MARCO 0",
+      date: "10/06/2027",
+      title: "Demoday InovaCAR",
+      detail: "Encerramento da Aceleração Fase 2",
+      tone: "neutral" as const,
     },
     {
-      eyebrow: "TERRITÓRIO CADASTRADO",
-      val: `${hectares.toFixed(1).replace(".", ",")}M ha`,
-      lbl: "Hectares em todo o Brasil",
-      sub: "Organizados para consulta seletiva e espacial em ms",
-      tone: "default" as const,
-      delay: 22,
+      badge: "D+20 · EUROPA",
+      date: "30/06/2027",
+      title: "EUDR Micro & Pequenos",
+      detail: "Reg. UE 2025/2650 · GeoJSON TRACES NT",
+      tone: "warn" as const,
     },
     {
-      eyebrow: "PASSIVO EM FILA · GARGALO",
-      val: `${fila.toFixed(2).replace(".", ",")}M`,
-      lbl: "Cadastros aguardando análise",
-      sub: "Idade média de 7,9 anos (7,89 anos no snapshot nacional)",
+      badge: "D+21 · BRASIL",
+      date: "01/07/2027",
+      title: "Trava PRODES CMN 5.303",
+      detail: "Crédito rural bloqueado (> 4–15 MF)",
       tone: "alert" as const,
-      delay: 34,
+    },
+  ];
+
+  const kpis = [
+    {
+      eyebrow: "BASE NACIONAL · 27 UFs",
+      val: fmtInt(imoveis),
+      sub: "Imóveis reais · 840,6M ha · 3,40 GiB ZSTD",
+      tone: "default" as const,
+      delay: 20,
     },
     {
-      eyebrow: "INOVACAR · DESAFIO 3",
+      eyebrow: "PASSIVO EM FILA",
+      val: `${fila.toFixed(2).replace(".", ",")}M`,
+      sub: "Aguardando análise · média de 7,89 anos",
+      tone: "alert" as const,
+      delay: 30,
+    },
+    {
+      eyebrow: "7 CAMADAS FEDERAIS",
+      val: "266,4 MiB",
+      sub: "27/27 UFs em EPSG:6933 · < 37 ms · OpenASV",
+      tone: "default" as const,
+      delay: 40,
+    },
+    {
+      eyebrow: "DESAFIO 3 · INOVACAR",
       val: "CAR-ZeroLoad",
-      lbl: "Consulta seletiva e aberta",
-      sub: "GPL-3.0 · read-only sobre o SeaweedFS S3 oficial",
+      sub: "C1 v2 · GPL-3.0-or-later · UN DPGA Colômbia",
       tone: "brand" as const,
-      delay: 46,
+      delay: 50,
     },
   ];
 
@@ -129,88 +146,173 @@ const SceneP01Gancho: React.FC = () => {
     <AbsoluteFill
       style={{
         background: COLORS.darkBg,
-        padding: "106px 88px 134px",
+        padding: "86px 84px 128px",
         fontFamily: FONTS.body,
         justifyContent: "space-between",
       }}
     >
       <TopographicWatermark align="right" />
 
+      {/* Top Headline */}
       <div
         style={{
           position: "relative",
           zIndex: 2,
           opacity: s0,
-          transform: `translateY(${interpolate(s0, [0, 1], [18, 0])}px)`,
+          transform: `translateY(${interpolate(s0, [0, 1], [16, 0])}px)`,
         }}
       >
-        <Eyebrow text="INOVACAR · CICLO 1 · FASE 1 · DESAFIO 3 · PITCH EXECUTIVO" dark />
-        <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 22 }}>
-          <BrandMark size={54} dark />
-          <span
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Eyebrow text="INOVACAR · CICLO 1 · FASE 1 · DESAFIO 3 · PITCH EXECUTIVO" dark dotColor="#22C55E" />
+          <div
             style={{
-              fontFamily: FONTS.display,
-              fontSize: 36,
-              fontWeight: 800,
-              color: COLORS.sage,
-              letterSpacing: -0.9,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 12,
+              background: COLORS.darkSurface,
+              border: `1px solid ${COLORS.darkLineStrong}`,
+              borderRadius: 999,
+              padding: "7px 18px",
             }}
           >
-            CAR-ZeroLoad
-          </span>
+            <BrandMark size={24} dark />
+            <span style={{ fontFamily: FONTS.display, fontSize: 16, fontWeight: 800, color: COLORS.chalk }}>
+              CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
+            </span>
+          </div>
         </div>
 
         <h1
           style={{
             fontFamily: FONTS.display,
-            fontSize: 60,
+            fontSize: 58,
             fontWeight: 800,
             color: COLORS.chalk,
-            margin: "18px 0 20px",
-            lineHeight: 1.07,
+            margin: "20px 0 14px",
+            lineHeight: 1.05,
             letterSpacing: -1.6,
-            maxWidth: 1680,
+            maxWidth: 1700,
           }}
         >
-          8.453.552 imóveis reais em 27 estados —
+          <span style={{ color: "#FCD34D" }}>D-20 EUDR</span> &amp;{" "}
+          <span style={{ color: "#FCA5A5" }}>D-21 CMN 5.303</span> —
           <br />
-          acesso <span style={{ color: COLORS.sage }}>seletivo, aberto e em milissegundos.</span>
+          o relógio regulatório sobre{" "}
+          <span style={{ color: COLORS.sage }}>8,45 milhões de imóveis no CAR.</span>
         </h1>
-
-        <p
-          style={{
-            fontSize: 22.5,
-            color: COLORS.chalkMuted,
-            maxWidth: 1420,
-            margin: 0,
-            lineHeight: 1.48,
-          }}
-        >
-          São <strong style={{ color: COLORS.chalk, fontWeight: 600 }}>840,6 milhões de hectares</strong> cadastrados e{" "}
-          <strong style={{ color: "#FCA5A5", fontWeight: 600 }}>6,27 milhões de imóveis na fila</strong> (média de 7,9 anos).
-          O <strong style={{ color: COLORS.chalk, fontWeight: 600 }}>CAR-ZeroLoad</strong> destrava consultas seletivas sobre o próprio SeaweedFS S3 oficial.
-        </p>
       </div>
 
+      {/* Animated Regulatory Convergence Timeline */}
       <div
         style={{
           position: "relative",
           zIndex: 2,
-          borderTop: `1px solid ${COLORS.darkLineStrong}`,
-          paddingTop: 30,
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 22,
+          background: "rgba(19, 37, 31, 0.84)",
+          border: `1px solid ${COLORS.darkLineStrong}`,
+          borderRadius: 16,
+          padding: "22px 28px",
+          opacity: tlSp,
+          transform: `translateY(${interpolate(tlSp, [0, 1], [14, 0])}px)`,
         }}
       >
-        {metrics.map((m, i) => {
-          const sp = spring({
-            frame: frame - m.delay,
-            fps,
-            config: { damping: 20, stiffness: 100 },
-          });
-          const isBrand = m.tone === "brand";
-          const isAlert = m.tone === "alert";
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <Eyebrow text="CONVERGÊNCIA REGULATÓRIA CRÍTICA PÓS-DEMODAY (2027)" dark dotColor="#FCD34D" />
+          <span style={{ fontFamily: FONTS.mono, fontSize: 12.5, color: COLORS.chalkMuted }}>
+            21 dias entre o Demoday e a dupla trava de crédito + exportação
+          </span>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 48px 1fr 48px 1fr", alignItems: "center", gap: 10 }}>
+          {milestones.map((m, idx) => {
+            const borderCol =
+              m.tone === "alert"
+                ? "rgba(252, 165, 165, 0.45)"
+                : m.tone === "warn"
+                ? "rgba(252, 211, 77, 0.42)"
+                : COLORS.darkLineStrong;
+            const accent =
+              m.tone === "alert" ? "#FCA5A5" : m.tone === "warn" ? "#FCD34D" : COLORS.sage;
+            return (
+              <React.Fragment key={m.date}>
+                <div
+                  style={{
+                    background: COLORS.darkBg,
+                    border: `1.5px solid ${borderCol}`,
+                    borderRadius: 12,
+                    padding: "16px 20px",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span
+                      style={{
+                        fontFamily: FONTS.mono,
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        letterSpacing: 1.2,
+                        color: accent,
+                      }}
+                    >
+                      {m.badge}
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: FONTS.mono,
+                        fontSize: 18,
+                        fontWeight: 800,
+                        color: COLORS.chalk,
+                      }}
+                    >
+                      {m.date}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: FONTS.display,
+                      fontSize: 23,
+                      fontWeight: 800,
+                      color: COLORS.chalk,
+                      marginTop: 8,
+                    }}
+                  >
+                    {m.title}
+                  </div>
+                  <div style={{ fontSize: 14.5, color: COLORS.chalkMuted, marginTop: 4 }}>
+                    {m.detail}
+                  </div>
+                </div>
+                {idx < milestones.length - 1 && (
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontFamily: FONTS.mono,
+                      fontSize: 24,
+                      fontWeight: 700,
+                      color: idx === 0 ? "#FCD34D" : "#FCA5A5",
+                    }}
+                  >
+                    →
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom 4 Real KPIs */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: 20,
+        }}
+      >
+        {kpis.map((k, i) => {
+          const sp = spring({ frame: frame - k.delay, fps, config: { damping: 20, stiffness: 100 } });
+          const isBrand = k.tone === "brand";
+          const isAlert = k.tone === "alert";
           return (
             <div
               key={i}
@@ -219,16 +321,16 @@ const SceneP01Gancho: React.FC = () => {
                 border: isBrand
                   ? `1.5px solid ${COLORS.darkLineStrong}`
                   : isAlert
-                  ? "1.5px solid rgba(252, 165, 165, 0.30)"
+                  ? "1.5px solid rgba(252, 165, 165, 0.32)"
                   : `1px solid ${COLORS.darkLine}`,
                 borderRadius: 14,
-                padding: "24px 24px",
+                padding: "20px 22px",
                 opacity: sp,
-                transform: `translateY(${interpolate(sp, [0, 1], [18, 0])}px)`,
+                transform: `translateY(${interpolate(sp, [0, 1], [14, 0])}px)`,
               }}
             >
               <Eyebrow
-                text={m.eyebrow}
+                text={k.eyebrow}
                 dark
                 dotColor={isBrand ? COLORS.sage : isAlert ? "#F87171" : undefined}
               />
@@ -236,35 +338,18 @@ const SceneP01Gancho: React.FC = () => {
                 style={{
                   fontFamily: isBrand ? FONTS.display : FONTS.mono,
                   fontVariantNumeric: "tabular-nums",
-                  fontSize: isBrand ? 36 : 42,
+                  fontSize: isBrand ? 34 : 38,
                   fontWeight: 700,
                   color: isBrand ? COLORS.sage : isAlert ? "#FCA5A5" : COLORS.chalk,
-                  letterSpacing: -1.1,
-                  marginTop: 14,
+                  letterSpacing: -1,
+                  marginTop: 10,
                   lineHeight: 1.08,
                 }}
               >
-                {m.val}
+                {k.val}
               </div>
-              <div
-                style={{
-                  fontSize: 18.5,
-                  fontWeight: 600,
-                  color: COLORS.chalk,
-                  marginTop: 11,
-                }}
-              >
-                {m.lbl}
-              </div>
-              <div
-                style={{
-                  fontSize: 14.8,
-                  color: COLORS.chalkMuted,
-                  marginTop: 6,
-                  lineHeight: 1.42,
-                }}
-              >
-                {m.sub}
+              <div style={{ fontSize: 14.5, color: COLORS.chalkMuted, marginTop: 8, lineHeight: 1.38 }}>
+                {k.sub}
               </div>
             </div>
           );
@@ -275,243 +360,9 @@ const SceneP01Gancho: React.FC = () => {
 };
 
 /* ============================================================================
- * P02: A DOR REAL — POR QUE O PROBLEMA AINDA EXISTE (ABISMO DO TUDO-OU-NADA)
+ * P02: SLIDE A — HOJE · O GARGALO REAL (4 DIAGRAMAS SVG HONESTOS, SEM EXAGERO)
  * ============================================================================ */
-const SceneP02DorReal: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const enter = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
-  const c1 = spring({ frame: frame - 12, fps, config: { damping: 20, stiffness: 105 } });
-  const c2 = spring({ frame: frame - 82, fps, config: { damping: 20, stiffness: 105 } });
-  const c3 = spring({ frame: frame - 165, fps, config: { damping: 18, stiffness: 100 } });
-
-  const columns = [
-    {
-      sp: c1,
-      eyebrow: "O QUE JÁ FUNCIONA HOJE",
-      title: "consulta.car.gov.br (dsp-*)",
-      subtitle: "Resolve bem a consulta humana individual",
-      tone: "neutral" as const,
-      points: [
-        "Mapa amarelo WMS 1-a-1 para conferência manual de imóveis",
-        "Pacotes estaduais completos publicados no SeaweedFS S3",
-        "Código aberto (Rural-Environmental-Registry · GPL-3.0)",
-        "Base institucional sólida que NÃO precisa ser substituída",
-      ],
-    },
-    {
-      sp: c2,
-      eyebrow: "O ABISMO DO TUDO-OU-NADA",
-      title: "Onde o Ecossistema Trava",
-      subtitle: "Sem caminho intermediário para uso analítico",
-      tone: "problem" as const,
-      points: [
-        "WAF / CAPTCHA bloqueia rotinas técnicas e acesso programático",
-        "Recorte por município, data ou área exige baixar o estado inteiro",
-        "Sem análise em lote (0 CPF) para bancos, cooperativas e OEMAs",
-        "Sem GeoParquet 1.1 colunar nem OGC API Features (/ogc)",
-      ],
-    },
-    {
-      sp: c3,
-      eyebrow: "PONTE · CAR-ZEROLOAD",
-      title: "Acesso Seletivo Read-Only",
-      subtitle: "Acoplado ao SeaweedFS S3 oficial sem sistema paralelo",
-      tone: "brand" as const,
-      points: [
-        "Recortes multi-atributo e espaciais filtrados no servidor em ms",
-        "HTTP Range 206 lendo só 3,31% em SeaweedFS 4.58 real",
-        "Pré-triagem em lote com GeoID (0 CPF) + auditoria HMAC-SHA256",
-        "GeoParquet 1.1 (PyQGIS/GDAL · EPSG:4674) + OGC + Piloto MT",
-      ],
-    },
-  ];
-
-  return (
-    <AbsoluteFill
-      style={{
-        padding: "86px 72px 124px",
-        fontFamily: FONTS.body,
-        justifyContent: "space-between",
-      }}
-    >
-      <div
-        style={{
-          opacity: enter,
-          transform: `translateY(${interpolate(enter, [0, 1], [12, 0])}px)`,
-        }}
-      >
-        <Eyebrow text="DIAGNÓSTICO HONESTO · POR QUE O GARGALO DO DESAFIO 3 AINDA EXISTE" />
-        <h2
-          style={{
-            fontFamily: FONTS.display,
-            fontSize: 50,
-            fontWeight: 800,
-            color: COLORS.ink,
-            margin: "12px 0 8px",
-            letterSpacing: -1.4,
-            lineHeight: 1.08,
-          }}
-        >
-          Do mapa <span style={{ color: COLORS.inkMuted }}>1-a-1</span> ao{" "}
-          <span style={{ color: "#B91C1C" }}>abismo do tudo-ou-nada</span>
-        </h2>
-        <p style={{ fontSize: 19.5, color: COLORS.inkMuted, margin: 0, maxWidth: 1620, lineHeight: 1.42 }}>
-          Reconhecemos o mérito do <strong style={{ color: COLORS.ink }}>consulta.car.gov.br (dsp-*)</strong> e resolvemos a lacuna exata: recortes filtrados, lotes sem CPF, QGIS/OGC e acesso programático.
-        </p>
-      </div>
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr 1.12fr",
-          gap: 24,
-          alignItems: "stretch",
-        }}
-      >
-        {columns.map((col, idx) => {
-          const isBrand = col.tone === "brand";
-          const isProblem = col.tone === "problem";
-          return (
-            <div
-              key={idx}
-              style={{
-                position: "relative",
-                overflow: "hidden",
-                background: COLORS.surface,
-                border: isBrand
-                  ? `1.5px solid ${COLORS.brand}`
-                  : isProblem
-                  ? "1.5px solid rgba(185, 28, 28, 0.34)"
-                  : `1px solid ${COLORS.line}`,
-                borderRadius: 14,
-                padding: "28px 28px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: isBrand ? SHADOWS.cardElevated : SHADOWS.card,
-                opacity: col.sp,
-                transform: `translateY(${interpolate(col.sp, [0, 1], [18, 0])}px)`,
-              }}
-            >
-              {(isBrand || isProblem) && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 4,
-                    background: isBrand ? COLORS.brand : "#B91C1C",
-                  }}
-                />
-              )}
-              <div>
-                <Eyebrow
-                  text={col.eyebrow}
-                  dotColor={isBrand ? COLORS.brand : isProblem ? "#B91C1C" : COLORS.inkMuted}
-                />
-                <div
-                  style={{
-                    fontFamily: FONTS.display,
-                    fontSize: 27,
-                    fontWeight: 800,
-                    color: isProblem ? "#B91C1C" : COLORS.ink,
-                    letterSpacing: -0.7,
-                    marginTop: 10,
-                    lineHeight: 1.15,
-                  }}
-                >
-                  {col.title}
-                </div>
-                <div style={{ fontSize: 15, color: COLORS.inkMuted, marginTop: 5 }}>
-                  {col.subtitle}
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  marginTop: 20,
-                  borderTop: `1px solid ${COLORS.line}`,
-                }}
-              >
-                {col.points.map((txt, pIdx) => (
-                  <div
-                    key={pIdx}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 11,
-                      padding: "13px 0",
-                      borderBottom: pIdx < col.points.length - 1 ? `1px solid ${COLORS.line}` : "none",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontFamily: FONTS.mono,
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: isBrand ? COLORS.brand : isProblem ? "#B91C1C" : COLORS.inkMuted,
-                        marginTop: 2,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {isBrand ? "✓" : isProblem ? "✕" : "•"}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 16,
-                        color: isBrand ? COLORS.ink : COLORS.inkMid,
-                        fontWeight: isBrand ? 600 : 400,
-                        lineHeight: 1.36,
-                      }}
-                    >
-                      {txt}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-        {[
-          "Sem substituir o SICAR / dsp-*",
-          "Read-only no SeaweedFS S3 oficial",
-          "GPL-3.0 · LGPD v2 (HMAC-SHA256)",
-        ].map((item, idx) => (
-          <div
-            key={idx}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              background: COLORS.surface,
-              border: `1px solid ${COLORS.line}`,
-              borderRadius: 999,
-              padding: "7px 16px",
-              fontSize: 14,
-              fontWeight: 600,
-              color: COLORS.inkMid,
-            }}
-          >
-            <span style={{ color: COLORS.brand, fontWeight: 700 }}>✓</span>
-            {item}
-          </div>
-        ))}
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/* ============================================================================
- * P03: SLIDE A — HOJE · O GARGALO REAL (4 DIAGRAMAS SVG LIMPOS, SEM EXAGEROS)
- * ============================================================================ */
-const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInFrames }) => {
+const SceneP02SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInFrames }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
@@ -519,15 +370,15 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
   const stepDur = totalSec / 4;
 
   const enter = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
-  const footerSp = spring({ frame: frame - 46, fps, config: { damping: 20, stiffness: 105 } });
+  const footerSp = spring({ frame: frame - 42, fps, config: { damping: 20, stiffness: 105 } });
 
   const stages = [
     {
       num: "01",
-      title: "WMS 1-a-1 vs. Lote",
+      title: "O que dsp-* resolve",
       subtitle: "consulta.car.gov.br",
-      metric: "WAF / CAPTCHA",
-      metricDetail: "trava automação",
+      metric: "WMS 1-a-1 + S3",
+      metricDetail: "base oficial sólida",
       delay: 6,
       startSec: 0,
       endSec: stepDur,
@@ -536,11 +387,11 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
     },
     {
       num: "02",
-      title: "Pacote Estadual S3",
-      subtitle: ".gpkg / .csv + GeoServer",
+      title: "Barreira Programática",
+      subtitle: "WAF/CAPTCHA + .gpkg",
       metric: "100% da UF",
-      metricDetail: "sem índice colunar",
-      delay: 16,
+      metricDetail: "download monolítico",
+      delay: 15,
       startSec: stepDur,
       endSec: stepDur * 2,
       alert: false,
@@ -548,11 +399,11 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
     },
     {
       num: "03",
-      title: "Filtro na Ponta",
-      subtitle: "Download integral → GIS",
-      metric: "> 99% excedente",
-      metricDetail: "sem pré-filtragem",
-      delay: 26,
+      title: "6 Órgãos Isolados",
+      subtitle: "IBAMA · FUNAI · PRODES · SINAFLOR",
+      metric: "Cruza na mão",
+      metricDetail: "sem TRACES NT / YAML",
+      delay: 24,
       startSec: stepDur * 2,
       endSec: stepDur * 3,
       alert: false,
@@ -560,11 +411,11 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
     },
     {
       num: "04",
-      title: "Tudo-ou-Nada",
-      subtitle: "Sem meio-termo aberto",
-      metric: "Download inteiro",
-      metricDetail: "sem lote 0 CPF / OGC",
-      delay: 36,
+      title: "Dilema de Sigilo",
+      subtitle: "Nuvens fechadas / ticket alto",
+      metric: "> 1.800 coops.",
+      metricDetail: "upload carteira + CPF",
+      delay: 33,
       startSec: stepDur * 3,
       endSec: 40,
       alert: true,
@@ -575,7 +426,7 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
   return (
     <AbsoluteFill
       style={{
-        padding: "82px 76px 136px",
+        padding: "82px 76px 134px",
         fontFamily: FONTS.body,
         display: "flex",
         flexDirection: "column",
@@ -606,8 +457,8 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
               lineHeight: 1.06,
             }}
           >
-            Hoje: dois extremos e{" "}
-            <span style={{ color: "#B91C1C" }}>nenhum meio-termo seletivo</span>
+            O portal oficial resolve 1-a-1 — mas persiste o{" "}
+            <span style={{ color: "#B91C1C" }}>abismo do tudo-ou-nada</span>
           </h2>
         </div>
 
@@ -622,13 +473,14 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
             padding: "10px 22px",
             boxShadow: SHADOWS.card,
             fontFamily: FONTS.mono,
-            fontSize: 14,
+            fontSize: 13.8,
             fontWeight: 700,
             color: "#B91C1C",
+            whiteSpace: "nowrap",
           }}
         >
           <span style={{ width: 8, height: 8, borderRadius: 99, background: "#B91C1C" }} />
-          WMS 1-a-1 (WAF) ↔ Download estadual inteiro
+          Sem substituir SICAR / dsp-*
         </div>
       </div>
 
@@ -643,11 +495,7 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
         }}
       >
         {stages.map((stage, idx) => {
-          const sp = spring({
-            frame: frame - stage.delay,
-            fps,
-            config: { damping: 20, stiffness: 105 },
-          });
+          const sp = spring({ frame: frame - stage.delay, fps, config: { damping: 20, stiffness: 105 } });
           const isActive = sec >= stage.startSec && sec < stage.endSec;
           const isDone = sec >= stage.endSec;
           return (
@@ -684,21 +532,12 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
                     background: isActive || isDone || stage.alert ? "#B91C1C" : "#FCA5A5",
                   }}
                 />
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 10,
-                    paddingTop: 2,
-                  }}
-                >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, paddingTop: 2 }}>
                   <div>
                     <div
                       style={{
                         fontFamily: FONTS.display,
-                        fontSize: 24,
+                        fontSize: 23,
                         fontWeight: 800,
                         color: stage.alert ? "#B91C1C" : COLORS.ink,
                         letterSpacing: -0.6,
@@ -707,7 +546,7 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
                     >
                       {stage.title}
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "#64748B", marginTop: 3 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, color: "#64748B", marginTop: 3 }}>
                       {stage.subtitle}
                     </div>
                   </div>
@@ -759,17 +598,10 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
                     padding: "10px 14px",
                   }}
                 >
-                  <span
-                    style={{
-                      fontFamily: FONTS.mono,
-                      fontSize: 15,
-                      fontWeight: 700,
-                      color: "#B91C1C",
-                    }}
-                  >
+                  <span style={{ fontFamily: FONTS.mono, fontSize: 14.5, fontWeight: 700, color: "#B91C1C" }}>
                     {stage.metric}
                   </span>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, color: "#334155" }}>
+                  <span style={{ fontSize: 12.2, fontWeight: 600, color: "#334155" }}>
                     {stage.metricDetail}
                   </span>
                 </div>
@@ -796,7 +628,7 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
           justifyContent: "center",
           gap: 18,
           fontFamily: FONTS.mono,
-          fontSize: 13.5,
+          fontSize: 13.2,
           fontWeight: 600,
           color: COLORS.inkMid,
           opacity: footerSp,
@@ -804,13 +636,13 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
       >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <span style={{ width: 7, height: 7, borderRadius: 99, background: "#B91C1C" }} />
-          <strong style={{ color: "#B91C1C" }}>Raiz do gargalo:</strong> sem recorte prévio no S3
+          <strong style={{ color: "#B91C1C" }}>Lacuna real:</strong> sem recorte HTTP 206 no S3
         </span>
         <span style={{ color: COLORS.lineStrong }}>·</span>
-        <span>sem leitura parcial por faixa de bytes (Range 206)</span>
+        <span>6 bases federais desconectadas</span>
         <span style={{ color: COLORS.lineStrong }}>·</span>
         <span>
-          <strong style={{ color: COLORS.ink }}>barreira WAF/CAPTCHA</strong> na automação
+          <strong style={{ color: COLORS.ink }}>LGPD + LC 105/2001:</strong> risco ao subir carteira/CPF em nuvem externa
         </span>
       </div>
     </AbsoluteFill>
@@ -818,10 +650,9 @@ const SceneP03SlideHoje: React.FC<{ durationInFrames: number }> = ({ durationInF
 };
 
 /* ============================================================================
- * P04: SLIDE B — NOSSA ARQUITETURA: 4 CAMADAS SOBRE O SEAWEEDFS S3 OFICIAL
- * Números 100% sincronizados com data/benchmarks/benchmark_results.json (20/12 15:22 UTC)
+ * P03: SLIDE B — 4 CAMADAS SOBRE SEAWEEDFS S3 + ZERO-DATA-EGRESS
  * ============================================================================ */
-const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ durationInFrames }) => {
+const SceneP03SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ durationInFrames }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
@@ -829,7 +660,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
   const stepDur = totalSec / 4;
 
   const enter = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
-  const footerSp = spring({ frame: frame - 48, fps, config: { damping: 20, stiffness: 105 } });
+  const footerSp = spring({ frame: frame - 46, fps, config: { damping: 20, stiffness: 105 } });
 
   const stages = [
     {
@@ -846,32 +677,32 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
     {
       num: "02",
       title: "GeoParquet 1.1",
-      subtitle: "PyQGIS/GDAL · EPSG:4674",
-      metric: "Colunar ZSTD",
-      metricDetail: "lê só colunas úteis",
-      delay: 16,
+      subtitle: "PyQGIS 4.4.1 / GDAL 3.13.3",
+      metric: "EPSG:4674",
+      metricDetail: "colunar ZSTD + /ogc",
+      delay: 15,
       startSec: stepDur,
       endSec: stepDur * 2,
       renderDiagram: (active: boolean) => <DiagramGeoParquet active={active} />,
     },
     {
       num: "03",
-      title: "HTTP Range 206 + BBOX",
+      title: "HTTP Range 206",
       subtitle: "SeaweedFS 4.58 real",
       metric: "Só 3,31% lido",
-      metricDetail: "6,76 MB → 13,2 KB AP",
-      delay: 26,
+      metricDetail: "AP: 6,76 MB → 13,2 KB",
+      delay: 24,
       startSec: stepDur * 2,
       endSec: stepDur * 3,
       renderDiagram: (active: boolean) => <DiagramBboxRange active={active} />,
     },
     {
       num: "04",
-      title: "DuckDB Pool + Cache LRU",
-      subtitle: "OGC (/ogc) + Piloto MT",
+      title: "DuckDB + Zero-Egress",
+      subtitle: "Pool LRU + CLI Local",
       metric: "36,58 ms (40×)",
-      metricDetail: "0,72 ms/req · IBAMA/FUNAI",
-      delay: 36,
+      metricDetail: "0 bytes carteira · 0 CPF",
+      delay: 33,
       startSec: stepDur * 3,
       endSec: 55,
       renderDiagram: (active: boolean) => <DiagramDuckDbOutput active={active} />,
@@ -881,7 +712,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
   return (
     <AbsoluteFill
       style={{
-        padding: "82px 76px 136px",
+        padding: "82px 76px 134px",
         fontFamily: FONTS.body,
         display: "flex",
         flexDirection: "column",
@@ -901,7 +732,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
       >
         <div>
           <Eyebrow
-            text="SLIDE B · NOSSA ARQUITETURA · 4 CAMADAS READ-ONLY SOBRE O SEAWEEDFS S3 OFICIAL"
+            text="SLIDE B · ARQUITETURA C1 V2 · 4 CAMADAS READ-ONLY + ZERO-DATA-EGRESS"
             dotColor={COLORS.brand}
           />
           <h2
@@ -915,8 +746,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
               lineHeight: 1.06,
             }}
           >
-            CAR-ZeroLoad:{" "}
-            <span style={{ color: COLORS.brand }}>4 camadas sobre o S3 oficial</span>
+            4 camadas sobre o <span style={{ color: COLORS.brand }}>SeaweedFS S3 oficial</span>
           </h2>
         </div>
 
@@ -933,6 +763,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
             fontFamily: FONTS.mono,
             fontSize: 13.8,
             fontWeight: 700,
+            whiteSpace: "nowrap",
           }}
         >
           <span style={{ color: "#B91C1C" }}>Serra do Navio/AP: 6,76 MB</span>
@@ -952,11 +783,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
         }}
       >
         {stages.map((stage, idx) => {
-          const sp = spring({
-            frame: frame - stage.delay,
-            fps,
-            config: { damping: 20, stiffness: 105 },
-          });
+          const sp = spring({ frame: frame - stage.delay, fps, config: { damping: 20, stiffness: 105 } });
           const isActive = sec >= stage.startSec && sec < stage.endSec;
           const isDone = sec >= stage.endSec;
           return (
@@ -992,16 +819,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
                     background: isActive || isDone ? COLORS.brand : "#BBF7D0",
                   }}
                 />
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 10,
-                    paddingTop: 2,
-                  }}
-                >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, paddingTop: 2 }}>
                   <div>
                     <div
                       style={{
@@ -1015,7 +833,7 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
                     >
                       {stage.title}
                     </div>
-                    <div style={{ fontSize: 13.6, fontWeight: 600, color: "#64748B", marginTop: 3 }}>
+                    <div style={{ fontSize: 13.4, fontWeight: 600, color: "#64748B", marginTop: 3 }}>
                       {stage.subtitle}
                     </div>
                   </div>
@@ -1067,18 +885,10 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
                     padding: "10px 14px",
                   }}
                 >
-                  <span
-                    style={{
-                      fontFamily: FONTS.mono,
-                      fontVariantNumeric: "tabular-nums",
-                      fontSize: 15,
-                      fontWeight: 700,
-                      color: COLORS.brand,
-                    }}
-                  >
+                  <span style={{ fontFamily: FONTS.mono, fontSize: 14.5, fontWeight: 700, color: COLORS.brand }}>
                     {stage.metric}
                   </span>
-                  <span style={{ fontSize: 12.2, fontWeight: 600, color: "#334155" }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>
                     {stage.metricDetail}
                   </span>
                 </div>
@@ -1094,150 +904,66 @@ const SceneP04SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
         })}
       </div>
 
+      {/* Zero-Data-Egress Moat Footer */}
       <div
         style={{
-          background: COLORS.surface,
-          border: `1px solid ${COLORS.lineStrong}`,
-          borderRadius: 10,
-          padding: "11px 22px",
+          background: COLORS.darkBg,
+          border: `1px solid ${COLORS.darkLineStrong}`,
+          borderRadius: 12,
+          padding: "12px 24px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: 16,
+          gap: 18,
           fontFamily: FONTS.mono,
-          fontSize: 13,
+          fontSize: 13.2,
           fontWeight: 600,
-          color: COLORS.inkMid,
+          color: COLORS.chalkMuted,
           opacity: footerSp,
         }}
       >
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-          <span style={{ width: 7, height: 7, borderRadius: 99, background: COLORS.brand }} />
-          <strong style={{ color: COLORS.ink }}>SeaweedFS 4.58 real:</strong> 18 GETs 206 · 3,31% lido
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: COLORS.chalk }}>
+          <span style={{ width: 8, height: 8, borderRadius: 99, background: "#22C55E" }} />
+          <strong>Moat Zero-Data-Egress (zeroload_local):</strong>
         </span>
-        <span style={{ color: COLORS.lineStrong }}>·</span>
-        <span>
-          <strong style={{ color: COLORS.brand }}>Benchmark 20/12:</strong> MG 104,53 ms · MT 38,75 ms · Lote 374,27 ms
-        </span>
-        <span style={{ color: COLORS.lineStrong }}>·</span>
-        <span>
-          <strong style={{ color: COLORS.ink }}>40 cons.:</strong> 1.035,54 ms → 36,58 ms (0,72 ms/req)
-        </span>
+        <span>--mte-csv local + HTTP 206 Range GETs</span>
+        <span style={{ color: COLORS.darkLineStrong }}>·</span>
+        <span style={{ color: "#86EFAC", fontWeight: 700 }}>0 bytes de carteira e 0 CPFs na rede</span>
+        <span style={{ color: COLORS.darkLineStrong }}>·</span>
+        <span>LGPD + LC 105/2001</span>
       </div>
     </AbsoluteFill>
   );
 };
 
 /* ============================================================================
- * P05: IMPACTO NOS 3 PÚBLICOS (SLIDE EDITORIAL PURO — ZERO CLIPES DE TELA!)
+ * P04: SLIDE C — 27/27 UFs × 7/7 CAMADAS FEDERAIS + OPENASV NEUTRA + BÔNUS VERDE
  * ============================================================================ */
-const AudienceGlyph: React.FC<{ kind: "gov" | "gis" | "bank" }> = ({ kind }) => {
-  if (kind === "gov") {
-    return (
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <rect width="44" height="44" rx="11" fill={COLORS.brandTint} />
-        <path d="M22 10L34 16H10L22 10Z" stroke={COLORS.brand} strokeWidth="2.1" strokeLinejoin="round" />
-        <path d="M13 19V29M19 19V29M25 19V29M31 19V29" stroke={COLORS.brand} strokeWidth="2.1" strokeLinecap="round" />
-        <path d="M10 32H34" stroke={COLORS.brand} strokeWidth="2.3" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (kind === "gis") {
-    return (
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <rect width="44" height="44" rx="11" fill={COLORS.brandTint} />
-        <polygon points="22,11 34,17 22,23 10,17" fill="#DCFCE7" stroke={COLORS.brand} strokeWidth="2" strokeLinejoin="round" />
-        <path d="M10 23L22 29L34 23" stroke={COLORS.brand} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M10 28.5L22 34.5L34 28.5" stroke={COLORS.brand} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-      <rect width="44" height="44" rx="11" fill={COLORS.brandTint} />
-      <path
-        d="M22 10L33 15V23.5C33 29.8 28.1 33.8 22 36C15.9 33.8 11 29.8 11 23.5V15L22 10Z"
-        fill="#DCFCE7"
-        stroke={COLORS.brand}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path d="M17.5 23L20.5 26L27 19.5" stroke={COLORS.brand} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
-
-const SceneP05ImpactoEcossistema: React.FC<{ durationInFrames: number }> = ({ durationInFrames }) => {
+const SceneP04SeteCamadasBonus: React.FC<{ durationInFrames: number }> = ({ durationInFrames }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
   const totalSec = durationInFrames / fps;
-  const third = totalSec / 3;
-
   const enter = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
-  const footerSp = spring({ frame: frame - 48, fps, config: { damping: 20, stiffness: 105 } });
+  const rightSp1 = spring({ frame: frame - 18, fps, config: { damping: 20, stiffness: 100 } });
+  const rightSp2 = spring({ frame: frame - 32, fps, config: { damping: 20, stiffness: 100 } });
 
-  const audiences = [
-    {
-      kind: "gov" as const,
-      eyebrow: "SETOR PÚBLICO · GESTÃO & CONTROLE",
-      title: "Governo (MGI / SFB / OEMAs)",
-      kpi: "9.943 imóveis",
-      kpiSub: "Piloto ambiental MT · EPSG:6933",
-      pills: ["IBAMA 989", "FUNAI 29", "ICMBio 72"],
-      flowLabel: "COBERTURA VERIFICADA NO PILOTO MT",
-      flowSteps: ["SeaweedFS S3 (3,31%)", "EPSG:6933", "SHA-256"],
-      points: [
-        "Menos egress e carga no SeaweedFS S3 oficial (leitura parcial HTTP 206)",
-        "Painel Gargalos do CAR nas 27 UFs (6,27M na fila · média 7,89 anos)",
-        "Cruzamento auditável IBAMA/FUNAI/ICMBio sem substituir a análise oficial",
-      ],
-      delay: 10,
-      startSec: 0,
-      endSec: third,
-    },
-    {
-      kind: "gis" as const,
-      eyebrow: "CIÊNCIA DE DADOS & GEOPROCESSAMENTO",
-      title: "Pesquisa & GIS",
-      kpi: "5.571 IBGE",
-      kpiSub: "NLP determinístico offline · 0 LLM pago",
-      pills: ["PyQGIS 4.4.1", "GDAL 3.13.3", "EPSG:4674"],
-      flowLabel: "FLUXO ANALÍTICO ABERTO E AUDITÁVEL",
-      flowSteps: ["PT-BR Offline", "SQL Auditável", "GeoParquet / OGC"],
-      points: [
-        "Exportação seletiva em GeoParquet 1.1, GeoJSON e CSV + OGC (/ogc)",
-        "Busca determinística nos 5.571 municípios IBGE com SQL visível na tela",
-        "Benchmark 20/12: recorte MG em 104,53 ms e consulta espacial MT em 38,75 ms",
-      ],
-      delay: 24,
-      startSec: third,
-      endSec: third * 2,
-    },
-    {
-      kind: "bank" as const,
-      eyebrow: "CRÉDITO RURAL & RASTREABILIDADE",
-      title: "Bancos, Cooperativas & Cadeias",
-      kpi: "0 CPF · 374,27 ms",
-      kpiSub: "Lote cadastral de 50 imóveis / 3 UFs",
-      pills: ["LGPD v2 HMAC", "CMN 5.081", "EUDR"],
-      flowLabel: "PRÉ-TRIAGEM EM LOTE COM PRIVACIDADE",
-      flowSteps: ["50 CARs / 3 UFs", "GeoID (0 CPF)", "Log HMAC"],
-      points: [
-        "Pré-triagem cadastral em lote com GeoID geométrico e zero CPF na resposta",
-        "Trilha de auditoria LGPD v2 com pseudonimização HMAC-SHA256 rotacionável",
-        "Base aberta pronta para conectores corporativos CMN nº 5.081 e EUDR",
-      ],
-      delay: 38,
-      startSec: third * 2,
-      endSec: 60,
-    },
+  const layers = [
+    { idx: "01", name: "IBAMA · Termos de Embargo", count: "97.629 imóveis", pct: 18, tag: "CMN 5.193", highlight: false },
+    { idx: "02", name: "FUNAI · Terras Indígenas", count: "19.867 imóveis", pct: 10, tag: "CMN 5.193", highlight: false },
+    { idx: "03", name: "ICMBio · Unidades de Conservação", count: "187.845 imóveis", pct: 26, tag: "CMN 5.193", highlight: false },
+    { idx: "04", name: "INCRA · Territórios Quilombolas", count: "19.979 imóveis", pct: 10, tag: "CMN 5.193", highlight: false },
+    { idx: "05", name: "SFB · Florestas Públicas CNFP-B", count: "282.188 imóveis", pct: 34, tag: "CMN 5.193", highlight: false },
+    { idx: "06", name: "INPE · PRODES (6 Biomas · ≥2019 / ≥2021)", count: "1,24M / 972,8k", pct: 86, tag: "CMN 5.303 / EUDR", highlight: false },
+    { idx: "07", name: "IBAMA · Camada 7 OpenASV-SINAFLOR", count: "127.504 ASV publicada", pct: 82, tag: "NEUTRA · DO NO HARM", highlight: true },
   ];
+
+  const isBonusPhase = sec > totalSec * 0.56;
 
   return (
     <AbsoluteFill
       style={{
-        padding: "84px 72px 132px",
+        padding: "82px 76px 134px",
         fontFamily: FONTS.body,
         display: "flex",
         flexDirection: "column",
@@ -1252,360 +978,580 @@ const SceneP05ImpactoEcossistema: React.FC<{ durationInFrames: number }> = ({ du
           alignItems: "flex-end",
           gap: 24,
           opacity: enter,
-          transform: `translateY(${interpolate(enter, [0, 1], [12, 0])}px)`,
+          transform: `translateY(${interpolate(enter, [0, 1], [10, 0])}px)`,
         }}
       >
         <div>
-          <Eyebrow text="IMPACTO COMPROVADO NOS 3 PÚBLICOS DO DESAFIO 3" dotColor={COLORS.brand} />
+          <Eyebrow text="SLIDE C · SIDECAR NACIONAL ASSESSMENT_V2 (27/27 UFs × 7/7 CAMADAS)" dotColor={COLORS.brand} />
           <h2
             style={{
               fontFamily: FONTS.display,
-              fontSize: 47,
+              fontSize: 44,
               fontWeight: 800,
               color: COLORS.ink,
-              margin: "10px 0 6px",
-              letterSpacing: -1.35,
-              lineHeight: 1.07,
+              margin: "8px 0 0",
+              letterSpacing: -1.3,
+              lineHeight: 1.06,
             }}
           >
-            Valor mensurável para{" "}
-            <span style={{ color: COLORS.brand }}>governo, ciência e crédito rural</span>
+            8,45M imóveis × <span style={{ color: COLORS.brand }}>7 camadas federais em &lt; 37 ms</span>
           </h2>
         </div>
 
         <div
           style={{
             background: COLORS.surface,
-            border: `1px solid ${COLORS.brandLine}`,
+            border: `1.5px solid ${COLORS.brandLine}`,
             borderRadius: 999,
             padding: "9px 20px",
             fontFamily: FONTS.mono,
-            fontSize: 13.2,
+            fontSize: 13.5,
             fontWeight: 700,
             color: COLORS.brand,
             boxShadow: SHADOWS.card,
             whiteSpace: "nowrap",
           }}
         >
-          34 testes (32 nativos + 2 opt-in) · Paridade 100%
+          EPSG:6933 · 266,4 MiB ZSTD · Manifesto SHA-256
         </div>
       </div>
 
-      {/* 3 Editorial Audience Cards */}
-      <div
-        style={{
-          flex: 1,
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: 24,
-          alignItems: "stretch",
-          minHeight: 0,
-        }}
-      >
-        {audiences.map((aud, idx) => {
-          const sp = spring({
-            frame: frame - aud.delay,
-            fps,
-            config: { damping: 20, stiffness: 105 },
-          });
-          const isActive = sec >= aud.startSec && sec < aud.endSec;
-          return (
-            <div
-              key={idx}
-              style={{
-                position: "relative",
-                overflow: "hidden",
-                background: COLORS.surface,
-                border: isActive
-                  ? `2px solid ${COLORS.brand}`
-                  : `1px solid ${COLORS.lineStrong}`,
-                borderRadius: 16,
-                padding: "26px 26px 22px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: isActive ? SHADOWS.cardElevated : SHADOWS.card,
-                opacity: sp,
-                transform: `translateY(${interpolate(sp, [0, 1], [16, 0]) + (isActive ? -3 : 0)}px)`,
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: isActive ? 5 : 3,
-                  background: isActive ? COLORS.brand : "#BBF7D0",
-                }}
-              />
+      {/* Main 2-Column Editorial Layout */}
+      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1.35fr 0.95fr", gap: 24, minHeight: 0 }}>
+        {/* Left: 7 Federal Layers Matrix */}
+        <div
+          style={{
+            background: COLORS.surface,
+            border: `1px solid ${COLORS.lineStrong}`,
+            borderRadius: 16,
+            padding: "20px 24px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            boxShadow: SHADOWS.card,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <span style={{ fontFamily: FONTS.display, fontSize: 20, fontWeight: 800, color: COLORS.ink }}>
+              Cruzamento Nacional Verificado (Pass A · 27 UFs)
+            </span>
+            <span style={{ fontFamily: FONTS.mono, fontSize: 12, fontWeight: 700, color: COLORS.inkMuted }}>
+              100% fontes federais oficiais
+            </span>
+          </div>
 
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                  <AudienceGlyph kind={aud.kind} />
-                  <div>
-                    <Eyebrow text={aud.eyebrow} />
-                    <div
-                      style={{
-                        fontFamily: FONTS.display,
-                        fontSize: 25,
-                        fontWeight: 800,
-                        color: COLORS.ink,
-                        letterSpacing: -0.6,
-                        marginTop: 4,
-                        lineHeight: 1.12,
-                      }}
-                    >
-                      {aud.title}
+          <div style={{ display: "flex", flexDirection: "column", gap: 9, flex: 1, justifyContent: "center" }}>
+            {layers.map((l, i) => {
+              const rowSp = spring({ frame: frame - (8 + i * 5), fps, config: { damping: 20, stiffness: 110 } });
+              return (
+                <div
+                  key={l.idx}
+                  style={{
+                    background: l.highlight ? "#EAF4EE" : COLORS.paper,
+                    border: l.highlight ? `1.5px solid ${COLORS.brand}` : `1px solid ${COLORS.line}`,
+                    borderRadius: 10,
+                    padding: "10px 14px",
+                    opacity: rowSp,
+                    transform: `translateX(${interpolate(rowSp, [0, 1], [-12, 0])}px)`,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span
+                        style={{
+                          fontFamily: FONTS.mono,
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          padding: "2px 7px",
+                          borderRadius: 6,
+                          background: l.highlight ? COLORS.brand : COLORS.surface,
+                          color: l.highlight ? "#fff" : COLORS.inkMid,
+                          border: l.highlight ? "none" : `1px solid ${COLORS.lineStrong}`,
+                        }}
+                      >
+                        {l.idx}
+                      </span>
+                      <span style={{ fontSize: 15.5, fontWeight: l.highlight ? 700 : 600, color: COLORS.ink }}>
+                        {l.name}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span
+                        style={{
+                          fontFamily: FONTS.mono,
+                          fontSize: 11,
+                          fontWeight: 700,
+                          color: l.highlight ? COLORS.brand : COLORS.inkMuted,
+                          background: COLORS.surface,
+                          border: `1px solid ${l.highlight ? COLORS.brandLine : COLORS.line}`,
+                          borderRadius: 999,
+                          padding: "2px 9px",
+                        }}
+                      >
+                        {l.tag}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: FONTS.mono,
+                          fontSize: 14.5,
+                          fontWeight: 700,
+                          color: l.highlight ? COLORS.brand : COLORS.ink,
+                          minWidth: 168,
+                          textAlign: "right",
+                        }}
+                      >
+                        {l.count}
+                      </span>
                     </div>
                   </div>
-                </div>
-
-                {/* Big KPI Plate */}
-                <div
-                  style={{
-                    marginTop: 20,
-                    background: isActive ? COLORS.brandTint : COLORS.surfaceTint,
-                    border: `1px solid ${isActive ? COLORS.brandLine : COLORS.line}`,
-                    borderRadius: 12,
-                    padding: "16px 18px",
-                  }}
-                >
                   <div
                     style={{
-                      fontFamily: FONTS.mono,
-                      fontVariantNumeric: "tabular-nums",
-                      fontSize: 32,
-                      fontWeight: 800,
-                      color: COLORS.brand,
-                      letterSpacing: -0.9,
-                      lineHeight: 1.1,
+                      marginTop: 7,
+                      height: 5,
+                      borderRadius: 99,
+                      background: "rgba(15, 36, 28, 0.08)",
+                      overflow: "hidden",
                     }}
                   >
-                    {aud.kpi}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: COLORS.inkMid,
-                      marginTop: 5,
-                    }}
-                  >
-                    {aud.kpiSub}
-                  </div>
-                </div>
-
-                {/* Evidence Pills */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-                  {aud.pills.map((pill) => (
-                    <span
-                      key={pill}
+                    <div
                       style={{
-                        fontFamily: FONTS.mono,
-                        fontSize: 12.5,
-                        fontWeight: 700,
-                        color: COLORS.ink,
-                        background: COLORS.paper,
-                        border: `1px solid ${COLORS.lineStrong}`,
-                        borderRadius: 999,
-                        padding: "5px 13px",
+                        width: `${l.pct * rowSp}%`,
+                        height: "100%",
+                        background: l.highlight ? COLORS.brand : "#475569",
+                        borderRadius: 99,
                       }}
-                    >
-                      {pill}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Mini Architecture / Value Flow Strip */}
-                <div
-                  style={{
-                    marginTop: 18,
-                    background: COLORS.paper,
-                    border: `1px solid ${COLORS.line}`,
-                    borderRadius: 11,
-                    padding: "13px 14px",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: FONTS.mono,
-                      fontSize: 10.5,
-                      fontWeight: 700,
-                      letterSpacing: 1.2,
-                      color: COLORS.inkMuted,
-                      marginBottom: 9,
-                    }}
-                  >
-                    {aud.flowLabel}
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 6,
-                    }}
-                  >
-                    {aud.flowSteps.map((step, sIdx) => (
-                      <React.Fragment key={step}>
-                        <span
-                          style={{
-                            flex: 1,
-                            textAlign: "center",
-                            background: sIdx === aud.flowSteps.length - 1 ? COLORS.brand : COLORS.surface,
-                            color: sIdx === aud.flowSteps.length - 1 ? COLORS.surface : COLORS.ink,
-                            border: sIdx === aud.flowSteps.length - 1 ? "none" : `1px solid ${COLORS.lineStrong}`,
-                            borderRadius: 7,
-                            padding: "7px 6px",
-                            fontFamily: FONTS.mono,
-                            fontSize: 11.2,
-                            fontWeight: 700,
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {step}
-                        </span>
-                        {sIdx < aud.flowSteps.length - 1 && (
-                          <span style={{ fontFamily: FONTS.mono, fontSize: 13, fontWeight: 700, color: COLORS.brand }}>
-                            →
-                          </span>
-                        )}
-                      </React.Fragment>
-                    ))}
+                    />
                   </div>
                 </div>
-              </div>
+              );
+            })}
+          </div>
+        </div>
 
-              {/* Verified Bullet List */}
+        {/* Right: Do No Harm OpenASV + Modo Bônus Verde -> Serpro AB+S */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div
+            style={{
+              flex: 1,
+              background: COLORS.surface,
+              border: !isBonusPhase ? `2px solid ${COLORS.brand}` : `1px solid ${COLORS.lineStrong}`,
+              borderRadius: 16,
+              padding: "22px 24px",
+              boxShadow: !isBonusPhase ? SHADOWS.cardElevated : SHADOWS.card,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              opacity: rightSp1,
+              transform: `translateY(${interpolate(rightSp1, [0, 1], [14, 0])}px)`,
+            }}
+          >
+            <div>
+              <Eyebrow text="RECONCILIAÇÃO NEUTRA · DO NO HARM" dotColor={COLORS.brand} />
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  marginTop: 18,
-                  borderTop: `1px solid ${COLORS.line}`,
+                  fontFamily: FONTS.display,
+                  fontSize: 25,
+                  fontWeight: 800,
+                  color: COLORS.ink,
+                  marginTop: 8,
+                  lineHeight: 1.15,
                 }}
               >
-                {aud.points.map((pt, pIdx) => (
-                  <div
-                    key={pIdx}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 10,
-                      padding: "14px 0",
-                      borderBottom: pIdx < aud.points.length - 1 ? `1px solid ${COLORS.line}` : "none",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontFamily: FONTS.mono,
-                        fontSize: 14.5,
-                        fontWeight: 700,
-                        color: COLORS.brand,
-                        marginTop: 2,
-                        flexShrink: 0,
-                      }}
-                    >
-                      ✓
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 16.5,
-                        color: COLORS.inkMid,
-                        fontWeight: 500,
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      {pt}
-                    </span>
-                  </div>
-                ))}
+                127,5 mil imóveis com <span style={{ color: COLORS.brand }}>asv_federal_publicada</span>
               </div>
+              <p style={{ fontSize: 15.2, color: COLORS.inkMid, margin: "10px 0 0", lineHeight: 1.42 }}>
+                Sem rótulos acusatórios: separa <strong>autorização federal publicada</strong> (SINAFLOR) de casos que pedem conferência estadual/OEMA ou TCA/PRA.
+              </p>
             </div>
-          );
-        })}
-      </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+              {["CMN 5.193", "CMN 5.267 (>300 ha)", "CMN 5.303", "EUDR TRACES NT", "Sliver < 0,5 ha e < 1%"].map((p) => (
+                <span
+                  key={p}
+                  style={{
+                    fontFamily: FONTS.mono,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: COLORS.ink,
+                    background: COLORS.paper,
+                    border: `1px solid ${COLORS.lineStrong}`,
+                    borderRadius: 999,
+                    padding: "4px 11px",
+                  }}
+                >
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
 
-      {/* Bottom Transparency Strip */}
-      <div
-        style={{
-          background: COLORS.surface,
-          border: `1px solid ${COLORS.lineStrong}`,
-          borderRadius: 10,
-          padding: "11px 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 18,
-          fontFamily: FONTS.mono,
-          fontSize: 13.2,
-          fontWeight: 600,
-          color: COLORS.inkMid,
-          opacity: footerSp,
-        }}
-      >
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-          <span style={{ width: 7, height: 7, borderRadius: 99, background: COLORS.brand }} />
-          <strong style={{ color: COLORS.ink }}>Transparência:</strong> rótulos de pré-triagem explicáveis
-        </span>
-        <span style={{ color: COLORS.lineStrong }}>·</span>
-        <span>GeoID geométrico auxiliar (0 CPF na API)</span>
-        <span style={{ color: COLORS.lineStrong }}>·</span>
-        <span>
-          <strong style={{ color: COLORS.brand }}>Sem substituir</strong> o SICAR nem pareceres oficiais
-        </span>
+          <div
+            style={{
+              flex: 1,
+              background: isBonusPhase ? "#EAF4EE" : COLORS.surface,
+              border: isBonusPhase ? `2px solid ${COLORS.brand}` : `1px solid ${COLORS.lineStrong}`,
+              borderRadius: 16,
+              padding: "22px 24px",
+              boxShadow: isBonusPhase ? SHADOWS.cardElevated : SHADOWS.card,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              opacity: rightSp2,
+              transform: `translateY(${interpolate(rightSp2, [0, 1], [14, 0])}px)`,
+            }}
+          >
+            <div>
+              <Eyebrow text="AGRICULTURA FAMILIAR · ≤ 4 MÓDULOS FISCAIS" dotColor="#16A34A" />
+              <div
+                style={{
+                  fontFamily: FONTS.display,
+                  fontSize: 25,
+                  fontWeight: 800,
+                  color: COLORS.brand,
+                  marginTop: 8,
+                  lineHeight: 1.15,
+                }}
+              >
+                Modo Bônus Verde → Serpro AB+S
+              </div>
+              <p style={{ fontSize: 15.2, color: COLORS.inkMid, margin: "10px 0 0", lineHeight: 1.42 }}>
+                <strong>Triagem Nível 1</strong> que filtra <em>border-slivers</em> e encaminha produtores limpos para o{" "}
+                <strong>Agro Brasil + Sustentável (MAPA/Serpro)</strong>, PRONAF e PSA.
+              </p>
+            </div>
+            <div
+              style={{
+                background: COLORS.surface,
+                border: `1px solid ${COLORS.brandLine}`,
+                borderRadius: 10,
+                padding: "9px 14px",
+                fontFamily: FONTS.mono,
+                fontSize: 12.2,
+                fontWeight: 600,
+                color: COLORS.inkMid,
+              }}
+            >
+              Complementar: não substitui validação estadual de APP/RL 5 m
+            </div>
+          </div>
+        </div>
       </div>
     </AbsoluteFill>
   );
 };
 
 /* ============================================================================
- * P06: TCO, MODELO DE NEGÓCIO, FASE 2 (12 SEM.) & PONTE PARA O PROTÓTIPO (#0D1B16)
+ * P05: SLIDE D — PROVA REAL UN DPGA · COLÔMBIA (0 LINHAS ALTERADAS NO MOTOR)
  * ============================================================================ */
-const SceneP06TcoEscalaCta: React.FC = () => {
+const SceneP05DpgGlobalColombia: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const enter = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
+  const leftSp = spring({ frame: frame - 10, fps, config: { damping: 20, stiffness: 100 } });
+  const rightSp = spring({ frame: frame - 20, fps, config: { damping: 20, stiffness: 100 } });
+
+  const indicators = [
+    { id: "01", name: "Relevância aos ODS", ev: "ODS 13 & 15 · Florestas e clima" },
+    { id: "02", name: "Licença Aberta Aprovada", ev: "GPL-3.0-or-later (OSI)" },
+    { id: "03", name: "Propriedade Clara", ev: "Código e governança abertos" },
+    { id: "04", name: "Independência de Plataforma", ev: "DuckDB + GeoParquet 1.1 + Linux" },
+    { id: "05", name: "Documentação Completa", ev: "OpenAPI, YAML, guias e testes" },
+    { id: "06", name: "Extração de Dados Abertos", ev: "CSV, GeoJSON, GeoParquet, OGC" },
+    { id: "07", name: "Privacidade & Leis Aplicáveis", ev: "Zero-Data-Egress · 0 CPF · HMAC" },
+    { id: "08", name: "Aderência a Padrões Abertos", ev: "OGC API, RFC 7946, EPSG:6933" },
+    { id: "09", name: "Do No Harm por Design", ev: "OpenASV neutra + filtro Sliver" },
+  ];
+
+  const stats = [
+    { lbl: "PARCELAS UAF (ANT)", val: "9.260", sub: "24,08M ha · 25 departamentos" },
+    { lbl: "ÁREAS CRUZADAS", val: "1.941 + 989", sub: "RUNAP (PNN) + Resguardos (ANT)" },
+    { lbl: "CRUZAMENTO NACIONAL", val: "4,15 s", sub: "52,5 MiB (CC BY-SA 4.0) · 75,7 ms/parcela" },
+    { lbl: "SLIVERS SALVOS", val: "518", sub: "6.551 elegíveis · proteção de borda" },
+  ];
+
+  return (
+    <AbsoluteFill
+      style={{
+        padding: "82px 76px 134px",
+        fontFamily: FONTS.body,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        gap: 18,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+          gap: 24,
+          opacity: enter,
+          transform: `translateY(${interpolate(enter, [0, 1], [10, 0])}px)`,
+        }}
+      >
+        <div>
+          <Eyebrow text="SLIDE D · BEM PÚBLICO DIGITAL GLOBAL · PROVA REAL COLÔMBIA" dotColor={COLORS.brand} />
+          <h2
+            style={{
+              fontFamily: FONTS.display,
+              fontSize: 44,
+              fontWeight: 800,
+              color: COLORS.ink,
+              margin: "8px 0 0",
+              letterSpacing: -1.3,
+              lineHeight: 1.06,
+            }}
+          >
+            Prova Real UN DPGA — <span style={{ color: COLORS.brand }}>Brasil &amp; Colômbia no mesmo motor</span>
+          </h2>
+        </div>
+
+        <div
+          style={{
+            background: COLORS.brand,
+            color: "#FFFFFF",
+            borderRadius: 999,
+            padding: "10px 24px",
+            fontFamily: FONTS.mono,
+            fontSize: 14.5,
+            fontWeight: 700,
+            boxShadow: SHADOWS.cardElevated,
+            whiteSpace: "nowrap",
+          }}
+        >
+          0 LINHAS DE CÓDIGO ALTERADAS
+        </div>
+      </div>
+
+      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1.08fr 1fr", gap: 24, minHeight: 0 }}>
+        {/* Left: Colombia Proof + Stylized Engine Diagram */}
+        <div
+          style={{
+            background: COLORS.surface,
+            border: `1.5px solid ${COLORS.brandLine}`,
+            borderRadius: 16,
+            padding: "24px 26px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            boxShadow: SHADOWS.card,
+            opacity: leftSp,
+            transform: `translateY(${interpolate(leftSp, [0, 1], [14, 0])}px)`,
+          }}
+        >
+          {/* SVG Diagram: Same Engine BR -> CO */}
+          <div
+            style={{
+              background: COLORS.darkBg,
+              borderRadius: 12,
+              padding: "18px 22px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 14,
+            }}
+          >
+            <div style={{ flex: 1 }}>
+              <div style={{ fontFamily: FONTS.mono, fontSize: 11.5, color: COLORS.sage, fontWeight: 700 }}>BRASIL · CAR</div>
+              <div style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 800, color: COLORS.chalk, marginTop: 2 }}>
+                8,45M × 7 Camadas
+              </div>
+              <div style={{ fontFamily: FONTS.mono, fontSize: 12, color: COLORS.chalkMuted, marginTop: 2 }}>
+                5 YAMLs · EPSG:6933
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: COLORS.brand,
+                color: "#fff",
+                borderRadius: 10,
+                padding: "10px 16px",
+                textAlign: "center",
+                fontFamily: FONTS.mono,
+                fontSize: 12.5,
+                fontWeight: 700,
+              }}
+            >
+              DuckDBPool
+              <div style={{ fontSize: 11, color: "#BBF7D0", marginTop: 2 }}>0 linhas alteradas</div>
+            </div>
+
+            <div style={{ flex: 1, textAlign: "right" }}>
+              <div style={{ fontFamily: FONTS.mono, fontSize: 11.5, color: "#FCD34D", fontWeight: 700 }}>COLÔMBIA · ANT/PNN</div>
+              <div style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 800, color: COLORS.chalk, marginTop: 2 }}>
+                9.260 UAFs · 4,15 s
+              </div>
+              <div style={{ fontFamily: FONTS.mono, fontSize: 12, color: COLORS.chalkMuted, marginTop: 2 }}>
+                1 YAML · CC BY-SA 4.0
+              </div>
+            </div>
+          </div>
+
+          {/* 4 Verified Colombia Cards */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 16 }}>
+            {stats.map((st, idx) => (
+              <div
+                key={idx}
+                style={{
+                  background: COLORS.paper,
+                  border: `1px solid ${COLORS.line}`,
+                  borderRadius: 12,
+                  padding: "16px 18px",
+                }}
+              >
+                <div style={{ fontFamily: FONTS.mono, fontSize: 11.5, fontWeight: 700, color: COLORS.inkMuted }}>
+                  {st.lbl}
+                </div>
+                <div
+                  style={{
+                    fontFamily: FONTS.mono,
+                    fontSize: 30,
+                    fontWeight: 800,
+                    color: COLORS.brand,
+                    marginTop: 6,
+                    letterSpacing: -0.8,
+                  }}
+                >
+                  {st.val}
+                </div>
+                <div style={{ fontSize: 13.8, color: COLORS.inkMid, marginTop: 5, fontWeight: 500 }}>
+                  {st.sub}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div
+            style={{
+              marginTop: 14,
+              background: "#EAF4EE",
+              border: `1px solid ${COLORS.brandLine}`,
+              borderRadius: 10,
+              padding: "10px 16px",
+              fontFamily: FONTS.mono,
+              fontSize: 12.6,
+              fontWeight: 600,
+              color: COLORS.ink,
+            }}
+          >
+            Regra: <strong>rules/international_eudr_demo.yaml</strong> · SHA-256 verificável · Leticia p50: <strong>75,7 ms</strong>
+          </div>
+        </div>
+
+        {/* Right: 9 UN DPGA Indicators Matrix */}
+        <div
+          style={{
+            background: COLORS.surface,
+            border: `1px solid ${COLORS.lineStrong}`,
+            borderRadius: 16,
+            padding: "22px 24px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            boxShadow: SHADOWS.card,
+            opacity: rightSp,
+            transform: `translateY(${interpolate(rightSp, [0, 1], [14, 0])}px)`,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <span style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 800, color: COLORS.ink }}>
+              9 Indicadores UN DPGA
+            </span>
+            <span
+              style={{
+                fontFamily: FONTS.mono,
+                fontSize: 12,
+                fontWeight: 700,
+                color: COLORS.brand,
+                background: "#EAF4EE",
+                padding: "4px 12px",
+                borderRadius: 999,
+              }}
+            >
+              9 / 9 ATENDIDOS
+            </span>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 7, flex: 1, justifyContent: "center" }}>
+            {indicators.map((ind) => (
+              <div
+                key={ind.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  background: COLORS.paper,
+                  border: `1px solid ${COLORS.line}`,
+                  borderRadius: 9,
+                  padding: "8px 14px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span style={{ fontFamily: FONTS.mono, fontSize: 12.5, fontWeight: 800, color: COLORS.brand }}>
+                    ✓ {ind.id}
+                  </span>
+                  <span style={{ fontSize: 14.5, fontWeight: 700, color: COLORS.ink }}>{ind.name}</span>
+                </div>
+                <span style={{ fontFamily: FONTS.mono, fontSize: 12, color: COLORS.inkMuted }}>
+                  {ind.ev}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ============================================================================
+ * P06: TCO, MODELO RED HAT, 57 TESTES & PONTE PARA O PROTÓTIPO (#0D1B16)
+ * ============================================================================ */
+const SceneP06NegocioTcoCta: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s0 = spring({ frame, fps, config: { damping: 22, stiffness: 95 } });
-  const roadSp = spring({ frame: frame - 46, fps, config: { damping: 20, stiffness: 100 } });
-  const ctaSp = spring({ frame: frame - 64, fps, config: { damping: 20, stiffness: 100 } });
+  const roadSp = spring({ frame: frame - 38, fps, config: { damping: 20, stiffness: 100 } });
+  const ctaSp = spring({ frame: frame - 54, fps, config: { damping: 20, stiffness: 100 } });
 
   const topCards = [
     {
-      eyebrow: "LICENÇA & TCO ANO 1 (REF.)",
+      eyebrow: "LICENÇA & TCO PILOTO GOVERNO",
       title: "GPL-3.0 · R$ 49,5 mil",
-      desc: "Mesma licença do Rural-Environmental-Registry. Zero vendor lock-in, zero API paga de IA e R$ 37,8 mil/ano recorrente.",
+      desc: "GPL-3.0-or-later sem contradição com a Cláusula 13.2. Zero GPU, zero LLM pago, compatível com dsp-* e Cessão de Uso (§12.5).",
       delay: 10,
     },
     {
-      eyebrow: "MODELO DE SUSTENTABILIDADE",
-      title: "Núcleo Gratuito + SLA",
-      desc: "Núcleo 100% público e gratuito para MGI, SFB e OEMAs; sustentabilidade via conectores corporativos (CMN 5.081 / EUDR) e SLA.",
-      delay: 22,
+      eyebrow: "MODELO RED HAT · CAUDA LONGA",
+      title: "PIX R$ 149–199 + Coops.",
+      desc: "Núcleo 100% gratuito. Dossiê Expresso PIX (R$ 149–199) + Managed Service Cooperativas (R$ 1,5k–6k/mês) · breakeven 14 clientes · margem op. 55–65%.",
+      delay: 20,
     },
     {
       eyebrow: "ENGENHARIA AUDITADA",
-      title: "34 Testes · 36,58 ms",
-      desc: "32 testes nativos + 2 opt-in (SeaweedFS 4.58 + PyQGIS 4.4.1). 40 consultas em 36,58 ms (0,72 ms/req no cache LRU).",
-      delay: 34,
+      title: "57 Testes · 36,58 ms",
+      desc: "55 testes nativos verdes + 2 opt-in (SeaweedFS 4.58 + PyQGIS 4.4.1). 40 consultas em 36,58 ms e prova forense Zero-Data-Egress.",
+      delay: 30,
     },
   ];
 
   const roadmap = [
     {
-      weeks: "SEMANAS 1–4",
-      title: "Piloto no S3 Oficial",
-      detail: "Acoplamento read-only no ambiente autorizado (dsp-* / SeaweedFS) + paridade de egress.",
+      weeks: "DIAS 1–30",
+      title: "Pilotos Cooperativas + S3",
+      detail: "3–5 cooperativas (Zero-Data-Egress + Bônus Verde) e paridade read-only no SeaweedFS oficial.",
     },
     {
-      weeks: "SEMANAS 5–8",
-      title: "Docker & Certificação OGC",
-      detail: "Build oficial com extensões assinadas + suíte OGC TEAM Engine / CITE e QGIS HTTP.",
+      weeks: "DIAS 31–60",
+      title: "ACT OEMA & OGC TEAM Engine",
+      detail: "1 ACT com OEMA para integrar ASVs estaduais + Docker assinado, DuckDB-WASM e suíte OGC.",
     },
     {
-      weeks: "SEMANAS 9–12",
-      title: "Escala Socioambiental",
-      detail: "Expansão do sidecar EPSG:6933 (IBAMA/FUNAI/ICMBio) + governança conjunta MGI/SFB.",
+      weeks: "DIAS 61–90",
+      title: "Escala & UN DPGA Registry",
+      detail: "Registro formal no UN DPGA Registry e consolidação comercial antes do D-20 EUDR / D-21 CMN 5.303.",
     },
   ];
 
@@ -1613,7 +1559,7 @@ const SceneP06TcoEscalaCta: React.FC = () => {
     <AbsoluteFill
       style={{
         background: COLORS.darkBg,
-        padding: "86px 84px 128px",
+        padding: "84px 84px 128px",
         fontFamily: FONTS.body,
         justifyContent: "space-between",
         alignItems: "center",
@@ -1622,7 +1568,6 @@ const SceneP06TcoEscalaCta: React.FC = () => {
     >
       <TopographicWatermark align="center" />
 
-      {/* Header */}
       <div
         style={{
           position: "relative",
@@ -1634,13 +1579,13 @@ const SceneP06TcoEscalaCta: React.FC = () => {
           transform: `translateY(${interpolate(s0, [0, 1], [16, 0])}px)`,
         }}
       >
-        <Eyebrow text="BEM PÚBLICO DIGITAL · VIABILIDADE FINANCEIRA · ROTEIRO DE ACELERAÇÃO" dark />
+        <Eyebrow text="BEM PÚBLICO DIGITAL · MODELO RED HAT · SUSTENTABILIDADE & FASE 2" dark dotColor="#22C55E" />
         <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 14 }}>
           <BrandMark size={50} dark />
           <h1
             style={{
               fontFamily: FONTS.display,
-              fontSize: 58,
+              fontSize: 56,
               fontWeight: 800,
               color: COLORS.chalk,
               margin: 0,
@@ -1648,7 +1593,7 @@ const SceneP06TcoEscalaCta: React.FC = () => {
               lineHeight: 1.04,
             }}
           >
-            CAR-ZeroLoad
+            CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
           </h1>
         </div>
       </div>
@@ -1665,11 +1610,7 @@ const SceneP06TcoEscalaCta: React.FC = () => {
         }}
       >
         {topCards.map((c, i) => {
-          const sp = spring({
-            frame: frame - c.delay,
-            fps,
-            config: { damping: 20, stiffness: 105 },
-          });
+          const sp = spring({ frame: frame - c.delay, fps, config: { damping: 20, stiffness: 105 } });
           return (
             <div
               key={i}
@@ -1696,14 +1637,7 @@ const SceneP06TcoEscalaCta: React.FC = () => {
               >
                 {c.title}
               </div>
-              <div
-                style={{
-                  fontSize: 15.2,
-                  color: COLORS.chalkMuted,
-                  marginTop: 8,
-                  lineHeight: 1.44,
-                }}
-              >
+              <div style={{ fontSize: 15.2, color: COLORS.chalkMuted, marginTop: 8, lineHeight: 1.44 }}>
                 {c.desc}
               </div>
             </div>
@@ -1711,7 +1645,7 @@ const SceneP06TcoEscalaCta: React.FC = () => {
         })}
       </div>
 
-      {/* 12-Week Phase 2 Roadmap Strip */}
+      {/* 90-Day Phase 2 Roadmap */}
       <div
         style={{
           position: "relative",
@@ -1725,24 +1659,10 @@ const SceneP06TcoEscalaCta: React.FC = () => {
           transform: `translateY(${interpolate(roadSp, [0, 1], [12, 0])}px)`,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 14,
-          }}
-        >
-          <Eyebrow text="ROTEIRO FASE 2 (ACELERAÇÃO · 12 SEMANAS)" dark dotColor="#22C55E" />
-          <span
-            style={{
-              fontFamily: FONTS.mono,
-              fontSize: 12,
-              fontWeight: 600,
-              color: COLORS.chalkMuted,
-            }}
-          >
-            Implantação incremental sem risco ao SICAR
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+          <Eyebrow text="PLANO DE ACELERAÇÃO FASE 2 (90 DIAS · MAR–JUN 2027)" dark dotColor="#22C55E" />
+          <span style={{ fontFamily: FONTS.mono, fontSize: 12, fontWeight: 600, color: COLORS.chalkMuted }}>
+            Breakeven 14 clientes · Margem op. 55–65% · ACT/CPSI OEMAs
           </span>
         </div>
 
@@ -1765,49 +1685,18 @@ const SceneP06TcoEscalaCta: React.FC = () => {
                   padding: "14px 16px",
                 }}
               >
-                <div
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 11.5,
-                    fontWeight: 700,
-                    color: COLORS.sage,
-                    letterSpacing: 1.2,
-                  }}
-                >
+                <div style={{ fontFamily: FONTS.mono, fontSize: 11.5, fontWeight: 700, color: COLORS.sage, letterSpacing: 1.2 }}>
                   {step.weeks}
                 </div>
-                <div
-                  style={{
-                    fontFamily: FONTS.display,
-                    fontSize: 19,
-                    fontWeight: 800,
-                    color: COLORS.chalk,
-                    marginTop: 4,
-                  }}
-                >
+                <div style={{ fontFamily: FONTS.display, fontSize: 19, fontWeight: 800, color: COLORS.chalk, marginTop: 4 }}>
                   {step.title}
                 </div>
-                <div
-                  style={{
-                    fontSize: 13.8,
-                    color: COLORS.chalkMuted,
-                    marginTop: 5,
-                    lineHeight: 1.38,
-                  }}
-                >
+                <div style={{ fontSize: 13.8, color: COLORS.chalkMuted, marginTop: 5, lineHeight: 1.38 }}>
                   {step.detail}
                 </div>
               </div>
               {idx < roadmap.length - 1 && (
-                <div
-                  style={{
-                    textAlign: "center",
-                    fontFamily: FONTS.mono,
-                    fontSize: 20,
-                    fontWeight: 700,
-                    color: COLORS.sage,
-                  }}
-                >
+                <div style={{ textAlign: "center", fontFamily: FONTS.mono, fontSize: 20, fontWeight: 700, color: COLORS.sage }}>
                   →
                 </div>
               )}
@@ -1816,7 +1705,7 @@ const SceneP06TcoEscalaCta: React.FC = () => {
         </div>
       </div>
 
-      {/* CTA + Bridge to Video 2 (Prototype) */}
+      {/* CTA + Bridge to Video 2 */}
       <div
         style={{
           position: "relative",
@@ -1846,7 +1735,7 @@ const SceneP06TcoEscalaCta: React.FC = () => {
             https://proposal.contardi.dev/
           </span>
           <span style={{ color: COLORS.lineStrong }}>|</span>
-          <span>No vídeo do Protótipo, veja tudo funcionando ao vivo na tela →</span>
+          <span>No vídeo do Protótipo, veja tudo isso rodando ao vivo na tela →</span>
         </div>
       </div>
     </AbsoluteFill>
@@ -1916,18 +1805,18 @@ export const CarZeroLoadPitchFinal: React.FC<VideoProps> = ({ voiceEnabled = tru
 
   const renderScene = (id: string, durationInFrames: number) => {
     switch (id) {
-      case "P01_gancho":
-        return <SceneP01Gancho />;
-      case "P02_dor_real":
-        return <SceneP02DorReal />;
-      case "P03_slide_hoje":
-        return <SceneP03SlideHoje durationInFrames={durationInFrames} />;
-      case "P04_slide_arquitetura":
-        return <SceneP04SlideArquitetura durationInFrames={durationInFrames} />;
-      case "P05_impacto_ecossistema":
-        return <SceneP05ImpactoEcossistema durationInFrames={durationInFrames} />;
-      case "P06_tco_escala_cta":
-        return <SceneP06TcoEscalaCta />;
+      case "P01_gancho_d20_d21":
+        return <SceneP01GanchoD20D21 />;
+      case "P02_slide_hoje":
+        return <SceneP02SlideHoje durationInFrames={durationInFrames} />;
+      case "P03_slide_arquitetura_zeroload":
+        return <SceneP03SlideArquitetura durationInFrames={durationInFrames} />;
+      case "P04_sete_camadas_e_bonus":
+        return <SceneP04SeteCamadasBonus durationInFrames={durationInFrames} />;
+      case "P05_dpg_global_colombia":
+        return <SceneP05DpgGlobalColombia />;
+      case "P06_negocio_tco_cta":
+        return <SceneP06NegocioTcoCta />;
       default:
         return null;
     }
@@ -1983,7 +1872,7 @@ export const CarZeroLoadPitchFinal: React.FC<VideoProps> = ({ voiceEnabled = tru
               color: isDark ? COLORS.chalk : COLORS.ink,
             }}
           >
-            CAR-ZeroLoad
+            CAR-ZeroLoad C1 v2
           </span>
           <span style={{ color: isDark ? "rgba(134,168,150,0.45)" : COLORS.lineStrong, fontSize: 14 }}>
             /
@@ -2042,13 +1931,13 @@ export const CarZeroLoadPitchFinal: React.FC<VideoProps> = ({ voiceEnabled = tru
               border: isDark ? `1px solid ${COLORS.darkLine}` : "none",
               color: COLORS.captionText,
               fontFamily: FONTS.body,
-              fontSize: 21.5,
+              fontSize: 21,
               fontWeight: 500,
               padding: "11px 28px",
               borderRadius: 10,
               textAlign: "center",
               lineHeight: 1.36,
-              maxWidth: 1500,
+              maxWidth: 1540,
               boxShadow: SHADOWS.caption,
               letterSpacing: -0.1,
             }}

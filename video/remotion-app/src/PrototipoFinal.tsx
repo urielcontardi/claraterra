@@ -22,13 +22,13 @@ import {
 } from "./theme";
 import type { VideoProps } from "./PitchFinal";
 
-const BOOKEND_IDS = new Set(["D01_abertura", "D07_encerramento"]);
+const BOOKEND_IDS = new Set(["D01_abertura", "D06_encerramento"]);
 
 const OpeningCard: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s0 = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
-  const s1 = spring({ frame: frame - 18, fps, config: { damping: 20, stiffness: 100 } });
+  const s1 = spring({ frame: frame - 16, fps, config: { damping: 20, stiffness: 100 } });
 
   return (
     <AbsoluteFill
@@ -79,28 +79,28 @@ const OpeningCard: React.FC = () => {
             style={{
               margin: 0,
               fontFamily: FONTS.display,
-              fontSize: 78,
+              fontSize: 76,
               fontWeight: 800,
               color: COLORS.chalk,
               letterSpacing: -2.2,
               lineHeight: 1.02,
             }}
           >
-            CAR-ZeroLoad
+            CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
           </h1>
         </div>
 
         <p
           style={{
             margin: "22px 0 0",
-            fontSize: 26,
+            fontSize: 25,
             color: COLORS.chalkMuted,
-            maxWidth: 1120,
+            maxWidth: 1220,
             lineHeight: 1.4,
           }}
         >
-          Protótipo em produção nos{" "}
-          <strong style={{ color: COLORS.chalk }}>27 estados · 8,45 milhões de imóveis</strong>
+          <strong style={{ color: COLORS.chalk }}>27 UFs × 7 Camadas Federais</strong> · Dossiê 1-Clique · Bônus Verde ·{" "}
+          <strong style={{ color: COLORS.sage }}>DPG Global (Colômbia)</strong>
         </p>
       </div>
 
@@ -126,7 +126,7 @@ const OpeningCard: React.FC = () => {
       >
         <span style={{ color: COLORS.sage }}>https://proposal.contardi.dev/</span>
         <span style={{ color: COLORS.darkLineStrong }}>·</span>
-        <span>GPL-3.0</span>
+        <span>GPL-3.0-or-later</span>
         <span style={{ color: COLORS.darkLineStrong }}>·</span>
         <span>Tela Real 1080p</span>
       </div>
@@ -138,7 +138,7 @@ const ClosingCard: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s0 = spring({ frame, fps, config: { damping: 22, stiffness: 100 } });
-  const s1 = spring({ frame: frame - 18, fps, config: { damping: 20, stiffness: 100 } });
+  const s1 = spring({ frame: frame - 16, fps, config: { damping: 20, stiffness: 100 } });
 
   return (
     <AbsoluteFill
@@ -176,7 +176,7 @@ const ClosingCard: React.FC = () => {
             color: COLORS.sage,
           }}
         >
-          100% CÓDIGO ABERTO GPL-3.0 · BEM PÚBLICO DIGITAL · ZERO LOCK-IN
+          100% CÓDIGO ABERTO GPL-3.0-OR-LATER · UN DPGA · 57 TESTES · ZERO LOCK-IN
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 26 }}>
@@ -185,27 +185,27 @@ const ClosingCard: React.FC = () => {
             style={{
               margin: 0,
               fontFamily: FONTS.display,
-              fontSize: 76,
+              fontSize: 74,
               fontWeight: 800,
               color: COLORS.chalk,
               letterSpacing: -2.0,
               lineHeight: 1.02,
             }}
           >
-            CAR-ZeroLoad
+            CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
           </h1>
         </div>
 
         <p
           style={{
             margin: "20px 0 0",
-            fontSize: 24,
+            fontSize: 23,
             color: COLORS.chalkMuted,
-            maxWidth: 1180,
+            maxWidth: 1260,
             lineHeight: 1.42,
           }}
         >
-          GeoParquet 1.1 · HTTP Range 206 · DuckDB Pool · Piloto IBAMA/FUNAI/ICMBio · LGPD v2
+          7 Camadas Federais (OpenASV-SINAFLOR) · Dossiê 4-Normas &amp; TRACES NT · Bônus Verde · Zero-Data-Egress · Colômbia UN DPGA
         </p>
       </div>
 
@@ -260,29 +260,6 @@ const FullScreenClip: React.FC<{
     />
   </AbsoluteFill>
 );
-
-const SceneD05ExportOgcLote: React.FC<{ durationInFrames: number }> = ({ durationInFrames }) => {
-  const part1Frames = Math.round(durationInFrames * 0.36);
-  const part2Frames = Math.max(30, durationInFrames - part1Frames);
-  return (
-    <AbsoluteFill>
-      <Sequence from={0} durationInFrames={part1Frames}>
-        <FullScreenClip
-          videoSrc="captures_final/clip_nlp_datas_export.mp4"
-          startFrom={570} // 19.0s -> 26.0s (GeoParquet export + /ogc)
-          playbackRate={7.0 / (part1Frames / 30)}
-        />
-      </Sequence>
-      <Sequence from={part1Frames} durationInFrames={part2Frames}>
-        <FullScreenClip
-          videoSrc="captures_final/clip_pretriagem_lote.mp4"
-          startFrom={0}
-          playbackRate={22.4 / (part2Frames / 30)}
-        />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
 
 export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled = true }) => {
   const frame = useCurrentFrame();
@@ -347,41 +324,39 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
     switch (id) {
       case "D01_abertura":
         return <OpeningCard />;
-      case "D02_mapa_satelite":
+      case "D02_mapa_inspetor_7camadas":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_mapa_satelite_vermelho.mp4"
+            videoSrc="captures_final/clip_c1v2_mapa_7camadas.mp4"
             startFrom={0}
-            playbackRate={27.0 / durSec}
+            playbackRate={37.6 / durSec}
           />
         );
-      case "D03_piloto_mt":
+      case "D03_dossie_bonus_traces_cli":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_piloto_ambiental_mt.mp4"
+            videoSrc="captures_final/clip_c1v2_dossie_bonus_cli.mp4"
             startFrom={0}
-            playbackRate={25.8 / durSec}
+            playbackRate={37.6 / durSec}
           />
         );
-      case "D04_nlp_datas_sql":
+      case "D04_dpg_colombia_yaml":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_nlp_datas_export.mp4"
+            videoSrc="captures_final/clip_c1v2_dpg_colombia_yaml.mp4"
             startFrom={0}
-            playbackRate={19.0 / durSec}
+            playbackRate={31.6 / durSec}
           />
         );
-      case "D05_export_ogc_lote":
-        return <SceneD05ExportOgcLote durationInFrames={durationInFrames} />;
-      case "D06_gargalos_bench":
+      case "D05_nlp_gargalos_benchmark":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_gargalos_velocidade.mp4"
+            videoSrc="captures_final/clip_c1v2_nlp_gargalos_bench.mp4"
             startFrom={0}
-            playbackRate={26.6 / durSec}
+            playbackRate={27.6 / durSec}
           />
         );
-      case "D07_encerramento":
+      case "D06_encerramento":
         return <ClosingCard />;
       default:
         return null;
@@ -411,7 +386,7 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
         </Sequence>
       ))}
 
-      {/* CLEAN BROADCAST LOWER-THIRD BAR (NON-OBSTRUCTIVE ON ALL 4 LIVE TABS) */}
+      {/* CLEAN BROADCAST LOWER-THIRD BAR (NON-OBSTRUCTIVE ON ALL LIVE TABS) */}
       <div
         style={{
           position: "absolute",
@@ -426,7 +401,6 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
           pointerEvents: "none",
         }}
       >
-        {/* Left: Compact Editorial Step Badge (only on live screens) */}
         {!isBookend ? (
           <div
             style={{
@@ -495,7 +469,6 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
           <div />
         )}
 
-        {/* Right/Center: Synchronized Accessible Technical Caption */}
         {activeCaption && (
           <div
             style={{
@@ -510,7 +483,7 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
                 border: "1px solid rgba(134, 168, 150, 0.24)",
                 color: COLORS.captionText,
                 fontFamily: FONTS.body,
-                fontSize: 20.5,
+                fontSize: 20,
                 fontWeight: 500,
                 padding: "11px 24px",
                 borderRadius: 10,

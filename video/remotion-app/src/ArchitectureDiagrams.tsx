@@ -1604,10 +1604,10 @@ export const DiagramDuckDbOutput: React.FC<{ active?: boolean }> = ({ active = f
       />
       <circle cx="64" cy="288" r="4" fill={PALETTE.green} />
       <text x="64" y="328" textAnchor="middle" fill={PALETTE.ink} fontFamily={FONTS.display} fontSize="14.5" fontWeight="800">
-        Piloto MT
+        7 Camadas
       </text>
       <text x="64" y="344" textAnchor="middle" fill={PALETTE.muted} fontFamily={FONTS.mono} fontSize="9.6" fontWeight="600">
-        IBAMA·ICMBio
+        27 UFs·OpenASV
       </text>
     </g>
 
