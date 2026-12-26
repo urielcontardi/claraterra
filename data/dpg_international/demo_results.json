@@ -7,7 +7,7 @@
   "jurisdiction": "CO-EUDR",
   "cutoff_date": "2020-12-31",
   "rules_file": "rules/international_eudr_demo.yaml",
-  "rules_sha256": "e644454e78eeb4c4bcb6a3df8a9f217f8486dc80cfd7f5b91a8431e3b295888e",
+  "rules_sha256": "2b912d123d03cb20b51d4e0af450b2f3d579f6f50afde46de88b4406a447b3d0",
   "engine": {
     "query_engine": "sicar_datahub.engine.storage.DuckDBPool (unchanged)",
     "engine_code_lines_changed": 0,

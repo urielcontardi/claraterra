@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from sicar_datahub.config import ENRICHED_DIR
 from sicar_datahub.engine.query import get_engine
 from sicar_datahub.engine.screening import IRU_ATE_4_MF_SQL
 

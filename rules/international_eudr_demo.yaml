@@ -111,7 +111,7 @@ unlocking_routes:
     direito de uso pela comunidade e Consentimento Livre, Prévio e Informado (CLPI/FPIC).
   alerta_borda_revisao: >-
     Conferir alinhamento de divisa (< 0,5 ha e < 1,0% da área) em imagem orbital
-    de alta resolução (Sentinel-2 / Planet NICFI) para descartar deslocamento
+    de alta resolução (Sentinel-2 / BYO-Key VHR STAC) para descartar deslocamento
     cartográfico entre a base UAF (ANT) e o limite oficial (RUNAP/ANT) antes da
     emissão da DDS no TRACES NT.
   geometria_invalida_traces_nt: >-

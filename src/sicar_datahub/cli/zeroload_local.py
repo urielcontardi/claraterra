@@ -212,27 +212,73 @@ def _resolve_car_partition_uri(source: str, uf: str) -> str | None:
     return None
 
 
-def _resolve_assessment_uris(assessment_source: str, ufs: list[str]) -> list[str]:
+def _load_assessment_coverage_map(assessment_source: str) -> dict[str, str]:
+    """Lê `coverage_by_theme` de `manifest_v2.json` quando o sidecar local o disponibiliza."""
+    if _is_remote(assessment_source):
+        return {}
+    base = Path(assessment_source)
+    candidates = [base / "manifest_v2.json"] if base.is_dir() else [
+        base.parent / "manifest_v2.json",
+        base.parent.parent / "manifest_v2.json",
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                data = json.loads(cand.read_text(encoding="utf-8"))
+                cov = data.get("coverage_by_theme")
+                if isinstance(cov, dict):
+                    return {str(k): str(v) for k, v in cov.items() if v}
+            except (OSError, ValueError):
+                return {}
+    return {}
+
+
+def _inject_assessment_coverage(
+    rec: dict[str, Any],
+    coverage_by_theme: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Garante `<tema>_coverage` explícito em linhas do assessment_v2 (sem coluna *_coverage)."""
+    cov_map = coverage_by_theme or {}
+    for col in list(rec.keys()):
+        if not col.endswith("_status") or col == "asv_reconciliation_status":
+            continue
+        prefix = col[:-7]
+        cov_key = f"{prefix}_coverage"
+        if rec.get(cov_key):
+            continue
+        if prefix in cov_map:
+            rec[cov_key] = cov_map[prefix]
+        else:
+            status_val = str(rec.get(col) or "").strip().lower()
+            rec[cov_key] = "coberto" if status_val in {"intersecao", "sem_intersecao"} else "nao_coberto"
+    return rec
+
+
+def _resolve_assessment_uris(assessment_source: str, ufs: list[str]) -> list[list[str]]:
+    """Retorna grupos de URIs candidatas (aceitando `uf={uf}/data.parquet` e `uf={uf}/assessment.parquet`)."""
     if _is_remote(assessment_source):
         root = assessment_source.rstrip("/")
         if root.endswith(".parquet"):
-            return [root]
-        return [f"{root}/uf={uf}/assessment.parquet" for uf in ufs]
+            return [[root]]
+        return [
+            [f"{root}/uf={uf}/data.parquet", f"{root}/uf={uf}/assessment.parquet"]
+            for uf in ufs
+        ]
 
     base = Path(assessment_source)
     if base.is_file():
-        return [str(base)]
+        return [[str(base)]]
     single = base / "assessment.parquet"
     if single.is_file():
-        return [str(single)]
-    found: list[str] = []
+        return [[str(single)]]
+    found: list[list[str]] = []
     for uf in ufs:
         for candidate in (
-            base / f"uf={uf}" / "assessment.parquet",
             base / f"uf={uf}" / "data.parquet",
+            base / f"uf={uf}" / "assessment.parquet",
         ):
             if candidate.is_file():
-                found.append(str(candidate))
+                found.append([str(candidate)])
                 break
     return found
 
@@ -294,23 +340,37 @@ def _query_partition_car_rows(
 
 def _query_assessment_rows(
     con: duckdb.DuckDBPyConnection,
-    parquet_uris: list[str],
+    parquet_uri_groups: list[list[str]] | list[str],
     codes: list[str],
+    *,
+    coverage_by_theme: dict[str, str] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Consulta assessment/assessment_v2 em Parquet mantendo chaves por cod_imovel."""
-    if not parquet_uris or not codes:
+    if not parquet_uri_groups or not codes:
         return {}
     out: dict[str, dict[str, Any]] = {}
     placeholders = ", ".join(["?"] * len(codes))
-    for uri in parquet_uris:
-        src_sql = f"read_parquet({sql_string(uri)}, hive_partitioning=true)"
-        cur = con.execute(f"SELECT * FROM {src_sql} WHERE cod_imovel IN ({placeholders})", codes)
-        cols = [d[0] for d in cur.description]
-        for row in cur.fetchall():
-            rec = dict(zip(cols, row))
-            code = str(rec.get("cod_imovel") or "")
-            if code:
-                out[code] = rec
+    for group in parquet_uri_groups:
+        candidates = [group] if isinstance(group, str) else list(group)
+        last_exc: Exception | None = None
+        loaded = False
+        for uri in candidates:
+            src_sql = f"read_parquet({sql_string(uri)}, hive_partitioning=true)"
+            try:
+                cur = con.execute(f"SELECT * FROM {src_sql} WHERE cod_imovel IN ({placeholders})", codes)
+            except duckdb.Error as exc:
+                last_exc = exc
+                continue
+            cols = [d[0] for d in cur.description]
+            for row in cur.fetchall():
+                rec = dict(zip(cols, row))
+                code = str(rec.get("cod_imovel") or "")
+                if code:
+                    out[code] = _inject_assessment_coverage(rec, coverage_by_theme)
+            loaded = True
+            break
+        if not loaded and last_exc is not None:
+            raise last_exc
     return out
 
 
@@ -387,7 +447,13 @@ def run_zeroload_local(
 
         if assessment_source and queried_ufs:
             assess_uris = _resolve_assessment_uris(assessment_source, queried_ufs)
-            assessments_by_code = _query_assessment_rows(con, assess_uris, all_codes)
+            coverage_by_theme = _load_assessment_coverage_map(assessment_source)
+            assessments_by_code = _query_assessment_rows(
+                con,
+                assess_uris,
+                all_codes,
+                coverage_by_theme=coverage_by_theme,
+            )
     finally:
         con.close()
 

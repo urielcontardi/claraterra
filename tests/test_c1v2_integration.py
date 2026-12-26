@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from sicar_datahub.api.main import app
+from sicar_datahub.cli.zeroload_local import run_zeroload_local
 from sicar_datahub.config import DATA_DIR
 from sicar_datahub.engine.assessment import AssessmentStoreV2
 from sicar_datahub.engine.dossier import verify_dossier_sha256
@@ -179,6 +180,10 @@ def test_rules_and_dpg_international_endpoints() -> None:
         assert r_dpg.status_code == 200
         dpg = r_dpg.json()
         assert len(dpg["dpga_indicators"]) == 9
+        assert [ind["id"] for ind in dpg["dpga_indicators"]] == [str(i) for i in range(1, 10)]
+        assert dpg["dpga_indicators"][6]["title"] == "Adherence to Privacy and Applicable Laws"
+        assert dpg["dpga_indicators"][7]["title"] == "Adherence to Standards & Best Practices"
+        assert dpg["dpga_indicators"][8]["title"] == "Do No Harm by Design"
         assert dpg["brazil_comparison"]["total_imoveis"] == 8_453_552
         assert dpg["colombia_demo"]["dataset_counts"]["parcels_analyzed"] == 9260
         assert dpg["colombia_demo"]["engine"]["engine_code_lines_changed"] == 0
@@ -198,3 +203,42 @@ def test_rules_and_dpg_international_endpoints() -> None:
         assert sample["departamento"] == "Amazonas"
         assert sample["geometry"]["type"] in {"Polygon", "MultiPolygon"}
         assert "runap_hits" in sample and "indigenous_hits" in sample
+
+
+def test_intelligence_uf_filter_returns_200() -> None:
+    with TestClient(app) as client:
+        r = client.get("/api/v1/intelligence", params={"uf": "DF"})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["uf_filter"] == "DF"
+        assert len(body["clusters"]) > 0
+        assert len(body["esg_distribution"]) > 0
+        assert len(body["iso19157_distribution"]) > 0
+
+
+def test_zeroload_local_real_assessment_v2_coverage_and_asv(tmp_path: Path) -> None:
+    carteira_csv = tmp_path / "carteira_mt.csv"
+    carteira_csv.write_text(f"cod_imovel\n{COD_PRODES_ASV}\n", encoding="utf-8")
+    out_dir = tmp_path / "out_mt"
+
+    receipt = run_zeroload_local(
+        input_csv=carteira_csv,
+        output_dir=out_dir,
+        source=str(DATA_DIR),
+        assessment_source=str(DATA_DIR / "assessment_v2"),
+        reference_date="2027-06-10",
+    )
+    assert receipt["portfolio_records_matched"] == 1
+    assert receipt["portfolio_bytes_uploaded"] == 0
+
+    dossier = json.loads((out_dir / "dossier.json").read_text(encoding="utf-8"))
+    assert verify_dossier_sha256(dossier) is True
+    assert len(dossier["items"]) == 1
+    item = dossier["items"][0]
+    assert item["property"]["cod_imovel"] == COD_PRODES_ASV
+    assert item["asv_reconciliation_status"] == "asv_federal_publicada"
+    assert len(item["layer_breakdown"]) == 8
+    for layer in item["layer_breakdown"]:
+        assert layer["coverage"] == "coberto", f"Camada {layer['layer']} caiu em {layer['coverage']}"
+    assert item["semaphore_4_normas"]["cmn_5303_2026"]["semaphore"] == "amarelo"
+    assert item["semaphore_4_normas"]["cmn_5303_2026"]["status"] == "revisao_documental_asv_localizada"
