@@ -1,0 +1,40 @@
+rule_id: CMN_5267_2025_HOOKS
+version: 1.0.0
+jurisdiction: BR-BACEN-CMN
+effective_date: "2026-03-01"
+legal_basis: "Resolução CMN nº 5.267/2025 (MCR 2-7) — Monitoramento Contínuo de Safra por Sensoriamento Remoto"
+cutoff_date: "2026-03-01"
+disclaimer: >-
+  Este conjunto de regras gera o Manifesto de Monitoramento Contínuo de Safra
+  para imóveis com área superior a 300 ha, conforme gatilho determinístico do
+  MCR 2-7 (vigente desde 01/03/2026). Trata-se de contrato técnico de integração
+  orbital (STAC Sentinel-2 / INPE DETER) e não substitui vistorias técnicas ou
+  comprovantes exigidos pelo agente financeiro.
+
+trigger:
+  field: area_ha
+  operator: gt
+  threshold_ha: 300.0
+  status_when_triggered: monitoramento_continuo_obrigatorio
+  status_when_not_triggered: dispensado_ate_300_ha
+
+manifest_contract:
+  webhook_contract_version: "1.0"
+  stac_collection: sentinel-2-l2a
+  stac_endpoint: "https://data.inpe.br/bdc/stac/v1"
+  deter_endpoint: "https://terrabrasilis.dpi.inpe.br/geoserver/deter-amz/ows"
+  deter_cerrado_endpoint: "https://terrabrasilis.dpi.inpe.br/geoserver/deter-cerrado-nb/ows"
+  monitoring_cadence_days: 15
+  crs: EPSG:4326
+  required_fields:
+    - geoid
+    - bbox
+    - stac_collection
+    - deter_endpoint
+    - webhook_contract_version
+
+unlocking_routes:
+  monitoramento_continuo_obrigatorio: >-
+    Registrar o Manifesto de Monitoramento Contínuo de Safra (GeoID, BBOX,
+    coleção STAC sentinel-2-l2a e endpoint DETER) no pipeline de acompanhamento
+    da instituição financeira para cobertura do ciclo contratado (MCR 2-7).

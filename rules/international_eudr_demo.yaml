@@ -1,0 +1,120 @@
+rule_id: CO_EUDR_DPG_DEMO
+version: 1.0.0
+jurisdiction: CO-EUDR
+country_iso2: CO
+country_name: Colombia
+effective_date: "2026-12-30"
+cutoff_date: "2020-12-31"
+legal_basis: >-
+  Regulamento (UE) 2023/1115 alterado pelo Regulamento (UE) 2025/2650 (EUDR — TRACES NT);
+  Decreto 2372/2010 (RUNAP — Parques Nacionales Naturales de Colombia);
+  Decreto 1071/2015 & Convenção 169 da OIT (Resguardos Indígenas Formalizados — ANT Colômbia).
+disclaimer: >-
+  Triagem geoespacial preliminar de portabilidade internacional (UN DPGA) sobre bases
+  oficiais abertas da República da Colômbia (ANT — Unidades Agrícolas Familiares e
+  Resguardos Indígenas Formalizados; PNN — RUNAP Áreas Protegidas). Demonstra a execução
+  do mesmo motor GeoParquet 1.1 + DuckDB Spatial (EPSG:6933) + Rule-as-Code fora do Brasil
+  sem alteração de código. Não substitui certidões oficiais da ANT, PNN, IDEAM ou MADS,
+  nem a comprovação integral de ausência de desmatamento pós-31/12/2020 e legalidade
+  requerida para emissão da Due Diligence Statement (DDS) no sistema europeu TRACES NT.
+
+spatial_config:
+  storage_crs: EPSG:4326
+  area_crs: EPSG:6933
+  min_intersection_area_m2: 1.0e-6
+
+datasets:
+  parcels:
+    file: colombia_parcels.parquet
+    id_column: parcel_id
+    name_column: municipio
+    region_column: departamento
+    source: "Agencia Nacional de Tierras (ANT Colombia) — Unidad Agrícola Familiar (UAF)"
+    license: "CC BY-SA 4.0"
+  impediment_sources:
+    runap_protected_areas:
+      file: colombia_protected_areas.parquet
+      id_column: layer_id
+      name_column: area_name
+      category_column: category
+      source: "Parques Nacionales Naturales de Colombia (PNN) — RUNAP"
+      license: "CC BY-SA 4.0"
+    ant_indigenous_reserves:
+      file: colombia_indigenous_reserves.parquet
+      id_column: layer_id
+      name_column: reserve_name
+      category_column: pueblo
+      source: "Agencia Nacional de Tierras (ANT Colombia) — Resguardo Indígena Formalizado"
+      license: "CC BY-SA 4.0"
+
+impediment_layers:
+  - runap_protected_areas
+  - ant_indigenous_reserves
+
+layer_labels:
+  runap_protected_areas: "Áreas Protegidas Registradas no RUNAP (Parques Nacionales Naturales de Colombia)"
+  ant_indigenous_reserves: "Resguardos Indígenas Formalizados (Agencia Nacional de Tierras — ANT)"
+
+border_sliver_threshold:
+  max_area_ha: 0.5
+  max_pct: 1.0
+  operator: and
+  sliver_classification: alerta_borda_revisao
+  material_classification: impedimento_material
+  rationale: >-
+    Mesma regra determinística aplicada no Brasil (CAR-ZeroLoad): interseções
+    estritamente inferiores a 0,5 ha E inferiores a 1,0% da área da parcela são
+    classificadas como alerta_borda_revisao (sliver cartográfico de borda),
+    evitando bloqueio automático cego por diferenças de escala entre cadastros
+    oficiais (ex.: 1:25.000 vs. 1:100.000).
+
+traces_nt_geometry_rules:
+  required_crs: EPSG:4326
+  min_coordinate_decimals: 6
+  polygon_required_above_ha: 4.0
+  accepted_above_4_ha:
+    - Polygon
+    - MultiPolygon
+  accepted_up_to_4_ha:
+    - Point
+    - Polygon
+    - MultiPolygon
+  require_closed_rings: true
+  require_rfc7946_orientation: true
+  forbid_self_intersection: true
+  area_property_name: Area
+  area_property_type: float
+  producer_country_property: ProducerCountry
+  default_producer_country: CO
+  max_dds_bytes: 26214400
+
+application_calendar:
+  medium_large_operators:
+    effective_date: "2026-12-30"
+    label: "Operadores e comerciantes médios e grandes (EUDR Reg. UE 2025/2650)"
+  micro_small_operators:
+    effective_date: "2027-06-30"
+    label: "Micro e pequenos operadores (ex.: pequenos cafeicultores e cacauicultores)"
+
+unlocking_routes:
+  runap_protected_areas: >-
+    Verificar categoria de manejo no RUNAP (Parque Nacional Natural de proteção
+    estrita vs. Distrito Regional de Manejo Integrado / Reserva Natural de la
+    Sociedad Civil) junto a Parques Nacionales Naturales de Colombia (PNN) e
+    autoridade ambiental regional (CAR/CDA/Corpoamazonía). Em áreas de uso
+    sustentável compatível, anexar zoneamento e licença ambiental; em erro de
+    limite, apresentar levantamento topográfico oficial (MAGNA-SIRGAS / EPSG:4326).
+  ant_indigenous_reserves: >-
+    Consultar o ato administrativo de constituição/ampliação do Resguardo Indígena
+    na Agencia Nacional de Tierras (ANT). Sob a EUDR (Art. 2º, 40) e a Convenção
+    169 da OIT, a produção em territórios indígenas exige comprovação documental de
+    direito de uso pela comunidade e Consentimento Livre, Prévio e Informado (CLPI/FPIC).
+  alerta_borda_revisao: >-
+    Conferir alinhamento de divisa (< 0,5 ha e < 1,0% da área) em imagem orbital
+    de alta resolução (Sentinel-2 / Planet NICFI) para descartar deslocamento
+    cartográfico entre a base UAF (ANT) e o limite oficial (RUNAP/ANT) antes da
+    emissão da DDS no TRACES NT.
+  geometria_invalida_traces_nt: >-
+    Executar normalização geométrica para EPSG:4326 (RFC 7946), reparar
+    auto-interseções, garantir >= 6 casas decimais e utilizar Polygon para áreas
+    superiores a 4 ha antes do upload no TRACES NT.

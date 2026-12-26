@@ -1,0 +1,89 @@
+rule_id: CMN_5303_2026
+version: 1.0.0
+jurisdiction: BR-BACEN-CMN
+effective_date: "2027-01-04"
+legal_basis: "Resolução CMN nº 5.303/2026 (MCR 2-9) — Escalonamento do Impedimento PRODES pós-31/07/2019 e Instrumentos de Regularidade"
+cutoff_date: "2019-07-31"
+disclaimer: >-
+  Classificação estritamente neutra (princípio Do No Harm). O cruzamento com a
+  Camada 7 (OpenASV-SINAFLOR) tem caráter exclusivamente informativo para apoio
+  à triagem documental e não implica juízo de legalidade ou irregularidade. O
+  desbloqueio normativo contempla expressamente ASV/SINAFLOR válida, Termo de
+  Compromisso Ambiental (TCA), adesão ao PRA, PRAD ou Laudo de Sensoriamento
+  Remoto conforme o MCR 2-9.
+
+target_layer: prodes_2019
+supporting_layer: openasv_sinaflor
+
+border_sliver_threshold:
+  max_area_ha: 0.5
+  max_pct: 1.0
+  operator: and
+  sliver_classification: alerta_borda_revisao
+  material_classification: impedimento_material
+
+enforcement_schedule:
+  - tier: maior_15_mf
+    label: "> 15 MF (Grandes propriedades)"
+    min_mf_exclusive: 15.0
+    max_mf_inclusive: null
+    effective_date: "2027-01-04"
+    demoday_note: "Já em vigor no Demoday de 10/06/2027"
+  - tier: entre_4_e_15_mf
+    label: "> 4 e <= 15 MF (Médias propriedades)"
+    min_mf_exclusive: 4.0
+    max_mf_inclusive: 15.0
+    effective_date: "2027-07-01"
+    demoday_note: "D-21 no Demoday de 10/06/2027"
+  - tier: ate_4_mf
+    label: "<= 4 MF (Pequenas propriedades / Agricultura Familiar)"
+    min_mf_exclusive: null
+    max_mf_inclusive: 4.0
+    effective_date: "2028-01-03"
+    demoday_note: "Entrada escalonada para pequenos imóveis em 03/01/2028"
+
+openasv_sinaflor_states:
+  asv_localizada:
+    label: "ASV pública localizada no recorte OpenASV-SINAFLOR"
+    description: >-
+      Foi identificada feição pública sobreposta na base OpenASV-SINAFLOR.
+      Recomenda-se conferência documental de vigência, área autorizada,
+      titularidade e correspondência espacial antes da liberação.
+  asv_nao_localizada_revisao_documental:
+    label: "ASV não localizada na base pública — revisão documental recomendada"
+    description: >-
+      Não foi localizada autorização correspondente no recorte público
+      OpenASV-SINAFLOR. Isso não caracteriza irregularidade automática: bases
+      estaduais fora do SINAFLOR, Termo de Compromisso Ambiental (TCA), PRA,
+      PRAD ou Laudo de Sensoriamento Remoto devem ser verificados na etapa
+      documental.
+  asv_camada_nao_coberta:
+    label: "Camada OpenASV-SINAFLOR não coberta neste recorte"
+    description: >-
+      A Camada 7 (OpenASV-SINAFLOR) não está coberta ou disponível para este
+      imóvel no snapshot atual; prosseguir com conferência documental padrão.
+
+accepted_unlock_instruments:
+  - "Autorização de Supressão de Vegetação (ASV) válida no SINAFLOR ou sistema estadual equivalente"
+  - "Termo de Compromisso Ambiental (TCA) vigente firmado com órgão ambiental competente"
+  - "Adesão comprovada ao Programa de Regularização Ambiental (PRA)"
+  - "Projeto de Recuperação de Área Degradada (PRAD) aprovado ou em execução regular"
+  - "Laudo de Sensoriamento Remoto demonstrando supressão anterior a 31/07/2019, manejo autorizado ou falso positivo"
+
+unlocking_routes:
+  asv_localizada: >-
+    Validar a ASV localizada na camada OpenASV-SINAFLOR (número, prazo de
+    vigência, órgão emissor e coincidência do polígono com o alerta PRODES) e
+    anexar cópia ao dossiê da operação.
+  asv_nao_localizada_revisao_documental: >-
+    Apresentar um dos instrumentos aceitos pelo MCR 2-9 / CMN 5.303/2026: ASV
+    estadual/SINAFLOR válida, Termo de Compromisso Ambiental (TCA), adesão ao
+    PRA, PRAD ou Laudo de Sensoriamento Remoto.
+  asv_camada_nao_coberta: >-
+    Consultar diretamente o portal SINAFLOR/órgão ambiental estadual e reunir
+    ASV válida, TCA, PRA, PRAD ou Laudo de Sensoriamento Remoto para comprovação
+    de regularidade.
+  alerta_borda_revisao: >-
+    Verificar sobreposição de borda PRODES (< 0,5 ha e < 1,0% do imóvel) via
+    Laudo de Sensoriamento Remoto simplificado ou conferência cartográfica de
+    limites antes de aplicar restrição.

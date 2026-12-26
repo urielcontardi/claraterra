@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAR-ZeroLoad — Atlas Inteligente do Cadastro Ambiental Rural</title>
+  <title>CAR-ZeroLoad C1 v2 — Atlas Inteligente do CAR, Dossiê 4-Normas &amp; DPG Global</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111D18'/%3E%3Cpath d='M16 5L7 10v12l9 5 9-5V10l-9-5z' fill='none' stroke='%23A7D7B8' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 27V16M16 16L7 10M16 16l9-6' fill='none' stroke='%23A7D7B8' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261220a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261226b" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
@@ -31,9 +31,10 @@
 
     <nav class="nav-pills" role="tablist" aria-label="Áreas da plataforma">
       <button class="nav-pill active" data-view="map" role="tab" aria-selected="true">Mapa &amp; Busca</button>
-      <button class="nav-pill" data-view="credit" role="tab" aria-selected="false">Pré-triagem</button>
+      <button class="nav-pill" data-view="credit" role="tab" aria-selected="false">Dossiê &amp; Pré-Triagem</button>
       <button class="nav-pill" data-view="bottlenecks" role="tab" aria-selected="false">Gargalos do CAR</button>
       <button class="nav-pill" data-view="speed" role="tab" aria-selected="false">Velocidade &amp; Guia</button>
+      <button class="nav-pill" data-view="dpg" role="tab" aria-selected="false">DPG Global (Colômbia)</button>
     </nav>
 
     <div class="nav-meta">
@@ -256,37 +257,86 @@
     </div>
   </section>
 
-  <!-- VIEW 2: PRÉ-TRIAGEM CADASTRAL -->
+  <!-- VIEW 2: DOSSIÊ 1-CLIQUE & PRÉ-TRIAGEM -->
   <section id="view-credit" class="view" role="tabpanel">
     <div class="page-wrap">
       <div class="view-hero">
         <div>
-          <span class="kicker">Consulta cadastral em lote · Sem CPF na resposta</span>
-          <h2 class="view-title">Pré-triagem cadastral em lote, sem CPF na resposta.</h2>
+          <span class="kicker">Dossiê Auditável 1-Clique · 7 Camadas Federais (EPSG:6933) · Rule-as-Code YAML</span>
+          <h2 class="view-title">Dossiê normativo 4-Normas + Bônus Verde, com trilha SHA-256.</h2>
           <p class="view-lead">
-            Bancos, cooperativas e exportadores podem consultar carteiras por <strong>identificador do polígono</strong>.
-            Notas históricas servem à revisão: não indicam elegibilidade, não aprovam crédito nem atestam regularidade ambiental. A ausência de CPF na resposta não torna o cadastro anônimo.
+            Avalie carteiras em segundos contra <strong>CMN 5.193</strong>, <strong>CMN 5.267 (&gt; 300 ha)</strong>,
+            <strong>CMN 5.303</strong> (com Camada 7 neutra OpenASV-SINAFLOR), <strong>EUDR 2025/2650 (TRACES NT)</strong>
+            e <strong>Bônus Verde ≤ 4 MF</strong>. Sem CPF na resposta pública e com opção 100% offline.
           </p>
         </div>
-        <button id="btn-run-diverse-demo" class="btn-primary btn-lg">Testar carteira real (5 casos A → D)</button>
+        <button id="btn-run-diverse-demo" class="btn-primary btn-lg">Gerar Dossiê 1-Clique (4 casos reais)</button>
       </div>
 
       <div class="two-col-wide">
         <div class="surface-card">
           <div class="card-top">
-            <h3>Simulador de Carteira Bancária</h3>
-            <span class="mono muted-sm" id="esg-latency-badge">Aguardando consulta</span>
+            <h3>Gerador de Dossiê 1-Clique &amp; Carteira</h3>
+            <span class="mono muted-sm" id="esg-latency-badge">Aguardando carteira</span>
           </div>
-          <p class="card-desc">Cole códigos do CAR ou identificadores de polígonos (um por linha) para consultar a pré-triagem.</p>
-          <textarea id="esg-codes" class="code-area" rows="5"></textarea>
+          <p class="card-desc">
+            Cole até 200 códigos CAR / GeoIDs (um por linha) ou carregue um arquivo <code>.csv</code> de carteira no navegador.
+          </p>
+          <textarea id="esg-codes" class="code-area" rows="5" aria-label="Códigos CAR ou GeoIDs da carteira"></textarea>
+
+          <div class="dossier-controls-bar">
+            <label class="csv-upload-btn" for="dossier-csv-input">
+              <span>Carregar carteira (.csv)</span>
+              <input id="dossier-csv-input" type="file" accept=".csv,.txt" class="sr-only" />
+            </label>
+            <label class="ref-date-field">
+              <span>Data de referência</span>
+              <input id="dossier-ref-date" type="date" value="2027-06-10" />
+            </label>
+            <span id="csv-upload-status" class="muted-sm mono"></span>
+          </div>
+
           <div class="row-actions">
-            <button id="btn-esg-check" class="btn-primary">Analisar carteira agora</button>
-            <button id="btn-esg-diverse" class="btn-subtle">Carregar exemplo (notas históricas A–D)</button>
+            <button id="btn-dossier-run" class="btn-primary">Gerar Dossiê 1-Clique (4 Normas + Bônus Verde)</button>
+            <button id="btn-esg-diverse" class="btn-subtle">Carregar mix 27 UFs (4 casos)</button>
+            <button id="btn-esg-check" class="btn-ghost" title="Executar apenas triagem cadastral legada">Triagem legada</button>
           </div>
+
+          <div id="dossier-export-bar" class="dossier-export-bar hidden" aria-live="polite">
+            <div class="dossier-hash-meta">
+              <span class="dossier-hash-lbl">Trilha SHA-256 verificável</span>
+              <code id="dossier-sha256" class="mono">—</code>
+            </div>
+            <div class="dossier-export-btns">
+              <button type="button" id="btn-dl-dossier-json" class="mini-btn">Baixar Dossiê JSON (SHA-256)</button>
+              <button type="button" id="btn-dl-dossier-traces" class="mini-btn mini-btn-canopy">Baixar GeoJSON TRACES NT</button>
+            </div>
+          </div>
+
           <div id="esg-result" class="esg-results-list"></div>
         </div>
 
         <div class="stack-col">
+          <div class="surface-card zero-egress-card">
+            <div class="card-top">
+              <div>
+                <span class="kicker-sm">Privacidade Local · Zero-Data-Egress</span>
+                <h3>Cruze CPF e Lista Suja MTE 100% offline</h3>
+              </div>
+              <span class="pill pill-AT mono">0 bytes enviados</span>
+            </div>
+            <p class="card-desc">
+              Sua carteira bancária com CPF e o CSV do MTE nunca saem da máquina local. O CLI faz apenas HTTP Range GETs dos índices públicos e gera o dossiê localmente:
+            </p>
+            <pre class="cli-code-block" id="cli-zeroload-cmd">python -m sicar_datahub.cli.zeroload_local \
+  --input carteira.csv \
+  --mte-csv lista_suja.csv \
+  --output-dir ./dossie_local</pre>
+            <div class="row-actions mt-12">
+              <button type="button" id="btn-copy-cli" class="btn-subtle">Copiar comando offline</button>
+            </div>
+          </div>
+
           <div class="surface-card">
             <h3 id="credit-scale-title">Panorama nacional dos imóveis reais</h3>
             <p class="card-desc">Distribuição das notas cadastrais históricas no snapshot do protótipo.</p>
@@ -443,6 +493,76 @@
     </div>
   </section>
 
-  <script src="/static/app.js?v=20261220a"></script>
+  <!-- VIEW 5: DPG GLOBAL (COLÔMBIA · UN DPGA) -->
+  <section id="view-dpg" class="view" role="tabpanel">
+    <div class="page-wrap">
+      <div class="view-hero">
+        <div>
+          <span class="kicker">Digital Public Good (UN DPGA · 9 Indicadores) · 0 linhas alteradas no motor</span>
+          <h2 class="view-title">O mesmo motor aberto rodando Brasil e Colômbia sem alterar código.</h2>
+          <p class="view-lead">
+            Apenas trocando arquivos GeoParquet 1.1 e regras declarativas YAML, o mesmo pool <strong>DuckDB Spatial (EPSG:6933)</strong>
+            processa <strong>8,45 milhões de imóveis no Brasil</strong> (27 UFs × 7 camadas federais) e
+            <strong>9.260 UAFs da Colômbia</strong> (24,08M ha × 1.941 Parques RUNAP × 989 Resguardos Indígenas em <strong>4,15 s</strong>).
+          </p>
+        </div>
+        <div class="dpg-hero-badge mono">0 linhas alteradas no motor</div>
+      </div>
+
+      <!-- COMPARATIVO BRASIL vs COLÔMBIA -->
+      <div id="dpg-compare-grid" class="dpg-compare-grid"></div>
+
+      <!-- MAPA INTERATIVO DA COLÔMBIA (DUCKDB SPATIAL AO VIVO) -->
+      <div class="surface-card mt-20">
+        <div class="dpg-map-head">
+          <div>
+            <h3>Mapa Ao Vivo — Parcelas Rurais da Colômbia (ANT UAF × RUNAP × Resguardos Indígenas)</h3>
+            <p class="card-desc" id="dpg-map-meta">Consultando GeoParquet 1.1 da Colômbia via DuckDB Spatial...</p>
+          </div>
+          <div class="dpg-map-controls">
+            <select id="dpg-depto-select" class="hero-select" aria-label="Filtrar departamento da Colômbia">
+              <option value="Amazonas">Amazonas (Leticia · Amazônia)</option>
+            </select>
+            <button type="button" id="btn-dpg-reload" class="btn-subtle">Atualizar recorte</button>
+          </div>
+        </div>
+        <div class="dpg-map-legend">
+          <span><i class="dot-a"></i> Elegível na pré-triagem EUDR (0 interseções)</span>
+          <span><i class="dot-d"></i> Sobreposição RUNAP / Resguardo Indígena (revisão)</span>
+          <span class="mono muted-sm" id="dpg-query-latency">—</span>
+        </div>
+        <div id="dpg-map" class="dpg-map-canvas" aria-label="Mapa interativo das parcelas rurais da Colômbia"></div>
+      </div>
+
+      <!-- TWO-COLUMN AUDIT BAND: RULE-AS-CODE YAML VIEWER + 9 UN DPGA INDICATORS -->
+      <div class="two-col mt-20">
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>Auditoria Aberta · Rule-as-Code YAML</h3>
+            <span class="mono muted-sm" id="rules-count-badge">—</span>
+          </div>
+          <p class="card-desc">
+            Todas as normas (Brasil CMN/EUDR/Bônus Verde e Colômbia DPG) são declarativas, versionadas e verificadas por SHA-256.
+          </p>
+          <div id="rules-tabs" class="rules-tabs" role="tablist" aria-label="Arquivos YAML normativos"></div>
+          <div id="rule-meta-bar" class="rule-meta-bar mono"></div>
+          <pre id="rule-yaml-viewer" class="yaml-viewer">Carregando regras YAML...</pre>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-top">
+            <h3>Conformidade UN DPGA (9 Indicadores)</h3>
+            <span class="pill pill-AT">GPL-3.0 · Aberto</span>
+          </div>
+          <p class="card-desc">
+            Evidências verificáveis de Bem Público Digital (Digital Public Good Standard) prontas para reuso por países tropicais.
+          </p>
+          <div id="dpga-indicators-list" class="dpga-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/static/app.js?v=20261226b"></script>
 </body>
 </html>

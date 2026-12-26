@@ -1,4 +1,4 @@
-"""Read-only integration for an immutable, local Phase 2 bundle."""
+"""Read-only integration for immutable local sidecar bundles (v1 MT pilot & v2 National 27 UFs)."""
 from __future__ import annotations
 
 import hashlib
@@ -6,9 +6,11 @@ import json
 import math
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 
 import pyarrow.parquet as pq
 
+from sicar_datahub.engine.storage import DuckDBPool, UF_NAMES, partition_paths, sql_string
 from sicar_datahub.etl.spatial_screening import CAR_PREFIXES, ENV_PREFIXES
 
 THEMES = ENV_PREFIXES + CAR_PREFIXES
@@ -16,6 +18,30 @@ METRICS = ("coverage", "status", "count", "area_ha", "pct", "reason")
 MISSING = dict(coverage="nao_coberto", status="nao_avaliado",
                count=None, area_ha=None, pct=None)
 PRE_TRIAGEM = {"revisao_sugerida", "dados_insuficientes", "consulta_indicativa"}
+
+# Mapeamento de prefixo Parquet (assessment_v2) -> chave canônica compatível com RuleEngine
+V2_THEME_SPECS: tuple[tuple[str, str], ...] = (
+    ("ibama", "ibama_embargo"),
+    ("funai_ti", "funai_ti"),
+    ("icmbio_uc", "icmbio_uc"),
+    ("quilombola", "quilombola"),
+    ("cnfp_b", "cnfp_b"),
+    ("prodes_2019", "prodes_2019"),
+    ("prodes_2021", "prodes_2021"),
+    ("sinaflor_asv", "openasv_sinaflor"),
+)
+V2_COLUMNS: tuple[str, ...] = (
+    "cod_imovel",
+    "uf",
+    "area_imovel_eq_ha",
+    *(
+        col
+        for prefix, _ in V2_THEME_SPECS
+        for col in (f"{prefix}_status", f"{prefix}_count", f"{prefix}_area_ha", f"{prefix}_pct")
+    ),
+    "asv_reconciliation_status",
+)
+V2_SELECT_SQL = ", ".join(V2_COLUMNS)
 
 
 def _sha256(path: Path) -> str:
@@ -111,3 +137,208 @@ class Assessment:
 def not_assessed(reason: str = "sidecar_nao_configurado") -> dict:
     return dict(schema_version=1, matched=False, pre_triagem_status="dados_insuficientes",
                 themes={theme: {**MISSING, "reason": reason} for theme in THEMES}, provenance=None)
+
+
+def not_assessed_v2(reason: str = "assessment_v2_nao_configurado") -> dict[str, Any]:
+    return {
+        "schema_version": 2,
+        "matched": False,
+        "area_imovel_eq_ha": None,
+        "asv_reconciliation_status": "nao_avaliado",
+        "themes": {canonical: {**MISSING, "reason": reason} for _, canonical in V2_THEME_SPECS},
+        "provenance": None,
+    }
+
+
+def _infer_uf(cod_imovel: str, uf: str | None = None) -> str | None:
+    if uf:
+        u = str(uf).strip().upper()
+        if u in UF_NAMES:
+            return u
+    c = str(cod_imovel or "").strip().upper()
+    if len(c) >= 3 and c[2] == "-" and c[:2] in UF_NAMES:
+        return c[:2]
+    return None
+
+
+class AssessmentStoreV2:
+    """Leitura sob demanda (Zero-Dict em RAM) do sidecar nacional 27 UFs x 7 camadas federais.
+
+    Consulta `data/assessment_v2/uf=<UF>/data.parquet` diretamente via DuckDBPool (sem carregar
+    os 8,45 milhões de registros em dicionário Python), mantendo RAM estável < 1,5 GiB e
+    latência de lookup individual ou em lote na casa de milissegundos.
+    """
+
+    def __init__(self, bundle: Path, pool: DuckDBPool | None = None) -> None:
+        self.bundle = Path(bundle)
+        manifest_path = self.bundle / "manifest_v2.json"
+        if not manifest_path.is_file():
+            raise ValueError(f"Manifesto v2 não encontrado em {manifest_path}")
+        if manifest_path.stat().st_size > 4 * 1024 * 1024:
+            raise ValueError("manifest_v2.json excede o limite de 4 MiB.")
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("schema_version") != 2 or manifest.get("area_crs") != "EPSG:6933":
+            raise ValueError("Schema ou CRS não suportado em manifest_v2.json.")
+
+        partitions = partition_paths(self.bundle)
+        if not partitions:
+            raise ValueError(f"Nenhuma partição uf=*/data.parquet encontrada em {self.bundle}")
+
+        self._manifest = manifest
+        self._partitions = partitions
+        self._coverage_by_theme: dict[str, str] = dict(manifest.get("coverage_by_theme") or {})
+        self._uf_sha256: dict[str, str | None] = {
+            uf: (info.get("sha256") if isinstance(info, dict) else None)
+            for uf, info in (manifest.get("ufs") or {}).items()
+        }
+        self._sources_provenance: dict[str, dict[str, Any]] = {
+            name: {
+                "coverage": src.get("coverage"),
+                "official_catalog": src.get("official_catalog"),
+                "layer": src.get("layer"),
+                "features": src.get("features"),
+                "sha256": src.get("sha256"),
+                "retrieved_at_utc": src.get("retrieved_at_utc"),
+            }
+            for name, src in (manifest.get("sources") or {}).items()
+            if isinstance(src, dict)
+        }
+        self._owns_pool = pool is None
+        self._pool = pool if pool is not None else DuckDBPool(None, size=2, threads=1)
+
+    @property
+    def ufs(self) -> list[str]:
+        return sorted(self._partitions)
+
+    def close(self) -> None:
+        if self._owns_pool:
+            self._pool.close()
+
+    def get_summary(self) -> dict[str, Any]:
+        """Retorna resumo nacional auditável direto do `manifest_v2.json`."""
+        m = self._manifest
+        return {
+            "schema_version": m.get("schema_version"),
+            "generated_at_utc": m.get("generated_at_utc"),
+            "pass": m.get("pass"),
+            "area_crs": m.get("area_crs"),
+            "ufs_count": m.get("ufs_count", len(self._partitions)),
+            "ufs_loaded": sorted(self._partitions),
+            "total_imoveis": m.get("total_imoveis"),
+            "total_invalid_car_geoms": m.get("total_invalid_car_geoms"),
+            "total_elapsed_seconds": m.get("total_elapsed_seconds"),
+            "size_summary": deepcopy(m.get("size_summary")),
+            "coverage_by_source": deepcopy(m.get("coverage_by_source")),
+            "coverage_by_theme": deepcopy(self._coverage_by_theme),
+            "national_theme_counts": deepcopy(m.get("national_theme_counts")),
+            "national_asv_reconciliation_counts": deepcopy(m.get("national_asv_reconciliation_counts")),
+            "sources": deepcopy(self._sources_provenance),
+        }
+
+    def _row_to_payload(self, row_tuple: tuple[Any, ...]) -> dict[str, Any]:
+        row = dict(zip(V2_COLUMNS, row_tuple))
+        uf = str(row["uf"]).upper()
+        themes: dict[str, dict[str, Any]] = {}
+        for prefix, canonical in V2_THEME_SPECS:
+            status = str(row[f"{prefix}_status"])
+            coverage = self._coverage_by_theme.get(prefix, "coberto")
+            if status == "nao_avaliado" or coverage != "coberto":
+                themes[canonical] = {
+                    "coverage": coverage,
+                    "status": "nao_avaliado",
+                    "count": None,
+                    "area_ha": None,
+                    "pct": None,
+                    "reason": "geometria_car_invalida" if coverage == "coberto" else "camada_nao_coberta",
+                }
+            else:
+                themes[canonical] = {
+                    "coverage": coverage,
+                    "status": status,
+                    "count": int(row[f"{prefix}_count"]),
+                    "area_ha": round(float(row[f"{prefix}_area_ha"]), 4),
+                    "pct": round(float(row[f"{prefix}_pct"]), 4),
+                    "reason": None,
+                }
+        return {
+            "schema_version": 2,
+            "matched": True,
+            "cod_imovel": row["cod_imovel"],
+            "uf": uf,
+            "area_imovel_eq_ha": round(float(row["area_imovel_eq_ha"]), 4),
+            "asv_reconciliation_status": str(row["asv_reconciliation_status"]),
+            "themes": themes,
+            "provenance": {
+                "scope": "nacional_27_ufs",
+                "uf": uf,
+                "area_crs": self._manifest.get("area_crs", "EPSG:6933"),
+                "generated_at_utc": self._manifest.get("generated_at_utc"),
+                "ufs_count": self._manifest.get("ufs_count", len(self._partitions)),
+                "total_imoveis": self._manifest.get("total_imoveis"),
+                "uf_parquet_sha256": self._uf_sha256.get(uf),
+                "sources": deepcopy(self._sources_provenance),
+            },
+        }
+
+    def lookup(self, item_or_cod: dict[str, Any] | str, uf: str | None = None) -> dict[str, Any]:
+        if isinstance(item_or_cod, dict):
+            cod = str(item_or_cod.get("cod_imovel") or "").strip()
+            uf_resolved = _infer_uf(cod, uf or item_or_cod.get("uf"))
+        else:
+            cod = str(item_or_cod or "").strip()
+            uf_resolved = _infer_uf(cod, uf)
+        if not cod or not uf_resolved or uf_resolved not in self._partitions:
+            return not_assessed_v2("uf_nao_disponivel_no_sidecar_v2")
+        path_sql = sql_string(self._partitions[uf_resolved])
+        with self._pool.connection() as con:
+            rows = con.execute(
+                f"SELECT {V2_SELECT_SQL} FROM read_parquet({path_sql}) WHERE cod_imovel = ? LIMIT 1",
+                [cod],
+            ).fetchall()
+        if not rows:
+            return not_assessed_v2("sem_linha_no_sidecar_v2")
+        return self._row_to_payload(rows[0])
+
+    def lookup_batch(
+        self,
+        items_or_codes: list[dict[str, Any]] | list[str],
+    ) -> dict[str, dict[str, Any]]:
+        """Consulta em lote agrupada por UF via `IN (...)` (zero dict global em RAM)."""
+        by_uf: dict[str, list[str]] = {}
+        ordered_codes: list[str] = []
+        seen: set[str] = set()
+
+        for entry in items_or_codes:
+            if isinstance(entry, dict):
+                cod = str(entry.get("cod_imovel") or "").strip()
+                uf_resolved = _infer_uf(cod, entry.get("uf"))
+            else:
+                cod = str(entry or "").strip()
+                uf_resolved = _infer_uf(cod)
+            if not cod or cod in seen:
+                continue
+            seen.add(cod)
+            ordered_codes.append(cod)
+            if uf_resolved and uf_resolved in self._partitions:
+                by_uf.setdefault(uf_resolved, []).append(cod)
+
+        found: dict[str, dict[str, Any]] = {}
+        if by_uf:
+            with self._pool.connection() as con:
+                for uf_code, group in by_uf.items():
+                    path_sql = sql_string(self._partitions[uf_code])
+                    placeholders = ", ".join(["?"] * len(group))
+                    rows = con.execute(
+                        f"SELECT {V2_SELECT_SQL} FROM read_parquet({path_sql}) "
+                        f"WHERE cod_imovel IN ({placeholders})",
+                        group,
+                    ).fetchall()
+                    for row_tuple in rows:
+                        payload = self._row_to_payload(row_tuple)
+                        found[payload["cod_imovel"]] = payload
+
+        return {
+            cod: found.get(cod, not_assessed_v2("sem_linha_no_sidecar_v2"))
+            for cod in ordered_codes
+        }

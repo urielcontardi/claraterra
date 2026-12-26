@@ -1,0 +1,310 @@
+{
+  "generated_at_utc": "2026-12-25T23:23:03Z",
+  "country": "Colombia",
+  "country_iso2": "CO",
+  "rule_id": "CO_EUDR_DPG_DEMO",
+  "rule_version": "1.0.0",
+  "jurisdiction": "CO-EUDR",
+  "cutoff_date": "2020-12-31",
+  "rules_file": "rules/international_eudr_demo.yaml",
+  "rules_sha256": "e644454e78eeb4c4bcb6a3df8a9f217f8486dc80cfd7f5b91a8431e3b295888e",
+  "engine": {
+    "query_engine": "sicar_datahub.engine.storage.DuckDBPool (unchanged)",
+    "engine_code_lines_changed": 0,
+    "storage_format": "GeoParquet 1.1 (EPSG:4326, WKB, ZSTD)",
+    "area_projection": "EPSG:6933"
+  },
+  "dataset_counts": {
+    "parcels_analyzed": 9260,
+    "parcels_total_area_ha": 24085079.72,
+    "protected_areas_runap": 1941,
+    "indigenous_reserves_ant": 989
+  },
+  "eudr_screening_summary": {
+    "elegivel_pre_triagem_eudr": 6551,
+    "alerta_borda_revisao": 518,
+    "impedimento_material": 2191,
+    "elegivel_pct": 70.75,
+    "alerta_borda_pct": 5.59,
+    "impedimento_material_pct": 23.66,
+    "layers": {
+      "runap_protected_areas": {
+        "total_hits": 2170,
+        "material_hits": 1854,
+        "sliver_hits": 316,
+        "overlap_area_ha": 3990999.66
+      },
+      "ant_indigenous_reserves": {
+        "total_hits": 802,
+        "material_hits": 473,
+        "sliver_hits": 329,
+        "overlap_area_ha": 2017754.31
+      }
+    }
+  },
+  "latency_benchmarks_ms": {
+    "full_national_crossing_ms": 4152.61,
+    "regional_bbox_caqueta_spatial_join": {
+      "bbox_wgs84": [
+        -76.0,
+        0.5,
+        -74.5,
+        2.0
+      ],
+      "matched_parcels": 150,
+      "runs": 10,
+      "p50_ms": 163.91,
+      "min_ms": 122.94,
+      "max_ms": 169.23
+    },
+    "single_parcel_eudr_check_epsg6933": {
+      "parcel_id": "CO-ANT-UAF-6712",
+      "runap_overlap_ha": 0.030111,
+      "indigenous_overlap_ha": 2.119895,
+      "runs": 10,
+      "p50_ms": 75.69,
+      "min_ms": 71.8,
+      "max_ms": 83.37
+    },
+    "point_in_polygon_eudr_check": {
+      "lon": -69.972202,
+      "lat": -4.187663,
+      "matched_parcel_id": "CO-ANT-UAF-6712",
+      "runap_hits": 1,
+      "indigenous_hits": 6,
+      "runs": 10,
+      "p50_ms": 84.03,
+      "min_ms": 79.05,
+      "max_ms": 102.87
+    }
+  },
+  "top_departments": [
+    {
+      "departamento": "Córdoba",
+      "total": 769,
+      "elegivel_pre_triagem_eudr": 500,
+      "alerta_borda_revisao": 21,
+      "impedimento_material": 248
+    },
+    {
+      "departamento": "Cundinamarca",
+      "total": 745,
+      "elegivel_pre_triagem_eudr": 513,
+      "alerta_borda_revisao": 42,
+      "impedimento_material": 190
+    },
+    {
+      "departamento": "Meta",
+      "total": 674,
+      "elegivel_pre_triagem_eudr": 450,
+      "alerta_borda_revisao": 79,
+      "impedimento_material": 145
+    },
+    {
+      "departamento": "Antioquia",
+      "total": 660,
+      "elegivel_pre_triagem_eudr": 399,
+      "alerta_borda_revisao": 34,
+      "impedimento_material": 227
+    },
+    {
+      "departamento": "Casanare",
+      "total": 641,
+      "elegivel_pre_triagem_eudr": 525,
+      "alerta_borda_revisao": 19,
+      "impedimento_material": 97
+    },
+    {
+      "departamento": "Huila",
+      "total": 639,
+      "elegivel_pre_triagem_eudr": 448,
+      "alerta_borda_revisao": 32,
+      "impedimento_material": 159
+    },
+    {
+      "departamento": "Tolima",
+      "total": 624,
+      "elegivel_pre_triagem_eudr": 505,
+      "alerta_borda_revisao": 28,
+      "impedimento_material": 91
+    },
+    {
+      "departamento": "Boyacá",
+      "total": 604,
+      "elegivel_pre_triagem_eudr": 432,
+      "alerta_borda_revisao": 47,
+      "impedimento_material": 125
+    },
+    {
+      "departamento": "Cesar",
+      "total": 578,
+      "elegivel_pre_triagem_eudr": 488,
+      "alerta_borda_revisao": 26,
+      "impedimento_material": 64
+    },
+    {
+      "departamento": "Sucre",
+      "total": 531,
+      "elegivel_pre_triagem_eudr": 420,
+      "alerta_borda_revisao": 20,
+      "impedimento_material": 91
+    },
+    {
+      "departamento": "Santander",
+      "total": 450,
+      "elegivel_pre_triagem_eudr": 239,
+      "alerta_borda_revisao": 10,
+      "impedimento_material": 201
+    },
+    {
+      "departamento": "La Guajira",
+      "total": 349,
+      "elegivel_pre_triagem_eudr": 176,
+      "alerta_borda_revisao": 23,
+      "impedimento_material": 150
+    }
+  ],
+  "samples": {
+    "impedimento_material": [
+      {
+        "parcel_id": "CO-ANT-UAF-6712",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 102.8627,
+        "runap_overlap_ha": 0.030111,
+        "runap_overlap_pct": 0.029273,
+        "indigenous_overlap_ha": 2.119895,
+        "indigenous_overlap_pct": 2.060898,
+        "classification": "impedimento_material"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-6707",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 947.0306,
+        "runap_overlap_ha": 0.0,
+        "runap_overlap_pct": 0.0,
+        "indigenous_overlap_ha": 17.355664,
+        "indigenous_overlap_pct": 1.83264,
+        "classification": "impedimento_material"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-6705",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 8071.005,
+        "runap_overlap_ha": 0.572793,
+        "runap_overlap_pct": 0.007097,
+        "indigenous_overlap_ha": 717.89971,
+        "indigenous_overlap_pct": 8.894799,
+        "classification": "impedimento_material"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-6706",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 4813.1022,
+        "runap_overlap_ha": 0.0,
+        "runap_overlap_pct": 0.0,
+        "indigenous_overlap_ha": 935.826425,
+        "indigenous_overlap_pct": 19.443311,
+        "classification": "impedimento_material"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-6709",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 1580.7661,
+        "runap_overlap_ha": 0.335249,
+        "runap_overlap_pct": 0.021208,
+        "indigenous_overlap_ha": 271.209246,
+        "indigenous_overlap_pct": 17.156823,
+        "classification": "impedimento_material"
+      }
+    ],
+    "alerta_borda_revisao": [
+      {
+        "parcel_id": "CO-ANT-UAF-6708",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 34.1983,
+        "runap_overlap_ha": 0.0,
+        "indigenous_overlap_ha": 0.002535,
+        "classification": "alerta_borda_revisao"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-7048",
+        "departamento": "Putumayo",
+        "municipio": "Orito",
+        "area_ha": 3014.9267,
+        "runap_overlap_ha": 0.0,
+        "indigenous_overlap_ha": 0.010579,
+        "classification": "alerta_borda_revisao"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-7035",
+        "departamento": "Putumayo",
+        "municipio": "Orito",
+        "area_ha": 6.7127,
+        "runap_overlap_ha": 0.0,
+        "indigenous_overlap_ha": 1.2e-05,
+        "classification": "alerta_borda_revisao"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-7056",
+        "departamento": "Putumayo",
+        "municipio": "Orito",
+        "area_ha": 9.7425,
+        "runap_overlap_ha": 0.0,
+        "indigenous_overlap_ha": 0.000812,
+        "classification": "alerta_borda_revisao"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-7036",
+        "departamento": "Putumayo",
+        "municipio": "Orito",
+        "area_ha": 43.2981,
+        "runap_overlap_ha": 0.0,
+        "indigenous_overlap_ha": 0.031894,
+        "classification": "alerta_borda_revisao"
+      }
+    ],
+    "elegivel_pre_triagem_eudr": [
+      {
+        "parcel_id": "CO-ANT-UAF-6704",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 449.4264,
+        "classification": "elegivel_pre_triagem_eudr"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-6714",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 0.5529,
+        "classification": "elegivel_pre_triagem_eudr"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-6710",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 7.0231,
+        "classification": "elegivel_pre_triagem_eudr"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-6711",
+        "departamento": "Amazonas",
+        "municipio": "Leticia",
+        "area_ha": 2.8043,
+        "classification": "elegivel_pre_triagem_eudr"
+      },
+      {
+        "parcel_id": "CO-ANT-UAF-8082",
+        "departamento": "Putumayo",
+        "municipio": "Leguízamo",
+        "area_ha": 72.7425,
+        "classification": "elegivel_pre_triagem_eudr"
+      }
+    ]
+  }
+}

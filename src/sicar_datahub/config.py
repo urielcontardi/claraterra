@@ -8,7 +8,29 @@ DATA_DIR = Path(os.getenv("CAR_DATA_DIR", str(BASE_DIR / "data")))
 LAKEHOUSE_DIR = DATA_DIR / "lakehouse"
 ENRICHED_DIR = DATA_DIR / "enriched"
 BENCHMARKS_DIR = DATA_DIR / "benchmarks"
+RULES_DIR = BASE_DIR / "rules"
+DPG_INTERNATIONAL_DIR = DATA_DIR / "dpg_international"
 WEB_DIR = Path(__file__).resolve().parent / "web"
+
+
+def resolve_assessment_v2_dir() -> Path | None:
+    """Resolve o diretório do sidecar nacional Assessment v2 (27 UFs x 7 camadas).
+
+    Usa `CAR_ASSESSMENT_V2_DIR` quando definido (string vazia desabilita explicitamente);
+    caso contrário, detecta automaticamente `DATA_DIR / "assessment_v2"` se `manifest_v2.json` existir.
+    """
+    env_val = os.getenv("CAR_ASSESSMENT_V2_DIR")
+    if env_val is not None:
+        cleaned = env_val.strip()
+        if not cleaned:
+            return None
+        candidate = Path(cleaned)
+        return candidate if (candidate / "manifest_v2.json").is_file() else None
+    default_dir = DATA_DIR / "assessment_v2"
+    return default_dir if (default_dir / "manifest_v2.json").is_file() else None
+
+
+CAR_ASSESSMENT_V2_DIR: Path | None = resolve_assessment_v2_dir()
 
 SICAR_WFS_URL = os.getenv(
     "SICAR_WFS_URL",
@@ -16,5 +38,5 @@ SICAR_WFS_URL = os.getenv(
 )
 
 LGPD_AUDIT_LOG = DATA_DIR / "lgpd_audit_v2.jsonl"
-APP_VERSION = "1.0.0"
-APP_TITLE = "CAR-ZeroLoad — Motor Cloud-Native, Passaporte GeoID ESG e Observabilidade do SICAR"
+APP_VERSION = "2.0.0"
+APP_TITLE = "CAR-ZeroLoad C1 v2 — Motor Cloud-Native, Dossiê 4-Normas + Bônus Verde e DPG Global"

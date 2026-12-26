@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-25T23:22:17Z",
+  "country": "Colombia",
+  "country_iso2": "CO",
+  "dpg_purpose": "Provar portabilidade internacional UN DPGA do motor CAR-ZeroLoad (GeoParquet 1.1 + DuckDB Spatial + Rule-as-Code) fora do Brasil sem alteração de código.",
+  "area_crs": "EPSG:6933",
+  "storage_crs": "EPSG:4326",
+  "total_parquet_bytes": 55094252,
+  "total_parquet_mib": 52.54,
+  "datasets": {
+    "parcels": {
+      "filename": "colombia_parcels.parquet",
+      "title": "Unidad Agrícola Familiar (UAF) — Unidades Físicas Homogêneas Rurais",
+      "institution": "Agencia Nacional de Tierras (ANT — Gobierno de Colombia)",
+      "country": "Colombia",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "catalog_url": "https://www.arcgis.com/home/item.html?id=e69b4c3567704b7e8c80301ad36da98b",
+      "official_endpoint_url": "https://utility.arcgis.com/usrsvcs/servers/e69b4c3567704b7e8c80301ad36da98b/rest/services/DatosAbiertos/Unidad_Agricola_Familiar/FeatureServer/0",
+      "repaired_geometries": 1399,
+      "dropped_geometries": 5,
+      "expected_server_count": 9265,
+      "fetched_features": 9265,
+      "http_pages": 5,
+      "http_bytes_transferred": 87183749,
+      "download_seconds": 41.27,
+      "query_params": {
+        "outSR": 4326,
+        "geometryPrecision": 6,
+        "maxAllowableOffset": 0.0001
+      },
+      "valid_features": 9260,
+      "parquet_bytes": 45932429,
+      "sha256": "d431518c2a8be81b8023d034c28343dbdbaeb0b8b0a0f050c2467bec4120cb14",
+      "bbox_wgs84": [
+        -77.699341,
+        -4.225794,
+        -69.714428,
+        11.16862
+      ],
+      "geometry_types": [
+        "MultiPolygon",
+        "Polygon"
+      ],
+      "geoparquet_version": "1.1.0",
+      "crs": "EPSG:4326",
+      "compression": "ZSTD"
+    },
+    "protected_areas": {
+      "filename": "colombia_protected_areas.parquet",
+      "title": "RUNAP — Registro Único Nacional de Áreas Protegidas",
+      "institution": "Parques Nacionales Naturales de Colombia (PNN) / MADS",
+      "country": "Colombia",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "catalog_url": "https://www.arcgis.com/home/item.html?id=620037873af947a591aec16b40eb027a",
+      "official_endpoint_url": "https://mapas.parquesnacionales.gov.co/arcgis/rest/services/pnn/runap/FeatureServer/0",
+      "repaired_geometries": 191,
+      "dropped_geometries": 0,
+      "expected_server_count": 1941,
+      "fetched_features": 1941,
+      "http_pages": 2,
+      "http_bytes_transferred": 8226386,
+      "download_seconds": 23.8,
+      "query_params": {
+        "outSR": 4326,
+        "geometryPrecision": 6,
+        "maxAllowableOffset": 0.0002
+      },
+      "valid_features": 1941,
+      "parquet_bytes": 4487391,
+      "sha256": "d05c50d343a3cef876e5af32585cf494e620a3431f3f27d9db9eef54319f13b4",
+      "bbox_wgs84": [
+        -84.766667,
+        -3.821968,
+        -67.433884,
+        15.03797
+      ],
+      "geometry_types": [
+        "MultiPolygon",
+        "Polygon"
+      ],
+      "geoparquet_version": "1.1.0",
+      "crs": "EPSG:4326",
+      "compression": "ZSTD"
+    },
+    "indigenous_reserves": {
+      "filename": "colombia_indigenous_reserves.parquet",
+      "title": "Resguardo Indígena Formalizado",
+      "institution": "Agencia Nacional de Tierras (ANT — Gobierno de Colombia)",
+      "country": "Colombia",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "catalog_url": "https://www.arcgis.com/home/item.html?id=8944116ccfd34a7189c4bc44b8e19186",
+      "official_endpoint_url": "https://utility.arcgis.com/usrsvcs/servers/8944116ccfd34a7189c4bc44b8e19186/rest/services/DatosAbiertos/Resguardo_Indigena_Formalizado/FeatureServer/0",
+      "repaired_geometries": 43,
+      "dropped_geometries": 0,
+      "expected_server_count": 989,
+      "fetched_features": 989,
+      "http_pages": 1,
+      "http_bytes_transferred": 7685077,
+      "download_seconds": 21.29,
+      "query_params": {
+        "outSR": 4326,
+        "geometryPrecision": 6,
+        "maxAllowableOffset": 0.0001
+      },
+      "valid_features": 989,
+      "parquet_bytes": 4674432,
+      "sha256": "790932c4633711f6391d5d07011daf99f8a3a5be3fc7db2137adc52007baddc6",
+      "bbox_wgs84": [
+        -78.632511,
+        -4.177986,
+        -66.85689,
+        12.459443
+      ],
+      "geometry_types": [
+        "MultiPolygon",
+        "Polygon"
+      ],
+      "geoparquet_version": "1.1.0",
+      "crs": "EPSG:4326",
+      "compression": "ZSTD"
+    }
+  }
+}

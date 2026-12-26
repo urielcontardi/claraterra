@@ -1,0 +1,65 @@
+rule_id: EUDR_2025_2650
+version: 1.0.0
+jurisdiction: EU-EUDR
+effective_date: "2026-12-30"
+legal_basis: "Regulamento (UE) 2023/1115 alterado pelo Regulamento (UE) 2025/2650 (EUDR — TRACES NT)"
+cutoff_date: "2020-12-31"
+disclaimer: >-
+  Triagem geoespacial preliminar baseada em alertas PRODES pós-31/12/2020 e na
+  conformidade geométrica do GeoJSON para submissão no sistema europeu TRACES NT.
+  A emissão da Due Diligence Statement (DDS) exige adicionalmente comprovação de
+  legalidade no país de produção, rastreabilidade de lote e avaliação de risco
+  pelo operador/trader.
+
+deforestation_layer: prodes_2021
+
+border_sliver_threshold:
+  max_area_ha: 0.5
+  max_pct: 1.0
+  operator: and
+  sliver_classification: alerta_borda_revisao
+  material_classification: impedimento_material
+
+traces_nt_geometry_rules:
+  required_crs: EPSG:4326
+  min_coordinate_decimals: 6
+  polygon_required_above_ha: 4.0
+  accepted_above_4_ha:
+    - Polygon
+    - MultiPolygon
+  accepted_up_to_4_ha:
+    - Point
+    - Polygon
+    - MultiPolygon
+  require_closed_rings: true
+  require_rfc7946_orientation: true
+  forbid_self_intersection: true
+  area_property_name: Area
+  area_property_type: float
+  producer_country_property: ProducerCountry
+  default_producer_country: BR
+  max_dds_bytes: 26214400
+
+application_calendar:
+  medium_large_operators:
+    effective_date: "2026-12-30"
+    label: "Operadores e comerciantes médios e grandes"
+  micro_small_operators:
+    effective_date: "2027-06-30"
+    label: "Micro e pequenos operadores (D-20 no Demoday de 10/06/2027)"
+
+unlocking_routes:
+  impedimento_desmatamento_pos_2020: >-
+    Revisar polígono de alerta PRODES pós-31/12/2020 em alta resolução
+    (Sentinel-2/Planet). Para elegibilidade EUDR, a parcela produtiva exportada
+    não pode apresentar desmatamento ou degradação florestal após 31/12/2020; se
+    confirmado erro de mapeamento ou área fora do talhão produtivo, delimitar o
+    talhão livre de desmatamento e anexar laudo geoespacial auditável.
+  alerta_borda_revisao: >-
+    Conferir alinhamento de divisa (< 0,5 ha e < 1,0% da área) em imagem orbital
+    de alta resolução para descartar deslocamento cartográfico antes da geração
+    da DDS no TRACES NT.
+  geometria_invalida_traces_nt: >-
+    Executar normalização geométrica para EPSG:4326 (RFC 7946), corrigir
+    auto-interseções, garantir >= 6 casas decimais e utilizar Polygon para áreas
+    superiores a 4 ha antes do upload no TRACES NT.

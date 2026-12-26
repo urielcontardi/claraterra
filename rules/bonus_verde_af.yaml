@@ -1,0 +1,67 @@
+rule_id: BONUS_VERDE_AF
+version: 1.0.0
+jurisdiction: BR-MAPA-MDA-BACEN
+effective_date: "2026-07-01"
+legal_basis: >-
+  Modo Bônus Verde · Agricultura Familiar (≤ 4 MF) — Triagem Nível 1 de
+  elegibilidade preliminar para Agro Brasil + Sustentável (Serpro), PRONAF
+  Floresta/Sustentável, EUDR (micro/pequenos) e PSA
+cutoff_date: "2019-07-31"
+disclaimer: >-
+  Esta classificação caracteriza estritamente uma triagem_nivel_1_elegibilidade_verde
+  (fast-track de encaminhamento). Ela NÃO substitui a análise estadual integral
+  do CAR (incluindo verificação de APP, Reserva Legal em escala de 5 m e áreas
+  consolidadas), nem substitui a validação oficial na plataforma Agro Brasil +
+  Sustentável (Serpro) ou a aprovação pela instituição financeira.
+
+classification_tier: triagem_nivel_1_elegibilidade_verde
+replaces_state_app_rl_analysis: false
+explicit_non_substitution_notice: >-
+  Triagem Nível 1 (fast-track): indica potencial elegibilidade para adesão ao
+  Agro Brasil + Sustentável (Serpro, desconto de até 0,5 p.p. em juros), PRONAF
+  Floresta/Sustentável, EUDR e PSA. NUNCA substitui a análise estadual integral
+  de APP e Reserva Legal em escala 5 m.
+
+eligibility_criteria:
+  tipo_imovel: IRU
+  min_m_fiscal_exclusive: 0.0
+  max_m_fiscal_inclusive: 4.0
+  status_imovel: AT
+  required_coverage: coberto
+  required_clean_layers:
+    - funai_ti
+    - icmbio_uc
+    - quilombola
+    - cnfp_b
+    - ibama_embargo
+    - prodes_2019
+  disallow_material_impediment: true
+  disallow_mte_local_hit: true
+
+programs_signposted:
+  - code: agro_brasil_sustentavel_serpro
+    name: "Agro Brasil + Sustentável (Serpro)"
+    benefit: "Fast-track de adesão para pleitear desconto de até 0,5 p.p. na taxa de juros de custeio"
+  - code: pronaf_floresta_sustentavel
+    name: "PRONAF Floresta / PRONAF Sustentável"
+    benefit: "Sinalização preliminar para linhas diferenciadas da Agricultura Familiar (≤ 4 MF)"
+  - code: eudr_micro_small_fast_track
+    name: "EUDR Micro/Pequenos Operadores (30/06/2027)"
+    benefit: "Exportação de geometria padronizada TRACES NT com validação prévia"
+  - code: psa_incentivos
+    name: "Pagamento por Serviços Ambientais (PSA)"
+    benefit: "Indicação para programas estaduais/federais de conservação e restauração"
+
+unlocking_routes:
+  elegivel_triagem_nivel_1: >-
+    Encaminhar o produtor para adesão na plataforma Agro Brasil + Sustentável
+    (Serpro), consulta de CAF/DAP ativa para PRONAF Floresta/Sustentável e
+    acompanhamento da análise estadual integral de APP/RL (5 m).
+  nao_elegivel_porte_ou_tipo: >-
+    Imóvel fora do recorte de Agricultura Familiar (exige tipo_imovel = IRU e
+    0 < m_fiscal <= 4,0). Consultar as trilhas padrão CMN 5.193/2024 e CMN
+    5.303/2026.
+  nao_elegivel_cobertura_ou_impedimento: >-
+    Regularizar eventual status cadastral/impedimento material ou aguardar
+    cobertura integral das camadas territoriais antes de enquadrar na triagem
+    nível 1 do Bônus Verde.

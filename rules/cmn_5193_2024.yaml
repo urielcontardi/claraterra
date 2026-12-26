@@ -1,0 +1,122 @@
+rule_id: CMN_5193_2024
+version: 2.0.0
+jurisdiction: BR-BACEN-CMN
+effective_date: "2024-12-01"
+legal_basis: "Resolução CMN nº 5.193/2024 (MCR 2-9) — substitui integralmente a revogada Resolução CMN nº 5.081/2023"
+cutoff_date: "2019-07-31"
+disclaimer: >-
+  Triagem automatizada de impedimentos territoriais públicos conforme o MCR 2-9
+  (Resolução CMN nº 5.193/2024). Este resultado não substitui certidões oficiais
+  do SICAR, IBAMA, FUNAI, ICMBio, INCRA ou SFB. A verificação da Lista Suja do
+  Trabalho Escravo (MTE) depende do CPF/CNPJ do titular, nunca transmitido pela
+  API pública por proteção LGPD; execute o CLI local Zero-Data-Egress com
+  --mte-csv ou consulte diretamente o Cadastro de Empregadores do MTE antes da
+  contratação de crédito rural.
+
+cadastral_requirements:
+  required_status_imovel: AT
+  non_active_classification: impedimento_material
+  status_unlock_routes:
+    PE: >-
+      Regularizar pendências cadastrais no SICAR estadual/federal (retificação do
+      CAR ou atendimento de notificação) para retorno ao status AT (Ativo).
+    SU: >-
+      Protocolar defesa administrativa ou retificação técnica junto ao órgão
+      estadual competente para levantar a suspensão do CAR no SICAR.
+    CA: >-
+      Verificar decisão administrativa/judicial de cancelamento no SICAR; caso
+      aplicável, realizar novo cadastro ou recurso junto ao órgão estadual.
+    DEFAULT: >-
+      Confirmar situação cadastral oficial diretamente no portal público do SICAR
+      (status obrigatório AT para enquadramento no MCR 2-9).
+
+impediment_layers:
+  - funai_ti
+  - icmbio_uc
+  - quilombola
+  - cnfp_b
+  - ibama_embargo
+  - prodes_2019
+
+layer_labels:
+  funai_ti: "Terras Indígenas (FUNAI)"
+  icmbio_uc: "Unidades de Conservação de Proteção Integral / Domínio Público (ICMBio)"
+  quilombola: "Territórios Quilombolas Titulados (INCRA)"
+  cnfp_b: "Florestas Públicas Tipo B / Não Destinadas (SFB/CNFP)"
+  ibama_embargo: "Áreas Embargadas (IBAMA)"
+  prodes_2019: "Desmatamento PRODES pós-31/07/2019 (INPE)"
+
+border_sliver_threshold:
+  max_area_ha: 0.5
+  max_pct: 1.0
+  operator: and
+  sliver_classification: alerta_borda_revisao
+  material_classification: impedimento_material
+  rationale: >-
+    Separação determinística entre impedimento material e sliver cartográfico de
+    borda: interseções estritamente inferiores a 0,5 ha E inferiores a 1,0% da
+    área do imóvel são classificadas como alerta_borda_revisao para conferência
+    topológica/cartográfica, evitando bloqueio automático cego por deslocamento
+    de base vetorial.
+
+embargo_transition:
+  enabled: true
+  transition_until: "2027-06-30"
+  applies_to_layer: ibama_embargo
+  exception_code: excecao_transitoria_credito_recuperacao_2027
+  note: >-
+    Regra de transição de embargos (até meados de 2027, MCR 2-9): embora o
+    embargo IBAMA constitua impedimento geral ao custeio/investimento ordinário,
+    há exceção normativa para financiamento voltado à recuperação da área
+    degradada ou embargada mediante projeto técnico aprovado, adesão ao PRA ou
+    PRAD vinculado ao desembargo.
+
+mte_lista_suja:
+  default_public_api_status: nao_verificado_sem_cpf
+  local_clean_status: verificado_local_limpo
+  local_hit_status: impedimento_mte_local
+  mandatory_disclaimer: >-
+    AVISO OBRIGATÓRIO (MTE — Lista Suja do Trabalho Escravo): a consulta ao
+    Cadastro de Empregadores do MTE exige CPF/CNPJ do mutuário. Na API pública
+    (sem dados pessoais), o status permanece 'nao_verificado_sem_cpf'. Para
+    conferência sem envio de CPF a servidores externos, utilize o CLI local
+    Zero-Data-Egress com --mte-csv ou valide diretamente no portal oficial do MTE.
+
+unlocking_routes:
+  funai_ti: >-
+    Conferir memorial descritivo e polígono oficial FUNAI (SIRGAS 2000). Em caso
+    de erro de digitalização de borda, protocolar retificação do perímetro do CAR;
+    em sobreposição material em TI homologada/regularizada, há vedação normativa
+    ao crédito rural ordinário (MCR 2-9).
+  icmbio_uc: >-
+    Verificar categoria de manejo, zona de amortecimento e situação fundiária da
+    Unidade de Conservação (ICMBio/SNUC). Se houver erro geométrico de limite,
+    retificar o perímetro do CAR; para áreas de uso sustentável ou domínio privado
+    em regularização, apresentar certidão/anuência do órgão gestor.
+  quilombola: >-
+    Validar etapa do processo fundiário no INCRA (RTID/decreto/título) e conferir
+    limites do imóvel. Corrigir eventuais desvios de perímetro via retificação no
+    SICAR ou apresentar certidão negativa de sobreposição emitida pelo INCRA.
+  cnfp_b: >-
+    Apresentar matrícula imobiliária georreferenciada (SIGEF/INCRA) ou título de
+    domínio que comprove natureza privada da área perante o Serviço Florestal
+    Brasileiro (SFB) e solicitar atualização da malha CNFP / retificação do CAR.
+  ibama_embargo: >-
+    Consultar o Termo de Embargo no IBAMA (status ativo/desembargado). Para
+    destravamento: comprovar desembargo oficial ou, durante a janela de transição
+    até meados de 2027, enquadrar a operação em linha específica de crédito para
+    recuperação ambiental com projeto técnico aprovado / PRA / PRAD.
+  prodes_2019: >-
+    Verificar calendário de escalonamento da Resolução CMN nº 5.303/2026 e reunir
+    comprovação de regularidade: ASV/SINAFLOR válida, Termo de Compromisso
+    Ambiental (TCA), adesão ao PRA, PRAD ou Laudo de Sensoriamento Remoto que
+    demonstre corte anterior a 31/07/2019 ou falso positivo cartográfico.
+  alerta_borda_revisao: >-
+    Realizar conferência cartográfica rápida da borda em SIG (escala compatível
+    com SIRGAS 2000 / SIGEF). Confirmado tratar-se de sliver de digitalização
+    (< 0,5 ha e < 1,0%), documentar parecer técnico de conformidade de divisa ou
+    ajustar o polígono do CAR em retificação simples.
+  impedimento_mte_local: >-
+    Consta correspondência local no arquivo MTE informado (--mte-csv). Verificar
+    vigência da portaria no Cadastro de Empregadores do MTE; enquanto vigente a
+    inclusão na Lista Suja, há vedação à contratação de crédito rural (MCR 2-9).

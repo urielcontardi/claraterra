@@ -6,12 +6,15 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Dados binários grandes (reproduzíveis via `uv run python scripts/run_pipeline.py --ufs DF AP`)
+# Dados binários grandes (reproduzíveis via scripts em scripts/)
 data/raw/
 data/lakehouse/imoveis/
 data/lakehouse/historico/
 data/enriched/uf=*/
 data/enriched/*.parquet
+data/assessment_v2/sources/
+data/assessment_v2/uf=*/
+data/dpg_international/*.parquet
 data/*.jsonl
 
 # Logs e ambiente local

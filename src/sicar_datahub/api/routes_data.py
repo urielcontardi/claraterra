@@ -1,17 +1,27 @@
-"""Rotas REST de Acesso Granular, Exportação Pré-Filtrada, ESG/GeoID e Telemetria."""
+"""Rotas REST de Acesso Granular, Exportação Pré-Filtrada, Dossiê 1-Clique, TRACES NT e Telemetria."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, Field
+from shapely.geometry import Point
 
 from sicar_datahub.config import BENCHMARKS_DIR
+from sicar_datahub.engine.dossier import build_dossier
 from sicar_datahub.engine.query import QueryFilters, get_engine
+from sicar_datahub.engine.traces_nt import (
+    TRACES_POLYGON_THRESHOLD_HA,
+    build_traces_nt_feature,
+    serialize_traces_nt_geojson,
+    validate_traces_nt_feature,
+    validate_traces_nt_geojson,
+)
 
-router = APIRouter(prefix="/api/v1", tags=["Dados Granulares & ESG"])
+router = APIRouter(prefix="/api/v1", tags=["Dados Granulares, Dossiê & TRACES NT"])
 
 
 class EsgBatchRequest(BaseModel):
@@ -20,6 +30,28 @@ class EsgBatchRequest(BaseModel):
         min_length=1,
         max_length=500,
         description="Lista de códigos CAR ou GeoIDs para pré-triagem em lote.",
+    )
+
+
+class DossierRequest(BaseModel):
+    codes: list[str] = Field(
+        ...,
+        min_length=1,
+        max_length=200,
+        description="Lista de até 200 códigos CAR ou GeoIDs para geração de Dossiê 1-Clique.",
+    )
+    reference_date: str | None = Field(
+        None,
+        description="Data de referência ISO (YYYY-MM-DD) para avaliar calendários CMN 5.303 e EUDR (ex: 2027-06-10).",
+    )
+
+
+class TracesNtRequest(BaseModel):
+    codes: list[str] = Field(
+        ...,
+        min_length=1,
+        max_length=200,
+        description="Lista de até 200 códigos CAR ou GeoIDs para exportação GeoJSON estrito EUDR TRACES NT.",
     )
 
 
@@ -214,6 +246,175 @@ def esg_check_single(cod_or_geoid: str) -> dict[str, Any]:
 @router.post("/esg-check/batch", summary="Pré-triagem cadastral e cruzamentos em lote")
 def esg_check_batch(req: EsgBatchRequest) -> dict[str, Any]:
     return get_engine().esg_check_batch(req.codes)
+
+
+@router.get(
+    "/assessment/summary",
+    summary="Resumo nacional do sidecar Assessment v2 (27 UFs x 7 camadas federais em EPSG:6933)",
+)
+def assessment_v2_summary() -> dict[str, Any]:
+    summary = get_engine().get_assessment_v2_summary()
+    if summary is None:
+        raise HTTPException(status_code=404, detail="Sidecar nacional Assessment v2 não configurado neste ambiente.")
+    return summary
+
+
+@router.post(
+    "/dossier",
+    summary="Dossiê Auditável 1-Clique (4 Normas CMN/EUDR + Bônus Verde + SHA-256 + TRACES NT)",
+)
+def create_dossier(req: DossierRequest, response: Response) -> dict[str, Any]:
+    engine = get_engine()
+    items, not_found = engine.fetch_properties_batch(req.codes, include_geometry=True, max_codes=200)
+    if not items:
+        raise HTTPException(
+            status_code=404,
+            detail="Nenhum imóvel encontrado para os códigos informados.",
+        )
+
+    v2_map = engine.assessment_v2_batch(items)
+    assessments_by_code: dict[str, dict[str, Any]] = {}
+    for item in items:
+        cod = str(item.get("cod_imovel") or "")
+        v2 = v2_map.get(cod)
+        if v2 and v2.get("matched"):
+            assessments_by_code[cod] = v2
+        else:
+            assessments_by_code[cod] = engine.assessment_for(item)
+
+    try:
+        bundle = build_dossier(
+            items,
+            assessments_by_code=assessments_by_code,
+            rule_engine=engine.rule_engine,
+            execution_mode="api_publica",
+            reference_date=req.reference_date,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    dossier_json = bundle["dossier_json"]
+    response.headers["X-Dossier-SHA256"] = dossier_json["dossier_sha256"]
+    response.headers["X-Dossier-Not-Found"] = str(len(not_found))
+    return dossier_json
+
+
+@router.get(
+    "/dossier/{cod_or_geoid}/html",
+    summary="Dossiê Executivo HTML self-contained (pronto para visualização ou impressão em PDF)",
+)
+def get_dossier_html(
+    cod_or_geoid: str,
+    reference_date: str | None = Query(
+        None,
+        description="Data de referência ISO (YYYY-MM-DD) para avaliar prazos CMN 5.303 / EUDR.",
+    ),
+) -> Response:
+    engine = get_engine()
+    item = engine.get_imovel_detail(cod_or_geoid)
+    if not item:
+        raise HTTPException(status_code=404, detail=f"Imóvel ou GeoID não encontrado: {cod_or_geoid}")
+
+    v2 = item.get("assessment_v2")
+    chosen_assessment = v2 if (isinstance(v2, dict) and v2.get("matched")) else item.get("assessment")
+    try:
+        bundle = build_dossier(
+            [item],
+            assessments_by_code={str(item["cod_imovel"]): chosen_assessment} if chosen_assessment else None,
+            rule_engine=engine.rule_engine,
+            execution_mode="api_publica",
+            reference_date=reference_date,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return Response(
+        content=bundle["dossier_html"],
+        media_type="text/html; charset=utf-8",
+        headers={
+            "X-Dossier-SHA256": bundle["dossier_json"]["dossier_sha256"],
+        },
+    )
+
+
+@router.post(
+    "/dossier/traces-nt",
+    summary="Exportação GeoJSON estrito pronto para upload no EUDR TRACES NT (EPSG:4326, >=6 casas)",
+)
+def export_traces_nt(req: TracesNtRequest) -> Response:
+    engine = get_engine()
+    items, _ = engine.fetch_properties_batch(req.codes, include_geometry=True, max_codes=200)
+    if not items:
+        raise HTTPException(
+            status_code=404,
+            detail="Nenhum imóvel encontrado para os códigos informados.",
+        )
+
+    features: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for item in items:
+        cod = str(item.get("cod_imovel") or "")
+        area_raw = item.get("area")
+        try:
+            area_ha = float(area_raw) if area_raw is not None else 0.0
+        except (TypeError, ValueError):
+            area_ha = 0.0
+        if area_ha <= 0:
+            errors.append(f"{cod}: área inválida")
+            continue
+
+        # Regra EUDR TRACES NT: Polygon/MultiPolygon obrigatório > 4 ha; Point para <= 4 ha (quando centróide disponível)
+        geom: Any
+        if area_ha <= TRACES_POLYGON_THRESHOLD_HA and item.get("centroid_lon") is not None and item.get("centroid_lat") is not None:
+            geom = Point(float(item["centroid_lon"]), float(item["centroid_lat"]))
+        else:
+            geom = item.get("geometry")
+
+        if geom is None:
+            errors.append(f"{cod}: geometria ausente")
+            continue
+
+        try:
+            feat = build_traces_nt_feature(
+                geom,
+                area_ha=area_ha,
+                cod_imovel=cod,
+                geoid=item.get("geoid"),
+                producer_country="BR",
+                source_crs="EPSG:4674",
+            )
+            vres = validate_traces_nt_feature(feat)
+            if not vres.valid:
+                errors.append(f"{cod}: {'; '.join(vres.errors)}")
+                continue
+            features.append(feat)
+        except Exception as exc:
+            errors.append(f"{cod}: {exc}")
+
+    if not features:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Nenhuma feição válida pôde ser exportada para TRACES NT: {'; '.join(errors[:5])}",
+        )
+
+    fc = {"type": "FeatureCollection", "features": features}
+    raw_bytes = serialize_traces_nt_geojson(fc, min_decimals=6)
+    vres_fc = validate_traces_nt_geojson(raw_bytes)
+    if not vres_fc.valid:
+        raise HTTPException(
+            status_code=422,
+            detail=f"GeoJSON falhou na validação estrita TRACES NT: {'; '.join(vres_fc.errors[:5])}",
+        )
+    digest = hashlib.sha256(raw_bytes).hexdigest()
+    return Response(
+        content=raw_bytes,
+        media_type="application/geo+json; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="traces_nt_eudr.geojson"',
+            "X-TRACES-NT-Features": str(len(features)),
+            "X-TRACES-NT-SHA256": digest,
+        },
+    )
 
 
 @router.get("/telemetry", summary="Tempos do motor e estimativas de tamanho (não mede tráfego real)")

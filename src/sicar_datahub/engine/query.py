@@ -25,8 +25,14 @@ import pyarrow.parquet as pq
 from shapely import orient_polygons, wkb
 from shapely.geometry import mapping
 
-from sicar_datahub.config import ENRICHED_DIR, LAKEHOUSE_DIR
-from sicar_datahub.engine.assessment import Assessment, not_assessed
+from sicar_datahub.config import ENRICHED_DIR, LAKEHOUSE_DIR, resolve_assessment_v2_dir
+from sicar_datahub.engine.assessment import (
+    Assessment,
+    AssessmentStoreV2,
+    not_assessed,
+    not_assessed_v2,
+)
+from sicar_datahub.engine.rules_engine import RuleEngine
 from sicar_datahub.engine.screening import IRU_ATE_4_MF_SQL, NEUTRAL_REASON, REVIEW_LABELS, SCORE_SCOPES
 from sicar_datahub.engine.geoid import published_geoid
 from sicar_datahub.engine.geoparquet import attach_geo_metadata
@@ -82,6 +88,7 @@ class CarQueryEngine:
         self, enriched_dir: Path = ENRICHED_DIR, lakehouse_dir: Path = LAKEHOUSE_DIR,
         *, remote: RemoteSnapshot | None = None, pool_size: int = 4, threads: int = 2,
         assessment_dir: Path | None = None,
+        assessment_v2_dir: Path | None = None,
     ) -> None:
         self.enriched_dir = enriched_dir
         self.lakehouse_dir = lakehouse_dir
@@ -112,11 +119,49 @@ class CarQueryEngine:
 
         if assessment_dir is not None and self.remote:
             raise ValueError("CAR_ASSESSMENT_DIR só é suportado com partições locais.")
-        self.assessment = Assessment(assessment_dir, self._properties) if assessment_dir is not None else None
+        if assessment_v2_dir is not None and self.remote:
+            raise ValueError("CAR_ASSESSMENT_V2_DIR só é suportado com partições locais.")
         self._pool = DuckDBPool(remote, pool_size, threads)
+        self.assessment = Assessment(assessment_dir, self._properties) if assessment_dir is not None else None
+        self.assessment_v2 = (
+            AssessmentStoreV2(assessment_v2_dir, pool=self._pool)
+            if assessment_v2_dir is not None
+            else None
+        )
+        self.rule_engine = RuleEngine()
 
     def assessment_for(self, item: dict[str, Any]) -> dict[str, Any]:
         return self.assessment.lookup(item) if self.assessment is not None else not_assessed()
+
+    def assessment_v2_for(self, item: dict[str, Any]) -> dict[str, Any]:
+        return self.assessment_v2.lookup(item) if self.assessment_v2 is not None else not_assessed_v2()
+
+    def assessment_v2_batch(self, items: list[dict[str, Any]] | list[str]) -> dict[str, dict[str, Any]]:
+        if self.assessment_v2 is not None:
+            return self.assessment_v2.lookup_batch(items)
+        out: dict[str, dict[str, Any]] = {}
+        for entry in items:
+            cod = entry.get("cod_imovel") if isinstance(entry, dict) else str(entry)
+            if cod:
+                out[str(cod)] = not_assessed_v2()
+        return out
+
+    def get_assessment_v2_summary(self) -> dict[str, Any] | None:
+        return self.assessment_v2.get_summary() if self.assessment_v2 is not None else None
+
+    def evaluate_item_rules(
+        self,
+        item: dict[str, Any],
+        *,
+        assessment_v2: dict[str, Any] | None = None,
+        reference_date: str | None = None,
+    ) -> dict[str, Any]:
+        chosen = assessment_v2 if (assessment_v2 and assessment_v2.get("matched")) else item.get("assessment")
+        return self.rule_engine.evaluate_property(
+            item,
+            assessment=chosen,
+            reference_date=reference_date,
+        )
 
     def connection(self):
         return self._pool.connection()
@@ -549,10 +594,126 @@ class CarQueryEngine:
                 )
 
         item["assessment"] = self.assessment_for(item)
+        item["assessment_v2"] = self.assessment_v2_for(item)
+        item["rule_evaluation"] = self.evaluate_item_rules(item, assessment_v2=item["assessment_v2"])
         item["historico_retificacoes"] = hist_records
         item["telemetry"] = res["telemetry"]
         item["telemetry"]["detail_total_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
         return item
+
+    def fetch_properties_batch(
+        self,
+        codes: list[str],
+        *,
+        include_geometry: bool = True,
+        max_codes: int = 200,
+    ) -> tuple[list[dict[str, Any]], list[str]]:
+        """Busca imóveis completos em lote (com Hive partition pruning por UF e geometria opcional)."""
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for raw in codes:
+            c = str(raw or "").strip()
+            if c and c not in seen:
+                seen.add(c)
+                cleaned.append(c)
+            if len(cleaned) >= max_codes:
+                break
+        if not cleaned:
+            return [], []
+
+        by_uf: dict[str | None, list[str]] = {}
+        for c in cleaned:
+            uf_h = self.uf_hint(c)
+            if uf_h is None or uf_h in self._properties:
+                by_uf.setdefault(uf_h, []).append(c)
+
+        cols = [
+            "cod_imovel",
+            "geoid",
+            "uf",
+            "municipio",
+            "cod_municipio_ibge",
+            "status_imovel",
+            "condicao",
+            "tipo_imovel",
+            "area",
+            "m_fiscal",
+            "is_small_property",
+            "dat_criacao",
+            "data_atualizacao",
+            "centroid_lon",
+            "centroid_lat",
+            "xmin",
+            "ymin",
+            "xmax",
+            "ymax",
+            "geom_valid",
+            "overlap_count",
+            "overlap_pct",
+            "rectification_count",
+            "iso19157_score",
+            "esg_grade",
+            "esg_score",
+            "esg_reason",
+            "score_scope",
+            "cluster_name",
+        ]
+        replacements = {
+            "is_small_property": IRU_ATE_4_MF_SQL,
+            "esg_reason": NEUTRAL_REASON,
+            "score_scope": SCORE_SCOPES,
+        }
+        select_exprs = [f"{replacements[c]} AS {c}" if c in replacements else c for c in cols]
+        if include_geometry:
+            cols.append("geometry")
+            select_exprs.append("ST_AsWKB(geometry) AS geometry")
+        projection = ", ".join(select_exprs)
+
+        by_key: dict[str, dict[str, Any]] = {}
+        with self.connection() as con:
+            for uf_key, group in by_uf.items():
+                src = self._imoveis_source_sql(uf_key)
+                if src is None:
+                    continue
+                placeholders = ", ".join(["?"] * len(group))
+                rows = con.execute(
+                    f"""
+                    SELECT {projection}
+                    FROM {src}
+                    WHERE cod_imovel IN ({placeholders}) OR geoid IN ({placeholders})
+                    """,
+                    [*group, *[published_geoid(g) or "" for g in group]],
+                ).fetchall()
+                for r in rows:
+                    rec = dict(zip(cols, r))
+                    if include_geometry:
+                        raw_geom = rec.pop("geometry", None)
+                        if raw_geom is not None:
+                            try:
+                                geom = wkb.loads(bytes(raw_geom))
+                                rec["geometry"] = mapping(geom) if not geom.is_empty else None
+                            except Exception:
+                                rec["geometry"] = None
+                        else:
+                            rec["geometry"] = None
+                    if rec.get("cod_imovel"):
+                        by_key[rec["cod_imovel"]] = rec
+                    if rec.get("geoid"):
+                        by_key[rec["geoid"]] = rec
+
+        ordered: list[dict[str, Any]] = []
+        not_found: list[str] = []
+        emitted_codes: set[str] = set()
+        for c in cleaned:
+            hit = by_key.get(c) or by_key.get(published_geoid(c) or "")
+            if hit is None:
+                not_found.append(c)
+            else:
+                cid = str(hit.get("cod_imovel") or c)
+                if cid not in emitted_codes:
+                    emitted_codes.add(cid)
+                    ordered.append(hit)
+        return ordered, not_found
 
     def esg_check_batch(self, codes: list[str]) -> dict[str, Any]:
         """Pré-triagem cadastral em lote (com Hive partition pruning por UF)."""
@@ -855,6 +1016,8 @@ class CarQueryEngine:
         )
         t["ufs_loaded"] = sorted(self._properties)
         t["storage"] = "remote" if self.remote else "local"
+        t["assessment_v2_enabled"] = self.assessment_v2 is not None
+        t["assessment_v2_ufs"] = len(self.assessment_v2.ufs) if self.assessment_v2 is not None else 0
         return t
 
 
@@ -867,9 +1030,12 @@ def get_engine() -> CarQueryEngine:
     with _ENGINE_LOCK:
         if _ENGINE_SINGLETON is None:
             bundle = os.getenv("CAR_ASSESSMENT_DIR")
+            remote = RemoteSnapshot.from_env()
+            v2_dir = None if remote else resolve_assessment_v2_dir()
             _ENGINE_SINGLETON = CarQueryEngine(
                 assessment_dir=Path(bundle) if bundle else None,
-                remote=RemoteSnapshot.from_env(),
+                assessment_v2_dir=v2_dir,
+                remote=remote,
                 pool_size=int(os.getenv("CAR_DUCKDB_POOL_SIZE", "4")),
                 threads=int(os.getenv("CAR_DUCKDB_THREADS", "2")),
             )

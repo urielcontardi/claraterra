@@ -143,14 +143,63 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
-// 5 imóveis REAIS selecionados para demonstrar toda a escala (notas A a D)
+// 4 imóveis REAIS nas 27 UFs cobrindo as 4 Normas + Bônus Verde ≤ 4 MF + Camada 7 OpenASV-SINAFLOR
 const DIVERSE_BANK_SAMPLE = [
-  "DF-5300108-55C4AFA04B744596A6DAABCF647B5A98", // Nota A · Brasília/DF · 4.402 ha · 0% sobreposição
-  "AP-1600808-582A020EF4C742E7907C0200B3434C3D", // Nota A · Vitória do Jari/AP · 48,7 ha · 0% sobreposição
-  "AP-1600279-01AD45C84E654381AF23CDFCE14A58AC", // Nota B · Laranjal do Jari/AP · 14,8% sobreposição moderada
-  "DF-5300108-537ECEE37414455495659C1C3CE2316D", // Nota C · Brasília/DF · 83,3 ha · 100% sobreposição crítica
-  "AP-1600808-18F80A5FB9EF41DD8559DE49F7E44579", // Nota D · Vitória do Jari/AP · 363,8 ha · Cancelado por duplicidade
+  "DF-5300108-0F88030695E54BA9BBB63E722493CB10", // Brasília/DF · 14,39 ha · 2,88 MF · Limpo 7 camadas · Bônus Verde ≤ 4 MF
+  "MT-5104807-5F213999E3384BFFAC2B3DE7D65367CD", // Jaciara/MT · 269,52 ha · 4,49 MF · PRODES ≥ 2019 + ASV Federal publicada (SINAFLOR)
+  "GO-5201504-DF117DDF7C1548D995E50FBE6A35BABC", // Aporé/GO · 492,76 ha · 12,32 MF · Limpo + Gatilho CMN 5.267 (>300 ha)
+  "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE", // Altamira/PA · 717,34 ha · 9,56 MF · Embargo IBAMA + PRODES pós-2020 + >300 ha
 ];
+
+const V2_LAYER_LABELS = {
+  ibama_embargo: "IBAMA · Embargos",
+  funai_ti: "FUNAI · Terras Indígenas",
+  icmbio_uc: "ICMBio · Unidades de Conservação",
+  quilombola: "INCRA · Territórios Quilombolas",
+  cnfp_b: "SFB · Floresta Pública Tipo B",
+  prodes_2019: "INPE · PRODES ≥ 2019 (CMN 5.303)",
+  prodes_2021: "INPE · PRODES ≥ 2021 (EUDR)",
+  openasv_sinaflor: "Camada 7 · OpenASV-SINAFLOR (Neutra)",
+};
+
+const ASV_RECON_LABELS = {
+  nao_aplicavel: "Não aplicável (sem PRODES ≥ 2019)",
+  asv_federal_publicada: "ASV federal publicada localizada no SINAFLOR (revisão documental)",
+  sobreposicao_parcial_revisao_humana: "Sobreposição parcial PRODES × ASV federal (revisão humana)",
+  sem_poligono_federal_conferencia_estadual: "Sem polígono federal no SINAFLOR (conferir ASV estadual / OEMA)",
+  nao_avaliado: "Não avaliado",
+};
+
+const NORM_STATUS_SHORT = {
+  sem_impedimento_material_triagem: "Conforme triagem",
+  impedimento_material: "Impedimento material",
+  alerta_borda_revisao: "Alerta de borda",
+  dados_insuficientes: "Dados insuficientes",
+  monitoramento_continuo_obrigatorio: "Monitoramento >300 ha",
+  dispensado_ate_300_ha: "≤ 300 ha (sem gatilho)",
+  monitoramento_nao_obrigatorio_faixa: "≤ 300 ha (sem gatilho)",
+  conforme_triagem_prodes: "Sem PRODES ≥ 2019",
+  revisao_documental_asv_localizada: "ASV localizada (revisão)",
+  impedimento_escalonado_prodes: "PRODES ≥ 2019 (escalonado)",
+  apto_triagem_eudr: "Apto triagem EUDR",
+  elegivel_pre_triagem_eudr: "Apto triagem EUDR",
+  revisao_geometria_traces_nt: "Revisar geometria TRACES",
+  impedimento_desmatamento_pos_2020: "PRODES pós-2020",
+  elegivel_triagem_nivel_1: "Elegível Nível 1 (≤ 4 MF)",
+  elegivel_triagem_nivel_1_com_alerta_borda: "Elegível c/ alerta borda",
+  fora_recorte_agricultura_familiar: "Acima de 4 MF / fora",
+  nao_elegivel_triagem_nivel_1: "Não elegível (pendência)",
+  nao_elegivel_porte_ou_tipo: "Acima de 4 MF / tipo",
+  nao_elegivel_impedimento_material: "Com impedimento",
+  nao_elegivel_dados_insuficientes: "Dados insuficientes",
+};
+
+let lastDossierJson = null;
+let lastDossierCodes = [];
+let dpgLoaded = false;
+let dpgMap = null;
+let dpgParcelsLayer = null;
+let loadedRulesList = [];
 
 const UF_NAMES = {
   AC: "Acre (Amazônia)", AL: "Alagoas", AM: "Amazonas (Amazônia)", AP: "Amapá (Amazônia)",
@@ -248,6 +297,7 @@ function switchView(viewId) {
   if (viewId === "credit") loadCreditView();
   if (viewId === "bottlenecks") loadBottlenecksView();
   if (viewId === "speed") loadSpeedView();
+  if (viewId === "dpg") loadDpgView();
 }
 
 function initMap() {
@@ -702,6 +752,107 @@ function renderAssessment(assessment, compact = false) {
   </details>`;
 }
 
+function semChipHtml(title, normObj, extraClass = "") {
+  if (!normObj) return "";
+  const sem = normObj.semaphore || "neutro";
+  const st = NORM_STATUS_SHORT[normObj.status] || normObj.status || "—";
+  return `<div class="sem-chip sem-${assessmentText(sem)} ${extraClass}">
+    <span class="sem-chip-name">${assessmentText(title)}</span>
+    <span class="sem-chip-val">${assessmentText(st)}</span>
+  </div>`;
+}
+
+function renderFiveNormGrid(sem, compactInspector = false) {
+  if (!sem) return "";
+  const cls = compactInspector ? "insp-sem-grid" : "semaphore-ledger";
+  const bvExtra = compactInspector ? "sem-span-2" : "";
+  return `<div class="${cls}">
+    ${semChipHtml("CMN 5.193", sem.cmn_5193_2024)}
+    ${semChipHtml("CMN 5.267 (>300 ha)", sem.cmn_5267_2025_hooks)}
+    ${semChipHtml("CMN 5.303", sem.cmn_5303_2026)}
+    ${semChipHtml("EUDR 2025/2650", sem.eudr_2025_2650)}
+    ${semChipHtml("Bônus Verde ≤ 4 MF", sem.bonus_verde_af, bvExtra)}
+  </div>`;
+}
+
+function renderAssessmentV2Block(v2, ruleEval, codImovel) {
+  const matched = Boolean(v2 && v2.matched);
+  const sem = ruleEval?.semaphore_4_normas;
+  const htmlUrl = `/api/v1/dossier/${encodeURIComponent(codImovel)}/html`;
+
+  let layersHtml = "";
+  if (matched) {
+    const rows = Object.entries(V2_LAYER_LABELS).map(([key, label]) => {
+      const m = v2.themes?.[key];
+      const st = m?.status || "nao_avaliado";
+      let metricHtml = `<span class="v2-layer-metric neutral">Não avaliado</span>`;
+      if (st === "sem_intersecao") {
+        metricHtml = `<span class="v2-layer-metric clean">0 ha (0%)</span>`;
+      } else if (st === "intersecao") {
+        const isAsv = key === "openasv_sinaflor";
+        const mCls = isAsv ? "neutral" : "hit";
+        metricHtml = `<span class="v2-layer-metric ${mCls}">${fmtNum(m.area_ha, 2)} ha · ${fmtNum(m.pct, 1)}%</span>`;
+      }
+      return `<div class="v2-layer-row"><span class="v2-layer-name">${label}</span>${metricHtml}</div>`;
+    }).join("");
+    const asvKey = v2.asv_reconciliation_status || "nao_avaliado";
+    const asvLabel = ASV_RECON_LABELS[asvKey] || asvKey;
+    layersHtml = `
+      <div class="insp-c1v2-block">
+        <div class="insp-section-head">
+          <span class="insp-section-title">Cruzamento Nacional · 7 Camadas Federais</span>
+          <span class="insp-section-sub mono">EPSG:6933 · 27 UFs</span>
+        </div>
+        <div class="v2-layer-list">${rows}</div>
+        <div class="asv-neutral-box">
+          <strong>Reconciliação Neutra OpenASV-SINAFLOR:</strong> ${assessmentText(asvLabel)}
+        </div>
+      </div>`;
+  }
+
+  return `
+    ${sem ? `
+      <div class="insp-c1v2-block">
+        <div class="insp-section-head">
+          <span class="insp-section-title">Semáforo Normativo (5 Normas)</span>
+          <span class="insp-section-sub mono">YAML SHA-256</span>
+        </div>
+        ${renderFiveNormGrid(sem, true)}
+        <div class="insp-dossier-actions">
+          <a class="insp-action-btn" href="${htmlUrl}" target="_blank" rel="noopener noreferrer">Abrir Dossiê PDF/HTML</a>
+          <button type="button" class="insp-action-btn secondary" id="btn-insp-traces-nt">Baixar GeoJSON TRACES NT</button>
+        </div>
+      </div>` : ""}
+    ${layersHtml}
+  `;
+}
+
+async function downloadTracesNtForCodes(codes, filename = "traces_nt_eudr.geojson") {
+  if (!codes || !codes.length) return;
+  const resp = await fetch("/api/v1/dossier/traces-nt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ codes }),
+  });
+  if (!resp.ok) {
+    alert("Não foi possível gerar o GeoJSON TRACES NT para este recorte.");
+    return;
+  }
+  const blob = await resp.blob();
+  triggerBlobDownload(blob, filename);
+}
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function openInspector(cod, flyTo = false) {
   const resp = await fetch(`/api/v1/imoveis/${encodeURIComponent(cod)}`);
   if (!resp.ok) return;
@@ -735,6 +886,8 @@ async function openInspector(cod, flyTo = false) {
       <div class="insp-kv"><span>Qualidade cadastral (heurística)</span><strong class="mono">${d.iso19157_score}/100</strong></div>
     </div>
 
+    ${renderAssessmentV2Block(d.assessment_v2, d.rule_evaluation, d.cod_imovel)}
+
     <div class="insp-notes">
       <div class="insp-note-row">
         <span class="insp-field-label">Condição no snapshot</span>
@@ -750,7 +903,7 @@ async function openInspector(cod, flyTo = false) {
       </div>
     </div>
 
-    ${renderAssessment(d.assessment)}
+    ${d.assessment?.matched ? renderAssessment(d.assessment, true) : ""}
 
     <section class="insp-provenance" aria-label="Fonte cadastral e rastreabilidade">
       <div class="insp-prov-head">
@@ -762,8 +915,8 @@ async function openInspector(cod, flyTo = false) {
           <p>Código CAR, área, situação, etapa e polígono.</p>
         </div>
         <div class="insp-prov-row">
-          <span class="prov-badge prov-derived">Análise CAR-ZeroLoad</span>
-          <p>GeoID, sobreposição e heurísticas de qualidade e pré-triagem.</p>
+          <span class="prov-badge prov-derived">Análise CAR-ZeroLoad C1 v2</span>
+          <p>GeoID, cruzamento 7 camadas federais (EPSG:6933) e motor declarativo YAML.</p>
         </div>
       </div>
       <div class="insp-prov-actions">
@@ -787,6 +940,13 @@ async function openInspector(cod, flyTo = false) {
       </div>
     </section>
   `;
+
+  const inspTracesBtn = document.getElementById("btn-insp-traces-nt");
+  if (inspTracesBtn) {
+    inspTracesBtn.addEventListener("click", () =>
+      downloadTracesNtForCodes([d.cod_imovel], `traces_nt_${d.cod_imovel}.geojson`)
+    );
+  }
 
   const copyBtn = document.getElementById("btn-copy-car");
   if (copyBtn) {
@@ -909,13 +1069,13 @@ function applyScenario(key) {
   runMapSearch(false);
 }
 
-// VIEW 2: PRÉ-TRIAGEM CADASTRAL
+// VIEW 2: DOSSIÊ 1-CLIQUE & PRÉ-TRIAGEM
 let creditLoaded = false;
 async function loadCreditView() {
   if (!creditLoaded) {
     document.getElementById("esg-codes").value = DIVERSE_BANK_SAMPLE.join("\n");
     creditLoaded = true;
-    runEsgBatch();
+    runDossierBatch();
   }
   const resp = await fetch("/api/v1/intelligence");
   const d = await resp.json();
@@ -987,10 +1147,144 @@ async function loadCreditView() {
     .join("");
 }
 
+function parseCodesInput(raw) {
+  const carMatches = raw.match(/[A-Z]{2}-\d{7}-[0-9A-Fa-f]{32}|GEOID-BR-[A-Z]{2}-[0-9A-Fa-f]{16}/g);
+  if (carMatches && carMatches.length > 0) {
+    return Array.from(new Set(carMatches)).slice(0, 200);
+  }
+  return Array.from(
+    new Set(
+      raw
+        .split(/[\n,;\t]+/)
+        .map((s) => s.trim())
+        .filter((s) => s && !/^cod_?imovel$/i.test(s) && !/^car$/i.test(s))
+    )
+  ).slice(0, 200);
+}
+
+async function runDossierBatch() {
+  const raw = document.getElementById("esg-codes").value.trim();
+  const codes = parseCodesInput(raw);
+  if (!codes.length) return;
+
+  const refDateEl = document.getElementById("dossier-ref-date");
+  const refDate = refDateEl && refDateEl.value ? refDateEl.value : "2027-06-10";
+  const badgeEl = document.getElementById("esg-latency-badge");
+  const exportBar = document.getElementById("dossier-export-bar");
+  const outEl = document.getElementById("esg-result");
+
+  badgeEl.textContent = `Gerando dossiê para ${codes.length} imóveis...`;
+  const t0 = performance.now();
+
+  try {
+    const resp = await fetch("/api/v1/dossier", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codes, reference_date: refDate }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      badgeEl.textContent = "Falha ao gerar dossiê";
+      exportBar.classList.add("hidden");
+      outEl.innerHTML = `<div class="list-row">${assessmentText(err.detail || "Nenhum imóvel encontrado para os códigos informados.")}</div>`;
+      return;
+    }
+    const dossier = await resp.json();
+    const dtMs = performance.now() - t0;
+    lastDossierJson = dossier;
+    lastDossierCodes = (dossier.items || []).map((it) => it.property?.cod_imovel).filter(Boolean);
+
+    badgeEl.textContent = `${dossier.summary.total_properties} imóveis · ${fmtNum(dtMs, 0)} ms · 7 camadas · sem CPF`;
+    document.getElementById("dossier-sha256").textContent = dossier.dossier_sha256;
+    exportBar.classList.remove("hidden");
+
+    outEl.innerHTML = (dossier.items || [])
+      .map((entry) => {
+        const p = entry.property || {};
+        const sem = entry.semaphore_4_normas || {};
+        const bv = sem.bonus_verde_af || {};
+        const hasRed = ["cmn_5193_2024", "cmn_5303_2026", "eudr_2025_2650"].some(
+          (k) => sem[k]?.semaphore === "vermelho"
+        );
+        const hasAmber = ["cmn_5193_2024", "cmn_5267_2025_hooks", "cmn_5303_2026", "eudr_2025_2650"].some(
+          (k) => sem[k]?.semaphore === "amarelo"
+        );
+        const sevCls = hasRed ? "sev-vermelho" : hasAmber ? "sev-amarelo" : "sev-verde";
+        const asvKey = entry.asv_reconciliation_status || sem.cmn_5303_2026?.openasv_status || "nao_avaliado";
+        const asvLabel = ASV_RECON_LABELS[asvKey] || asvKey;
+
+        const bvRibbon = bv.eligible
+          ? `<div class="bonus-verde-ribbon">
+              <span>Modo Bônus Verde (≤ 4 MF → Triagem Nível 1 p/ Serpro AB+S)</span>
+              <small>Não substitui validação fundiária/APP-RL 5 m</small>
+            </div>`
+          : "";
+
+        const routes = entry.unlocking_routes || [];
+        const routesHtml = routes.length
+          ? `<div class="unlock-box">
+              <div class="unlock-box-title">Rotas de Destravamento &amp; Próxima Ação</div>
+              <ul class="unlock-list">
+                ${routes
+                  .map(
+                    (r) =>
+                      `<li><strong>${assessmentText(r.rule_id)}:</strong> ${assessmentText(r.action)}</li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>`
+          : `<div class="unlock-box">
+              <div class="unlock-box-title">Situação da Triagem</div>
+              <div class="muted-sm">Sem impedimentos materiais nas 7 camadas federais (EPSG:6933) nesta data de referência (${assessmentText(refDate)}).</div>
+            </div>`;
+
+        const htmlUrl = `/api/v1/dossier/${encodeURIComponent(p.cod_imovel)}/html?reference_date=${encodeURIComponent(refDate)}`;
+
+        return `
+          <article class="dossier-card ${sevCls}">
+            <div class="esg-item-top">
+              <div>
+                <div class="esg-item-loc">${assessmentText(p.municipio)} (${assessmentText(p.uf)}) · <span class="mono">${fmtNum(p.area_ha, 2)} ha · ${fmtNum(p.m_fiscal, 2)} MF</span></div>
+                <div class="esg-item-verdict mono" style="font-size:12.6px">${assessmentText(p.cod_imovel)}</div>
+              </div>
+              <span class="pill pill-${assessmentText(p.status_imovel)}">${STATUS_LABELS[p.status_imovel] || assessmentText(p.status_imovel)} · ${assessmentText(p.tipo_imovel)}</span>
+            </div>
+
+            ${bvRibbon}
+            ${renderFiveNormGrid(sem, false)}
+
+            <div class="asv-neutral-box">
+              <strong>Camada 7 · OpenASV-SINAFLOR (Neutra):</strong> ${assessmentText(asvLabel)}
+              ${entry.traces_nt_status?.ready ? ` · <span class="mono">TRACES NT: ${assessmentText(entry.traces_nt_status.geometry_type)} OK</span>` : ""}
+            </div>
+
+            ${routesHtml}
+
+            <div class="esg-item-foot">
+              <div class="esg-item-meta mono">GeoID: ${assessmentText(p.geoid)}</div>
+              <div class="esg-item-actions">
+                <a class="btn-map-jump" href="${htmlUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ver Dossiê HTML/PDF</a>
+                <button type="button" class="btn-map-jump" onclick="downloadTracesNtForCodes(['${p.cod_imovel}'], 'traces_nt_${p.cod_imovel}.geojson')">TRACES NT</button>
+                <button type="button" class="btn-map-jump" onclick="focusProperty('${p.cod_imovel}')">Ver no mapa →</button>
+              </div>
+            </div>
+          </article>`;
+      })
+      .join("");
+  } catch (_) {
+    badgeEl.textContent = "Erro de comunicação ao gerar dossiê";
+  }
+}
+
+window.downloadTracesNtForCodes = downloadTracesNtForCodes;
+
 async function runEsgBatch() {
   const raw = document.getElementById("esg-codes").value.trim();
-  const codes = raw.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+  const codes = parseCodesInput(raw);
   if (!codes.length) return;
+
+  const exportBar = document.getElementById("dossier-export-bar");
+  if (exportBar) exportBar.classList.add("hidden");
 
   const resp = await fetch("/api/v1/esg-check/batch", {
     method: "POST",
@@ -1000,7 +1294,6 @@ async function runEsgBatch() {
   const d = await resp.json();
   document.getElementById("esg-latency-badge").textContent = `${d.found} imóveis · ${fmtNum(d.telemetry.latency_ms, 1)} ms · sem campo de CPF`;
 
-  // Ordena na mesma ordem que o usuário colou
   const byCode = Object.fromEntries(d.results.map((r) => [r.cod_imovel, r]));
   const ordered = codes.map((c) => byCode[c]).filter(Boolean);
   const items = ordered.length ? ordered : d.results;
@@ -1272,6 +1565,182 @@ async function runLiveBenchmarkNow() {
   }
 }
 
+// VIEW 5: DPG GLOBAL (COLÔMBIA · UN DPGA)
+function selectRuleTab(idx) {
+  const rule = loadedRulesList[idx];
+  if (!rule) return;
+  document.querySelectorAll(".rule-tab-btn").forEach((b, i) => {
+    const active = i === idx;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.getElementById("rule-meta-bar").textContent =
+    `${rule.rule_id} · v${rule.version} · Jurisdição: ${rule.jurisdiction} · Corte: ${rule.cutoff_date} · SHA-256: ${rule.sha256}`;
+  document.getElementById("rule-yaml-viewer").textContent = rule.yaml_content;
+}
+
+async function loadColombiaParcels(deptoOverride = null) {
+  const selectEl = document.getElementById("dpg-depto-select");
+  const depto = deptoOverride !== null ? deptoOverride : (selectEl ? selectEl.value : "Amazonas");
+  const metaEl = document.getElementById("dpg-map-meta");
+  const latEl = document.getElementById("dpg-query-latency");
+  if (metaEl) metaEl.textContent = `Consultando parcelas reais da Colômbia (${depto || "todos"}) via DuckDB Spatial...`;
+
+  const params = new URLSearchParams({ limit: "120", simplify: "true" });
+  if (depto) params.set("departamento", depto);
+
+  try {
+    const resp = await fetch(`/api/v1/dpg/international/parcels?${params.toString()}`);
+    if (!resp.ok) throw new Error("Falha ao consultar parcelas da Colômbia.");
+    const data = await resp.json();
+
+    if (selectEl && selectEl.options.length <= 1 && Array.isArray(data.departamentos)) {
+      const opts = [
+        `<option value="">Todos os departamentos (top 120 por área)</option>`,
+        ...data.departamentos.map(
+          (d) => `<option value="${assessmentText(d.departamento)}">${assessmentText(d.departamento)} (${fmtInt(d.count)} UAFs)</option>`
+        ),
+      ];
+      selectEl.innerHTML = opts.join("");
+      selectEl.value = depto || "Amazonas";
+    }
+
+    if (metaEl) {
+      metaEl.textContent = `Exibindo ${fmtInt(data.returned)} de ${fmtInt(data.total_matched)} UAFs (ANT Colômbia) cruzadas em tempo real contra RUNAP (1.941 parques) e Resguardos Indígenas (989) · 0 linhas alteradas no motor.`;
+    }
+    if (latEl) latEl.textContent = `DuckDB Spatial: ${fmtNum(data.latency_ms, 1)} ms`;
+
+    if (!dpgMap) {
+      dpgMap = L.map("dpg-map", { preferCanvas: true }).setView([2.5, -73.5], 5);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap | ANT &amp; PNN Colombia (CC BY-SA 4.0)",
+      }).addTo(dpgMap);
+      dpgParcelsLayer = L.layerGroup().addTo(dpgMap);
+    }
+
+    dpgParcelsLayer.clearLayers();
+    const bounds = [];
+    (data.items || []).forEach((item) => {
+      if (!item.geometry) return;
+      const isHit = item.screening_status === "sobreposicao_detectada";
+      const color = isHit ? "#B91C1C" : "#166534";
+      const layer = L.geoJSON(item.geometry, {
+        style: { color, weight: 1.6, fillColor: color, fillOpacity: 0.34 },
+      });
+      layer.bindTooltip(
+        `<strong>${assessmentText(item.municipio)} (${assessmentText(item.departamento)})</strong><br/>
+         <span class="mono">${assessmentText(item.parcel_id)}</span> · ${fmtNum(item.area_ha, 1)} ha<br/>
+         RUNAP: <strong>${item.runap_hits}</strong> · Resguardos Indígenas: <strong>${item.indigenous_hits}</strong>`,
+        { sticky: true }
+      );
+      layer.addTo(dpgParcelsLayer);
+      try {
+        bounds.push(layer.getBounds());
+      } catch (_) {}
+    });
+
+    setTimeout(() => {
+      if (dpgMap) dpgMap.invalidateSize();
+      if (bounds.length > 0 && dpgMap) {
+        let all = bounds[0];
+        for (let i = 1; i < bounds.length; i++) all = all.extend(bounds[i]);
+        if (all.isValid()) dpgMap.fitBounds(all, { padding: [26, 26], maxZoom: 11 });
+      }
+    }, 90);
+  } catch (_) {
+    if (metaEl) metaEl.textContent = "Não foi possível carregar o recorte espacial da Colômbia agora.";
+  }
+}
+
+async function loadDpgView() {
+  if (dpgMap) setTimeout(() => dpgMap.invalidateSize(), 90);
+  if (dpgLoaded) return;
+  dpgLoaded = true;
+
+  try {
+    const [dpgResp, rulesResp] = await Promise.all([
+      fetch("/api/v1/dpg/international"),
+      fetch("/api/v1/rules"),
+    ]);
+    const dpg = await dpgResp.json();
+    const rulesData = await rulesResp.json();
+
+    const br = dpg.brazil_comparison || {};
+    const co = dpg.colombia_demo || {};
+    const coCounts = co.dataset_counts || {};
+    const coScreen = co.eudr_screening_summary || {};
+    const coSec = ((co.latency_benchmarks_ms?.full_national_crossing_ms || 4152.61) / 1000).toFixed(2).replace(".", ",");
+
+    document.getElementById("dpg-compare-grid").innerHTML = `
+      <article class="dpg-country-card">
+        <div class="dpg-country-head">
+          <div>
+            <span class="kicker-sm">Implementação Nacional · Brasil</span>
+            <h3>Brasil — SICAR × 7 Camadas Federais</h3>
+          </div>
+          <span class="pill pill-AT mono">BR · EPSG:6933</span>
+        </div>
+        <p class="card-desc" style="margin:0">
+          Sidecar nacional particionado por UF com DuckDB Pool Zero-Dict (RAM &lt; 1,5 GiB) e 5 pacotes YAML (CMN 5.193, 5.267, 5.303, EUDR e Bônus Verde).
+        </p>
+        <div class="dpg-stats-row">
+          <div class="dpg-stat-item"><span>Imóveis CAR</span><strong>${fmtInt(br.total_imoveis || 8453552)}</strong></div>
+          <div class="dpg-stat-item"><span>Cobertura</span><strong>${br.ufs_count || 27} UFs</strong></div>
+          <div class="dpg-stat-item"><span>Camadas Federais</span><strong>${br.federal_layers_count || 7} bases</strong></div>
+        </div>
+      </article>
+      <article class="dpg-country-card is-colombia">
+        <div class="dpg-country-head">
+          <div>
+            <span class="kicker-sm">Prova Internacional UN DPGA · Colômbia</span>
+            <h3>Colômbia — ANT UAF × RUNAP × Resguardos</h3>
+          </div>
+          <span class="pill pill-PE mono">CO · ${coSec} s total</span>
+        </div>
+        <p class="card-desc" style="margin:0">
+          Mesmo motor GeoParquet 1.1 + DuckDB Spatial sem 1 linha de código alterada: apenas <code>international_eudr_demo.yaml</code> + bases abertas da ANT e PNN (CC BY-SA 4.0).
+        </p>
+        <div class="dpg-stats-row">
+          <div class="dpg-stat-item"><span>UAFs Analisadas</span><strong>${fmtInt(coCounts.parcels_analyzed)}</strong></div>
+          <div class="dpg-stat-item"><span>Área Coberta</span><strong>${fmtNum((coCounts.parcels_total_area_ha || 0) / 1e6, 2)}M ha</strong></div>
+          <div class="dpg-stat-item"><span>Elegíveis EUDR</span><strong>${fmtNum(coScreen.elegivel_pct, 1)}%</strong></div>
+        </div>
+      </article>
+    `;
+
+    loadedRulesList = rulesData.rules || [];
+    document.getElementById("rules-count-badge").textContent = `${loadedRulesList.length} arquivos YAML`;
+    const tabsEl = document.getElementById("rules-tabs");
+    tabsEl.innerHTML = loadedRulesList
+      .map(
+        (r, i) =>
+          `<button type="button" class="rule-tab-btn" role="tab" data-rule-idx="${i}">${assessmentText(r.filename)}</button>`
+      )
+      .join("");
+    tabsEl.querySelectorAll(".rule-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectRuleTab(Number(btn.dataset.ruleIdx)));
+    });
+    const coIdx = loadedRulesList.findIndex((r) => r.filename === "international_eudr_demo.yaml");
+    selectRuleTab(coIdx >= 0 ? coIdx : 0);
+
+    document.getElementById("dpga-indicators-list").innerHTML = (dpg.dpga_indicators || [])
+      .map(
+        (ind) => `
+        <div class="dpga-item">
+          <div class="dpga-item-head">
+            <span class="dpga-item-title">${assessmentText(ind.id)}. ${assessmentText(ind.title)}</span>
+            <span class="pill pill-AT">${assessmentText(ind.status)}</span>
+          </div>
+          <p>${assessmentText(ind.evidence)}</p>
+        </div>`
+      )
+      .join("");
+
+    await loadColombiaParcels("Amazonas");
+  } catch (_) {}
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   initMap();
 
@@ -1389,14 +1858,67 @@ window.addEventListener("DOMContentLoaded", () => {
   bindExportButtons();
 
   document.getElementById("btn-esg-check").addEventListener("click", runEsgBatch);
+  const btnDossierRun = document.getElementById("btn-dossier-run");
+  if (btnDossierRun) btnDossierRun.addEventListener("click", runDossierBatch);
+
   document.getElementById("btn-esg-diverse").addEventListener("click", () => {
     document.getElementById("esg-codes").value = DIVERSE_BANK_SAMPLE.join("\n");
-    runEsgBatch();
+    runDossierBatch();
   });
   document.getElementById("btn-run-diverse-demo").addEventListener("click", () => {
     document.getElementById("esg-codes").value = DIVERSE_BANK_SAMPLE.join("\n");
-    runEsgBatch();
+    runDossierBatch();
   });
+
+  const csvInput = document.getElementById("dossier-csv-input");
+  if (csvInput) {
+    csvInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        const parsed = parseCodesInput(text);
+        document.getElementById("esg-codes").value = parsed.join("\n");
+        const stEl = document.getElementById("csv-upload-status");
+        if (stEl) stEl.textContent = `${file.name}: ${parsed.length} códigos lidos no navegador`;
+      };
+      reader.readAsText(file, "utf-8");
+    });
+  }
+
+  const btnDlJson = document.getElementById("btn-dl-dossier-json");
+  if (btnDlJson) {
+    btnDlJson.addEventListener("click", () => {
+      if (!lastDossierJson) return;
+      const blob = new Blob([JSON.stringify(lastDossierJson, null, 2)], { type: "application/json;charset=utf-8" });
+      triggerBlobDownload(blob, "dossie_car_zeroload_c1v2.json");
+    });
+  }
+
+  const btnDlTraces = document.getElementById("btn-dl-dossier-traces");
+  if (btnDlTraces) {
+    btnDlTraces.addEventListener("click", () => {
+      if (!lastDossierCodes.length) return;
+      downloadTracesNtForCodes(lastDossierCodes, "traces_nt_carteira_eudr.geojson");
+    });
+  }
+
+  const btnCopyCli = document.getElementById("btn-copy-cli");
+  if (btnCopyCli) {
+    btnCopyCli.addEventListener("click", async () => {
+      const cmd = "python -m sicar_datahub.cli.zeroload_local --input carteira.csv --mte-csv lista_suja.csv --output-dir ./dossie_local";
+      const ok = await copyTextToClipboard(cmd);
+      if (!ok) return;
+      btnCopyCli.textContent = "✓ Comando copiado (0 bytes enviados)";
+      setTimeout(() => { btnCopyCli.textContent = "Copiar comando offline"; }, 2200);
+    });
+  }
+
+  const dpgDeptoSelect = document.getElementById("dpg-depto-select");
+  if (dpgDeptoSelect) dpgDeptoSelect.addEventListener("change", () => loadColombiaParcels());
+  const btnDpgReload = document.getElementById("btn-dpg-reload");
+  if (btnDpgReload) btnDpgReload.addEventListener("click", () => loadColombiaParcels());
 
   document.getElementById("tl-uf").addEventListener("change", loadBottlenecksView);
   document.getElementById("btn-live-bench").addEventListener("click", runLiveBenchmarkNow);

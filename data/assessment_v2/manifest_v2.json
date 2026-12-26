@@ -1,0 +1,2109 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-26T13:15:46.710256+00:00",
+  "pass": "A (federal spatial screening only — no national IRU x IRU self-join)",
+  "area_crs": "EPSG:6933",
+  "min_intersection_area_m2": 1e-06,
+  "asv_full_coverage_threshold": 0.85,
+  "batch_size": 10000,
+  "ufs_count": 27,
+  "total_imoveis": 8453552,
+  "total_invalid_car_geoms": 288,
+  "total_elapsed_seconds": 2333.37,
+  "size_summary": {
+    "uf_parquets_bytes": 279346469,
+    "uf_parquets_mib": 266.41,
+    "sources_bytes": 1349199897,
+    "sources_mib": 1286.7,
+    "total_assessment_v2_bytes": 1628546366,
+    "total_assessment_v2_mib": 1553.1
+  },
+  "coverage_by_source": {
+    "ibama_embargo": "coberto",
+    "funai_ti": "coberto",
+    "incra_quilombola": "coberto",
+    "sfb_cnfp_b": "coberto",
+    "icmbio_uc": "coberto",
+    "inpe_prodes": "coberto",
+    "openasv_sinaflor": "coberto"
+  },
+  "coverage_by_theme": {
+    "ibama": "coberto",
+    "funai_ti": "coberto",
+    "icmbio_uc": "coberto",
+    "quilombola": "coberto",
+    "cnfp_b": "coberto",
+    "prodes_2019": "coberto",
+    "prodes_2021": "coberto",
+    "sinaflor_asv": "coberto"
+  },
+  "national_theme_counts": {
+    "ibama": {
+      "intersecao": 97629,
+      "sem_intersecao": 8355635,
+      "nao_avaliado": 288
+    },
+    "funai_ti": {
+      "intersecao": 19867,
+      "sem_intersecao": 8433397,
+      "nao_avaliado": 288
+    },
+    "icmbio_uc": {
+      "intersecao": 187845,
+      "sem_intersecao": 8265419,
+      "nao_avaliado": 288
+    },
+    "quilombola": {
+      "intersecao": 19979,
+      "sem_intersecao": 8433285,
+      "nao_avaliado": 288
+    },
+    "cnfp_b": {
+      "intersecao": 282188,
+      "sem_intersecao": 8171076,
+      "nao_avaliado": 288
+    },
+    "prodes_2019": {
+      "intersecao": 1235112,
+      "sem_intersecao": 7218152,
+      "nao_avaliado": 288
+    },
+    "prodes_2021": {
+      "intersecao": 972769,
+      "sem_intersecao": 7480495,
+      "nao_avaliado": 288
+    },
+    "sinaflor_asv": {
+      "intersecao": 1185943,
+      "sem_intersecao": 7267321,
+      "nao_avaliado": 288
+    }
+  },
+  "national_asv_reconciliation_counts": {
+    "nao_aplicavel": 7218152,
+    "asv_federal_publicada": 127504,
+    "sobreposicao_parcial_revisao_humana": 62058,
+    "sem_poligono_federal_conferencia_estadual": 1045550,
+    "nao_avaliado": 288
+  },
+  "sources": {
+    "ibama_embargo": {
+      "name": "ibama_embargo",
+      "coverage": "coberto",
+      "official_catalog": "https://dadosabertos.ibama.gov.br/pt_BR/dataset/termos-de-embargo",
+      "endpoint": "https://pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/3/query",
+      "layer": "ibama_embargos_a",
+      "filter_where": "1=1",
+      "retrieved_at_utc": "2026-12-25T23:26:27.188748+00:00",
+      "matched_object_ids": 92356,
+      "file": "ibama_embargo.parquet",
+      "bytes": 46610404,
+      "sha256": "394eb8a9f6bccc09fb1b614e58ca71023f0e5d91be7bd1bece1440a63b34a4f9",
+      "features": 81635,
+      "crs": "OGC:CRS84",
+      "repaired_features": 102,
+      "dropped_non_polygonal": 7,
+      "elapsed_seconds": 26.73
+    },
+    "funai_ti": {
+      "name": "funai_ti",
+      "coverage": "coberto",
+      "official_catalog": "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas/geprocessamento",
+      "endpoint": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_terra_indigena_a/MapServer/12/query",
+      "layer": "Terra Indígena - FUNAI",
+      "filter_where": "1=1",
+      "retrieved_at_utc": "2026-12-25T23:26:27.317666+00:00",
+      "matched_object_ids": 627,
+      "file": "funai_ti.parquet",
+      "bytes": 22163102,
+      "sha256": "b57436de2f72f826323bc7fb7ef340fa1055a504cb65276485371347ec3c9c9b",
+      "features": 627,
+      "crs": "OGC:CRS84",
+      "repaired_features": 7,
+      "dropped_non_polygonal": 0,
+      "elapsed_seconds": 12.8
+    },
+    "incra_quilombola": {
+      "name": "incra_quilombola",
+      "coverage": "coberto",
+      "official_catalog": "https://certificacao.incra.gov.br/csv_shp/export_shp.py",
+      "endpoint": "https://pamgia.ibama.gov.br/server/rest/services/BasesSincronizadas/lim_quilombos_incra_a/MapServer/0/query",
+      "layer": "lim_quilombos_incra_a",
+      "filter_where": "1=1",
+      "retrieved_at_utc": "2026-12-25T23:26:27.380910+00:00",
+      "matched_object_ids": 441,
+      "file": "incra_quilombola.parquet",
+      "bytes": 2248885,
+      "sha256": "9ec4341521966adbb58856bba6e9ca55d85544eef518b5e0c31f4de7a1c9028a",
+      "features": 441,
+      "crs": "OGC:CRS84",
+      "repaired_features": 9,
+      "dropped_non_polygonal": 0,
+      "elapsed_seconds": 7.1
+    },
+    "sfb_cnfp_b": {
+      "name": "sfb_cnfp_b",
+      "coverage": "coberto",
+      "official_catalog": "https://snif.florestal.gov.br/pt-br/florestas-publicas",
+      "endpoint": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_area_nao_destinada_a/MapServer/6/query",
+      "layer": "Terras Públicas não destinadas - SFB (CNFP Tipo B)",
+      "filter_where": "tipo='TIPO B'",
+      "retrieved_at_utc": "2026-12-25T23:26:27.388639+00:00",
+      "matched_object_ids": 1716,
+      "file": "sfb_cnfp_b.parquet",
+      "bytes": 98369651,
+      "sha256": "cc0228e4244fbf2373054e0c2dc75b7c0411fb69b96a6cf5c743738f6fe490de",
+      "features": 1716,
+      "crs": "OGC:CRS84",
+      "repaired_features": 357,
+      "dropped_non_polygonal": 0,
+      "elapsed_seconds": 96.88
+    },
+    "icmbio_uc": {
+      "name": "icmbio_uc",
+      "coverage": "coberto",
+      "official_catalog": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/dados_geoespaciais",
+      "endpoint": "https://geoservicos.inde.gov.br/geoserver/ICMBio/ows",
+      "layer": "ICMBio:limiteucsfederais_a",
+      "retrieved_at_utc": "2026-12-26T00:20:51.346123+00:00",
+      "matched_features": 351,
+      "file": "icmbio_uc.parquet",
+      "bytes": 22517793,
+      "sha256": "76f98afcc4c0a442a437ddacd74568434eccb5a27412569d40e890527d9bc899",
+      "features": 351,
+      "crs": "OGC:CRS84",
+      "repaired_features": 0,
+      "dropped_non_polygonal": 0,
+      "elapsed_seconds": 14.2
+    },
+    "inpe_prodes": {
+      "name": "inpe_prodes",
+      "coverage": "coberto",
+      "official_catalog": "https://terrabrasilis.dpi.inpe.br/downloads/",
+      "endpoint": "https://terrabrasilis.dpi.inpe.br/download/dataset/",
+      "layer": "yearly_deforestation_all_6_biomes (year >= 2019)",
+      "cutoffs": {
+        "prodes_2019": "year >= 2019 (CMN 5.193 / 5.303 — pos-31/07/2019)",
+        "prodes_2021": "year >= 2021 (EUDR — pos-31/12/2020)"
+      },
+      "retrieved_at_utc": "2026-12-26T00:20:51.346757+00:00",
+      "file": "inpe_prodes.parquet",
+      "bytes": 774689898,
+      "sha256": "804fdd5d59fcdac8b1c80f4eb7363c238dcc652bd371e3800da87fb7226da709",
+      "features": 1500883,
+      "crs": "EPSG:4674",
+      "biomes_covered": [
+        "amazonia",
+        "caatinga",
+        "cerrado",
+        "mata_atlantica",
+        "pampa",
+        "pantanal"
+      ],
+      "features_2019plus": 1500883,
+      "features_2021plus": 1093482,
+      "biomes": {
+        "amazonia": {
+          "biome": "amazonia",
+          "url": "https://terrabrasilis.dpi.inpe.br/download/dataset/amz-prodes/vector/yearly_deforestation_biome_amazonia_v20261119.zip",
+          "state": "disponivel",
+          "features_2019plus": 358147,
+          "features_2021plus": 253155,
+          "retrieved_at_utc": "2026-12-26T00:20:51.347488+00:00",
+          "http_status": 200,
+          "zip_bytes": 435192232,
+          "zip_sha256": "b0567351ab06af8c19257c8d52d51fd611fb905646f2f0b3700815bc9b16828a"
+        },
+        "caatinga": {
+          "biome": "caatinga",
+          "url": "https://terrabrasilis.dpi.inpe.br/download/dataset/caatinga-prodes/vector/yearly_deforestation_biome_caatinga_v20260805.zip",
+          "state": "disponivel",
+          "features_2019plus": 419991,
+          "features_2021plus": 311387
+        },
+        "cerrado": {
+          "biome": "cerrado",
+          "url": "https://terrabrasilis.dpi.inpe.br/download/dataset/cerrado-prodes/vector/yearly_deforestation_biome_cerrado_v20261016.zip",
+          "state": "disponivel",
+          "features_2019plus": 513989,
+          "features_2021plus": 393617,
+          "retrieved_at_utc": "2026-12-26T00:20:51.347880+00:00",
+          "http_status": 200,
+          "zip_bytes": 789366218,
+          "zip_sha256": "de44e1df3c84630cf2710d71ce79d5ad661e1c1a9319e3993832423c8586c1c7"
+        },
+        "mata_atlantica": {
+          "biome": "mata_atlantica",
+          "url": "https://terrabrasilis.dpi.inpe.br/download/dataset/mata-atlantica-prodes/vector/yearly_deforestation_biome_mata_atlantica_v20260806.zip",
+          "state": "disponivel",
+          "features_2019plus": 153063,
+          "features_2021plus": 97133
+        },
+        "pampa": {
+          "biome": "pampa",
+          "url": "https://terrabrasilis.dpi.inpe.br/download/dataset/pampa-prodes/vector/yearly_deforestation_biome_pampa_v20260807.zip",
+          "state": "disponivel",
+          "features_2019plus": 46280,
+          "features_2021plus": 31980
+        },
+        "pantanal": {
+          "biome": "pantanal",
+          "url": "https://terrabrasilis.dpi.inpe.br/download/dataset/pantanal-prodes/vector/yearly_deforestation_biome_pantanal_v20260717.zip",
+          "state": "disponivel",
+          "features_2019plus": 9413,
+          "features_2021plus": 6210
+        }
+      }
+    },
+    "openasv_sinaflor": {
+      "name": "openasv_sinaflor",
+      "coverage": "coberto",
+      "official_catalog": "https://pamgia.ibama.gov.br/server/rest/services/SINAFLORGEO/sinaflor_proj_externo_merge_a/MapServer/6",
+      "endpoint": "https://pamgia.ibama.gov.br/server/rest/services/SINAFLORGEO/sinaflor_proj_externo_merge_a/MapServer/6/query",
+      "layer": "sinaflor_proj_externo_merge_a",
+      "filter_where": "status_autorizacao IN ('Autorização Emitida','Autorização Retificada') AND tipo_atividade IN ('Uso Alternativo do Solo','Autorização de Supressão de Vegetação - ASV')",
+      "retrieved_at_utc": "2026-12-26T12:24:25.741934+00:00",
+      "matched_object_ids": 68047,
+      "file": "openasv_sinaflor.parquet",
+      "bytes": 382592400,
+      "sha256": "8fa011fb66480cad1c32dc25ff01e97c5182da66232bb1fa2c9065b91d5fe941",
+      "features": 67895,
+      "crs": "OGC:CRS84",
+      "repaired_features": 3529,
+      "dropped_non_polygonal": 152,
+      "elapsed_seconds": 182.2
+    }
+  },
+  "ufs": {
+    "AC": {
+      "uf": "AC",
+      "rows": 61680,
+      "invalid_car_geoms": 1,
+      "file": "uf=AC/data.parquet",
+      "bytes": 2645996,
+      "sha256": "842c2779e76cb6a630de82838e185e7923f31baec7b065c14fd77eb794cc6825",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 9630,
+          "nao_avaliado": 1,
+          "sem_intersecao": 52049
+        },
+        "funai_ti": {
+          "sem_intersecao": 61475,
+          "intersecao": 204,
+          "nao_avaliado": 1
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 60507,
+          "intersecao": 1172,
+          "nao_avaliado": 1
+        },
+        "quilombola": {
+          "sem_intersecao": 61679,
+          "nao_avaliado": 1
+        },
+        "cnfp_b": {
+          "intersecao": 10919,
+          "nao_avaliado": 1,
+          "sem_intersecao": 50760
+        },
+        "prodes_2019": {
+          "intersecao": 30631,
+          "nao_avaliado": 1,
+          "sem_intersecao": 31048
+        },
+        "prodes_2021": {
+          "sem_intersecao": 35806,
+          "intersecao": 25873,
+          "nao_avaliado": 1
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 59797,
+          "intersecao": 1882,
+          "nao_avaliado": 1
+        }
+      },
+      "asv_reconciliation_counts": {
+        "sobreposicao_parcial_revisao_humana": 826,
+        "sem_poligono_federal_conferencia_estadual": 29761,
+        "asv_federal_publicada": 44,
+        "nao_avaliado": 1,
+        "nao_aplicavel": 31048
+      }
+    },
+    "AL": {
+      "uf": "AL",
+      "rows": 143191,
+      "invalid_car_geoms": 3,
+      "file": "uf=AL/data.parquet",
+      "bytes": 4228810,
+      "sha256": "4e6999336c05c1943ebc0acd70d021ef943abb061b9bd75bd2e0d6df0e98e435",
+      "elapsed_seconds": 9.52,
+      "uf_bbox_epsg4674": [
+        -38.22706,
+        -10.4697,
+        -35.15277,
+        -8.81341
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 2873,
+        "funai_ti": 21,
+        "icmbio_uc": 6,
+        "quilombola": 17,
+        "cnfp_b": 0,
+        "prodes_2019": 15223,
+        "sinaflor_asv": 2298,
+        "prodes_2021": 10751
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 141860,
+          "intersecao": 1328,
+          "nao_avaliado": 3
+        },
+        "funai_ti": {
+          "intersecao": 928,
+          "nao_avaliado": 3,
+          "sem_intersecao": 142260
+        },
+        "icmbio_uc": {
+          "intersecao": 490,
+          "nao_avaliado": 3,
+          "sem_intersecao": 142698
+        },
+        "quilombola": {
+          "intersecao": 113,
+          "nao_avaliado": 3,
+          "sem_intersecao": 143075
+        },
+        "cnfp_b": {
+          "nao_avaliado": 3,
+          "sem_intersecao": 143188
+        },
+        "prodes_2019": {
+          "intersecao": 7930,
+          "nao_avaliado": 3,
+          "sem_intersecao": 135258
+        },
+        "prodes_2021": {
+          "intersecao": 5897,
+          "nao_avaliado": 3,
+          "sem_intersecao": 137291
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 141986,
+          "intersecao": 1202,
+          "nao_avaliado": 3
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 135258,
+        "sem_poligono_federal_conferencia_estadual": 7677,
+        "sobreposicao_parcial_revisao_humana": 230,
+        "asv_federal_publicada": 23,
+        "nao_avaliado": 3
+      }
+    },
+    "AM": {
+      "uf": "AM",
+      "rows": 98472,
+      "invalid_car_geoms": 15,
+      "file": "uf=AM/data.parquet",
+      "bytes": 3955808,
+      "sha256": "efcd53f99676ff4975889c4597e0fcb67e57559f51a335dddd8d75776a977b98",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 88931,
+          "intersecao": 9526,
+          "nao_avaliado": 15
+        },
+        "funai_ti": {
+          "sem_intersecao": 97223,
+          "intersecao": 1234,
+          "nao_avaliado": 15
+        },
+        "icmbio_uc": {
+          "intersecao": 2392,
+          "nao_avaliado": 15,
+          "sem_intersecao": 96065
+        },
+        "quilombola": {
+          "nao_avaliado": 15,
+          "intersecao": 273,
+          "sem_intersecao": 98184
+        },
+        "cnfp_b": {
+          "sem_intersecao": 48859,
+          "intersecao": 49598,
+          "nao_avaliado": 15
+        },
+        "prodes_2019": {
+          "intersecao": 25098,
+          "nao_avaliado": 15,
+          "sem_intersecao": 73359
+        },
+        "prodes_2021": {
+          "intersecao": 20649,
+          "nao_avaliado": 15,
+          "sem_intersecao": 77808
+        },
+        "sinaflor_asv": {
+          "intersecao": 1517,
+          "nao_avaliado": 15,
+          "sem_intersecao": 96940
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 73359,
+        "sem_poligono_federal_conferencia_estadual": 24883,
+        "sobreposicao_parcial_revisao_humana": 208,
+        "asv_federal_publicada": 7,
+        "nao_avaliado": 15
+      }
+    },
+    "AP": {
+      "uf": "AP",
+      "rows": 17633,
+      "invalid_car_geoms": 1,
+      "file": "uf=AP/data.parquet",
+      "bytes": 672289,
+      "sha256": "3c1933f2e0001eff4f86846b89c9f73b8040167acafd28a5bc41e2e85bc2be79",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 16906,
+          "intersecao": 726,
+          "nao_avaliado": 1
+        },
+        "funai_ti": {
+          "sem_intersecao": 17615,
+          "intersecao": 17,
+          "nao_avaliado": 1
+        },
+        "icmbio_uc": {
+          "intersecao": 362,
+          "nao_avaliado": 1,
+          "sem_intersecao": 17270
+        },
+        "quilombola": {
+          "sem_intersecao": 17403,
+          "intersecao": 229,
+          "nao_avaliado": 1
+        },
+        "cnfp_b": {
+          "intersecao": 8523,
+          "nao_avaliado": 1,
+          "sem_intersecao": 9109
+        },
+        "prodes_2019": {
+          "intersecao": 1309,
+          "nao_avaliado": 1,
+          "sem_intersecao": 16323
+        },
+        "prodes_2021": {
+          "sem_intersecao": 16794,
+          "intersecao": 838,
+          "nao_avaliado": 1
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 9529,
+          "intersecao": 8103,
+          "nao_avaliado": 1
+        }
+      },
+      "asv_reconciliation_counts": {
+        "asv_federal_publicada": 556,
+        "sobreposicao_parcial_revisao_humana": 65,
+        "sem_poligono_federal_conferencia_estadual": 688,
+        "nao_avaliado": 1,
+        "nao_aplicavel": 16323
+      }
+    },
+    "BA": {
+      "uf": "BA",
+      "rows": 1297676,
+      "invalid_car_geoms": 2,
+      "file": "uf=BA/data.parquet",
+      "bytes": 40773265,
+      "sha256": "390f7f14798a491ba27894f0b5adcd10d8eb1e7a005767f5ca1143fc73a7e898",
+      "elapsed_seconds": 1490.71,
+      "uf_bbox_epsg4674": [
+        -46.60833,
+        -18.33096,
+        -37.36325,
+        -8.5331
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 6320,
+        "funai_ti": 101,
+        "icmbio_uc": 66,
+        "quilombola": 89,
+        "cnfp_b": 74,
+        "prodes_2019": 303066,
+        "sinaflor_asv": 51602,
+        "prodes_2021": 226199
+      },
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 2478,
+          "nao_avaliado": 2,
+          "sem_intersecao": 1295196
+        },
+        "funai_ti": {
+          "sem_intersecao": 1295191,
+          "intersecao": 2483,
+          "nao_avaliado": 2
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 1287744,
+          "intersecao": 9930,
+          "nao_avaliado": 2
+        },
+        "quilombola": {
+          "sem_intersecao": 1295205,
+          "intersecao": 2469,
+          "nao_avaliado": 2
+        },
+        "cnfp_b": {
+          "nao_avaliado": 2,
+          "sem_intersecao": 1297674
+        },
+        "prodes_2019": {
+          "sem_intersecao": 1137627,
+          "intersecao": 160047,
+          "nao_avaliado": 2
+        },
+        "prodes_2021": {
+          "intersecao": 127076,
+          "nao_avaliado": 2,
+          "sem_intersecao": 1170598
+        },
+        "sinaflor_asv": {
+          "intersecao": 7917,
+          "nao_avaliado": 2,
+          "sem_intersecao": 1289757
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 1137627,
+        "sem_poligono_federal_conferencia_estadual": 157591,
+        "sobreposicao_parcial_revisao_humana": 2208,
+        "asv_federal_publicada": 248,
+        "nao_avaliado": 2
+      }
+    },
+    "CE": {
+      "uf": "CE",
+      "rows": 407293,
+      "invalid_car_geoms": 6,
+      "file": "uf=CE/data.parquet",
+      "bytes": 14131227,
+      "sha256": "2ae997f16d3ac5e70dc4d071cc24247e22a5b30bcfefdc6cd5af7a243554f84c",
+      "elapsed_seconds": 185.15,
+      "uf_bbox_epsg4674": [
+        -41.42196,
+        -7.86017,
+        -37.25877,
+        -2.78628
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 3949,
+        "funai_ti": 9,
+        "icmbio_uc": 17,
+        "quilombola": 20,
+        "cnfp_b": 2,
+        "prodes_2019": 188602,
+        "sinaflor_asv": 84934,
+        "prodes_2021": 139046
+      },
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 2709,
+          "nao_avaliado": 6,
+          "sem_intersecao": 404578
+        },
+        "funai_ti": {
+          "sem_intersecao": 406635,
+          "intersecao": 652,
+          "nao_avaliado": 6
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 369013,
+          "intersecao": 38274,
+          "nao_avaliado": 6
+        },
+        "quilombola": {
+          "intersecao": 616,
+          "nao_avaliado": 6,
+          "sem_intersecao": 406671
+        },
+        "cnfp_b": {
+          "nao_avaliado": 6,
+          "sem_intersecao": 407287
+        },
+        "prodes_2019": {
+          "sem_intersecao": 296355,
+          "intersecao": 110932,
+          "nao_avaliado": 6
+        },
+        "prodes_2021": {
+          "sem_intersecao": 317239,
+          "intersecao": 90048,
+          "nao_avaliado": 6
+        },
+        "sinaflor_asv": {
+          "intersecao": 14195,
+          "nao_avaliado": 6,
+          "sem_intersecao": 393092
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 296355,
+        "sem_poligono_federal_conferencia_estadual": 104630,
+        "sobreposicao_parcial_revisao_humana": 5805,
+        "asv_federal_publicada": 497,
+        "nao_avaliado": 6
+      }
+    },
+    "DF": {
+      "uf": "DF",
+      "rows": 21016,
+      "invalid_car_geoms": 1,
+      "file": "uf=DF/data.parquet",
+      "bytes": 695969,
+      "sha256": "ee4045f34ad3301b56180cf6d9bdbb9afe4aab6593735c897188b4cd97856712",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 20944,
+          "intersecao": 71,
+          "nao_avaliado": 1
+        },
+        "funai_ti": {
+          "sem_intersecao": 21015,
+          "nao_avaliado": 1
+        },
+        "icmbio_uc": {
+          "intersecao": 15989,
+          "nao_avaliado": 1,
+          "sem_intersecao": 5026
+        },
+        "quilombola": {
+          "intersecao": 52,
+          "nao_avaliado": 1,
+          "sem_intersecao": 20963
+        },
+        "cnfp_b": {
+          "sem_intersecao": 21015,
+          "nao_avaliado": 1
+        },
+        "prodes_2019": {
+          "sem_intersecao": 19941,
+          "intersecao": 1074,
+          "nao_avaliado": 1
+        },
+        "prodes_2021": {
+          "intersecao": 862,
+          "nao_avaliado": 1,
+          "sem_intersecao": 20153
+        },
+        "sinaflor_asv": {
+          "intersecao": 798,
+          "nao_avaliado": 1,
+          "sem_intersecao": 20217
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 19941,
+        "sobreposicao_parcial_revisao_humana": 145,
+        "sem_poligono_federal_conferencia_estadual": 911,
+        "asv_federal_publicada": 18,
+        "nao_avaliado": 1
+      }
+    },
+    "ES": {
+      "uf": "ES",
+      "rows": 129130,
+      "invalid_car_geoms": 0,
+      "file": "uf=ES/data.parquet",
+      "bytes": 3933064,
+      "sha256": "40d49f4fb62d600e91a4c4a706e5fbdba3fed547c32ab6f4f833958b2b9defc7",
+      "elapsed_seconds": 16.35,
+      "uf_bbox_epsg4674": [
+        -41.87939,
+        -21.29998,
+        -39.66415,
+        -17.89087
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 1460,
+        "funai_ti": 4,
+        "icmbio_uc": 129,
+        "quilombola": 17,
+        "cnfp_b": 0,
+        "prodes_2019": 11795,
+        "sinaflor_asv": 7245,
+        "prodes_2021": 7318
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 128352,
+          "intersecao": 778
+        },
+        "funai_ti": {
+          "sem_intersecao": 129119,
+          "intersecao": 11
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 127859,
+          "intersecao": 1271
+        },
+        "quilombola": {
+          "sem_intersecao": 128842,
+          "intersecao": 288
+        },
+        "cnfp_b": {
+          "sem_intersecao": 129130
+        },
+        "prodes_2019": {
+          "intersecao": 8864,
+          "sem_intersecao": 120266
+        },
+        "prodes_2021": {
+          "sem_intersecao": 123579,
+          "intersecao": 5551
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 122986,
+          "intersecao": 6144
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 120266,
+        "sem_poligono_federal_conferencia_estadual": 7652,
+        "asv_federal_publicada": 120,
+        "sobreposicao_parcial_revisao_humana": 1092
+      }
+    },
+    "GO": {
+      "uf": "GO",
+      "rows": 241694,
+      "invalid_car_geoms": 20,
+      "file": "uf=GO/data.parquet",
+      "bytes": 8382622,
+      "sha256": "85ef638d47c521be11d878096357c9de1c8a87ff75d6297156a5074d0e8fb85d",
+      "elapsed_seconds": 167.57,
+      "uf_bbox_epsg4674": [
+        -53.24882,
+        -19.4577,
+        -45.90749,
+        -12.39761
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 6388,
+        "funai_ti": 16,
+        "icmbio_uc": 33,
+        "quilombola": 17,
+        "cnfp_b": 1130,
+        "prodes_2019": 96970,
+        "sinaflor_asv": 68060,
+        "prodes_2021": 70706
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 239719,
+          "intersecao": 1955,
+          "nao_avaliado": 20
+        },
+        "funai_ti": {
+          "sem_intersecao": 241603,
+          "intersecao": 71,
+          "nao_avaliado": 20
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 237825,
+          "intersecao": 3849,
+          "nao_avaliado": 20
+        },
+        "quilombola": {
+          "sem_intersecao": 240605,
+          "intersecao": 1069,
+          "nao_avaliado": 20
+        },
+        "cnfp_b": {
+          "sem_intersecao": 241581,
+          "nao_avaliado": 20,
+          "intersecao": 93
+        },
+        "prodes_2019": {
+          "intersecao": 39961,
+          "nao_avaliado": 20,
+          "sem_intersecao": 201713
+        },
+        "prodes_2021": {
+          "sem_intersecao": 209864,
+          "intersecao": 31810,
+          "nao_avaliado": 20
+        },
+        "sinaflor_asv": {
+          "intersecao": 19977,
+          "nao_avaliado": 20,
+          "sem_intersecao": 221697
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 201713,
+        "sem_poligono_federal_conferencia_estadual": 33770,
+        "sobreposicao_parcial_revisao_humana": 5622,
+        "asv_federal_publicada": 569,
+        "nao_avaliado": 20
+      }
+    },
+    "MA": {
+      "uf": "MA",
+      "rows": 413585,
+      "invalid_car_geoms": 9,
+      "file": "uf=MA/data.parquet",
+      "bytes": 14223390,
+      "sha256": "fdd4c5dbf5b45bb25ed1f6e162e6332de89b8d7c8f3d37b55b262d9558a13d8d",
+      "elapsed_seconds": 235.04,
+      "uf_bbox_epsg4674": [
+        -48.75494,
+        -10.28207,
+        -41.79717,
+        -1.05192
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 6626,
+        "funai_ti": 38,
+        "icmbio_uc": 30,
+        "quilombola": 150,
+        "cnfp_b": 15154,
+        "prodes_2019": 311488,
+        "sinaflor_asv": 56449,
+        "prodes_2021": 241513
+      },
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 2624,
+          "nao_avaliado": 9,
+          "sem_intersecao": 410952
+        },
+        "funai_ti": {
+          "intersecao": 1626,
+          "nao_avaliado": 9,
+          "sem_intersecao": 411950
+        },
+        "icmbio_uc": {
+          "intersecao": 5977,
+          "nao_avaliado": 9,
+          "sem_intersecao": 407599
+        },
+        "quilombola": {
+          "intersecao": 3085,
+          "nao_avaliado": 9,
+          "sem_intersecao": 410491
+        },
+        "cnfp_b": {
+          "intersecao": 8821,
+          "nao_avaliado": 9,
+          "sem_intersecao": 404755
+        },
+        "prodes_2019": {
+          "intersecao": 103986,
+          "nao_avaliado": 9,
+          "sem_intersecao": 309590
+        },
+        "prodes_2021": {
+          "intersecao": 90569,
+          "nao_avaliado": 9,
+          "sem_intersecao": 323007
+        },
+        "sinaflor_asv": {
+          "intersecao": 16537,
+          "nao_avaliado": 9,
+          "sem_intersecao": 397039
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 309590,
+        "asv_federal_publicada": 2227,
+        "sem_poligono_federal_conferencia_estadual": 93539,
+        "sobreposicao_parcial_revisao_humana": 8220,
+        "nao_avaliado": 9
+      }
+    },
+    "MG": {
+      "uf": "MG",
+      "rows": 1167602,
+      "invalid_car_geoms": 46,
+      "file": "uf=MG/data.parquet",
+      "bytes": 39327267,
+      "sha256": "ac66e380a9d0e2663e2bd99980e493730a95034398c7781d59a234223b3dc27d",
+      "elapsed_seconds": 932.72,
+      "uf_bbox_epsg4674": [
+        -51.12655,
+        -22.92256,
+        -36.03142,
+        -14.23218
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 10237,
+        "funai_ti": 36,
+        "icmbio_uc": 232,
+        "quilombola": 121,
+        "cnfp_b": 89,
+        "prodes_2019": 204571,
+        "sinaflor_asv": 103616,
+        "prodes_2021": 147762
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 1166160,
+          "intersecao": 1396,
+          "nao_avaliado": 46
+        },
+        "funai_ti": {
+          "nao_avaliado": 46,
+          "intersecao": 916,
+          "sem_intersecao": 1166640
+        },
+        "icmbio_uc": {
+          "intersecao": 23907,
+          "nao_avaliado": 46,
+          "sem_intersecao": 1143649
+        },
+        "quilombola": {
+          "sem_intersecao": 1165187,
+          "nao_avaliado": 46,
+          "intersecao": 2369
+        },
+        "cnfp_b": {
+          "sem_intersecao": 1167556,
+          "nao_avaliado": 46
+        },
+        "prodes_2019": {
+          "sem_intersecao": 1030485,
+          "intersecao": 137071,
+          "nao_avaliado": 46
+        },
+        "prodes_2021": {
+          "intersecao": 107823,
+          "nao_avaliado": 46,
+          "sem_intersecao": 1059733
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 478687,
+          "intersecao": 688869,
+          "nao_avaliado": 46
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 1030485,
+        "asv_federal_publicada": 67513,
+        "sobreposicao_parcial_revisao_humana": 2438,
+        "sem_poligono_federal_conferencia_estadual": 67120,
+        "nao_avaliado": 46
+      }
+    },
+    "MS": {
+      "uf": "MS",
+      "rows": 98087,
+      "invalid_car_geoms": 15,
+      "file": "uf=MS/data.parquet",
+      "bytes": 3144148,
+      "sha256": "4da3c4184aa69d607eb81b499016a7aa30fa854a10fa7844dd2de3e0687e54c8",
+      "elapsed_seconds": 66.26,
+      "uf_bbox_epsg4674": [
+        -58.16698,
+        -24.04582,
+        -50.93568,
+        -17.17195
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 1796,
+        "funai_ti": 53,
+        "icmbio_uc": 179,
+        "quilombola": 21,
+        "cnfp_b": 0,
+        "prodes_2019": 23030,
+        "sinaflor_asv": 74963,
+        "prodes_2021": 16440
+      },
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 559,
+          "nao_avaliado": 15,
+          "sem_intersecao": 97513
+        },
+        "funai_ti": {
+          "sem_intersecao": 96836,
+          "intersecao": 1236,
+          "nao_avaliado": 15
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 94416,
+          "nao_avaliado": 15,
+          "intersecao": 3656
+        },
+        "quilombola": {
+          "sem_intersecao": 97931,
+          "intersecao": 141,
+          "nao_avaliado": 15
+        },
+        "cnfp_b": {
+          "nao_avaliado": 15,
+          "sem_intersecao": 98072
+        },
+        "prodes_2019": {
+          "intersecao": 11692,
+          "nao_avaliado": 15,
+          "sem_intersecao": 86380
+        },
+        "prodes_2021": {
+          "sem_intersecao": 88730,
+          "intersecao": 9342,
+          "nao_avaliado": 15
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 82305,
+          "intersecao": 15767,
+          "nao_avaliado": 15
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 86380,
+        "sem_poligono_federal_conferencia_estadual": 5918,
+        "nao_avaliado": 15,
+        "sobreposicao_parcial_revisao_humana": 4145,
+        "asv_federal_publicada": 1629
+      }
+    },
+    "MT": {
+      "uf": "MT",
+      "rows": 217432,
+      "invalid_car_geoms": 3,
+      "file": "uf=MT/data.parquet",
+      "bytes": 7816960,
+      "sha256": "f9974f94304042f228196ab04873055fb20c033f93c8f1b999f65b48b4fbf0ec",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 10718,
+          "nao_avaliado": 3,
+          "sem_intersecao": 206711
+        },
+        "funai_ti": {
+          "intersecao": 1615,
+          "nao_avaliado": 3,
+          "sem_intersecao": 215814
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 217009,
+          "intersecao": 420,
+          "nao_avaliado": 3
+        },
+        "quilombola": {
+          "sem_intersecao": 217117,
+          "nao_avaliado": 3,
+          "intersecao": 312
+        },
+        "cnfp_b": {
+          "intersecao": 16107,
+          "nao_avaliado": 3,
+          "sem_intersecao": 201322
+        },
+        "prodes_2019": {
+          "intersecao": 44369,
+          "nao_avaliado": 3,
+          "sem_intersecao": 173060
+        },
+        "prodes_2021": {
+          "intersecao": 31458,
+          "nao_avaliado": 3,
+          "sem_intersecao": 185971
+        },
+        "sinaflor_asv": {
+          "intersecao": 5624,
+          "nao_avaliado": 3,
+          "sem_intersecao": 211805
+        }
+      },
+      "asv_reconciliation_counts": {
+        "sem_poligono_federal_conferencia_estadual": 40710,
+        "sobreposicao_parcial_revisao_humana": 2166,
+        "asv_federal_publicada": 1493,
+        "nao_avaliado": 3,
+        "nao_aplicavel": 173060
+      }
+    },
+    "PA": {
+      "uf": "PA",
+      "rows": 383358,
+      "invalid_car_geoms": 23,
+      "file": "uf=PA/data.parquet",
+      "bytes": 14416633,
+      "sha256": "48dfe94508d0e58ed5c3f76d06c1232aca6870b6abe8c64ca7e971b6c02e5a0e",
+      "elapsed_seconds": 257.3,
+      "uf_bbox_epsg4674": [
+        -58.23239,
+        -9.83662,
+        -46.0746,
+        1.54339
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 31752,
+        "funai_ti": 96,
+        "icmbio_uc": 84,
+        "quilombola": 131,
+        "cnfp_b": 37438,
+        "prodes_2019": 264316,
+        "sinaflor_asv": 22929,
+        "prodes_2021": 190537
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 359662,
+          "intersecao": 23673,
+          "nao_avaliado": 23
+        },
+        "funai_ti": {
+          "intersecao": 2173,
+          "nao_avaliado": 23,
+          "sem_intersecao": 381162
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 378292,
+          "intersecao": 5043,
+          "nao_avaliado": 23
+        },
+        "quilombola": {
+          "sem_intersecao": 380954,
+          "intersecao": 2381,
+          "nao_avaliado": 23
+        },
+        "cnfp_b": {
+          "nao_avaliado": 23,
+          "intersecao": 98430,
+          "sem_intersecao": 284905
+        },
+        "prodes_2019": {
+          "sem_intersecao": 284985,
+          "intersecao": 98350,
+          "nao_avaliado": 23
+        },
+        "prodes_2021": {
+          "sem_intersecao": 306890,
+          "intersecao": 76445,
+          "nao_avaliado": 23
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 381197,
+          "intersecao": 2138,
+          "nao_avaliado": 23
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 284985,
+        "sem_poligono_federal_conferencia_estadual": 97647,
+        "nao_avaliado": 23,
+        "sobreposicao_parcial_revisao_humana": 636,
+        "asv_federal_publicada": 67
+      }
+    },
+    "PB": {
+      "uf": "PB",
+      "rows": 217565,
+      "invalid_car_geoms": 17,
+      "file": "uf=PB/data.parquet",
+      "bytes": 7472660,
+      "sha256": "3d2509f7845678650151b5db002a12b1533dfbd783310b22846646557e1812db",
+      "elapsed_seconds": 26.7,
+      "uf_bbox_epsg4674": [
+        -38.76667,
+        -8.3169,
+        -34.79508,
+        -6.03062
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 2651,
+        "funai_ti": 7,
+        "icmbio_uc": 10,
+        "quilombola": 20,
+        "cnfp_b": 4,
+        "prodes_2019": 65330,
+        "sinaflor_asv": 24208,
+        "prodes_2021": 48589
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 216138,
+          "intersecao": 1410,
+          "nao_avaliado": 17
+        },
+        "funai_ti": {
+          "intersecao": 24,
+          "nao_avaliado": 17,
+          "sem_intersecao": 217524
+        },
+        "icmbio_uc": {
+          "intersecao": 1004,
+          "nao_avaliado": 17,
+          "sem_intersecao": 216544
+        },
+        "quilombola": {
+          "intersecao": 228,
+          "nao_avaliado": 17,
+          "sem_intersecao": 217320
+        },
+        "cnfp_b": {
+          "sem_intersecao": 217535,
+          "nao_avaliado": 17,
+          "intersecao": 13
+        },
+        "prodes_2019": {
+          "intersecao": 37425,
+          "nao_avaliado": 17,
+          "sem_intersecao": 180123
+        },
+        "prodes_2021": {
+          "intersecao": 30490,
+          "nao_avaliado": 17,
+          "sem_intersecao": 187058
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 209196,
+          "intersecao": 8352,
+          "nao_avaliado": 17
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 180123,
+        "sem_poligono_federal_conferencia_estadual": 34899,
+        "sobreposicao_parcial_revisao_humana": 2201,
+        "nao_avaliado": 17,
+        "asv_federal_publicada": 325
+      }
+    },
+    "PE": {
+      "uf": "PE",
+      "rows": 433105,
+      "invalid_car_geoms": 10,
+      "file": "uf=PE/data.parquet",
+      "bytes": 14210081,
+      "sha256": "189670a76a11bc24e3b4eedd10057b0172d0505c71341ce7ec2dc91fef35eba4",
+      "elapsed_seconds": 173.44,
+      "uf_bbox_epsg4674": [
+        -41.357,
+        -9.48034,
+        -34.78797,
+        -7.27193
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 2747,
+        "funai_ti": 80,
+        "icmbio_uc": 15,
+        "quilombola": 21,
+        "cnfp_b": 2,
+        "prodes_2019": 89745,
+        "sinaflor_asv": 26333,
+        "prodes_2021": 67939
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 432380,
+          "intersecao": 715,
+          "nao_avaliado": 10
+        },
+        "funai_ti": {
+          "sem_intersecao": 432173,
+          "intersecao": 922,
+          "nao_avaliado": 10
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 417433,
+          "intersecao": 15662,
+          "nao_avaliado": 10
+        },
+        "quilombola": {
+          "intersecao": 475,
+          "nao_avaliado": 10,
+          "sem_intersecao": 432620
+        },
+        "cnfp_b": {
+          "nao_avaliado": 10,
+          "intersecao": 1,
+          "sem_intersecao": 433094
+        },
+        "prodes_2019": {
+          "intersecao": 65016,
+          "nao_avaliado": 10,
+          "sem_intersecao": 368079
+        },
+        "prodes_2021": {
+          "intersecao": 53210,
+          "nao_avaliado": 10,
+          "sem_intersecao": 379885
+        },
+        "sinaflor_asv": {
+          "intersecao": 4232,
+          "nao_avaliado": 10,
+          "sem_intersecao": 428863
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 368079,
+        "sem_poligono_federal_conferencia_estadual": 63902,
+        "sobreposicao_parcial_revisao_humana": 1011,
+        "asv_federal_publicada": 103,
+        "nao_avaliado": 10
+      }
+    },
+    "PI": {
+      "uf": "PI",
+      "rows": 334270,
+      "invalid_car_geoms": 5,
+      "file": "uf=PI/data.parquet",
+      "bytes": 11598083,
+      "sha256": "c4d4151d677d57d1e2fbb3e6187ca9d44b6395a2d8c07f7c23960c8e2efc3a8c",
+      "elapsed_seconds": 134.84,
+      "uf_bbox_epsg4674": [
+        -46.00301,
+        -10.92987,
+        -40.37035,
+        -2.7515
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 2040,
+        "funai_ti": 19,
+        "icmbio_uc": 25,
+        "quilombola": 82,
+        "cnfp_b": 505,
+        "prodes_2019": 301630,
+        "sinaflor_asv": 54111,
+        "prodes_2021": 234531
+      },
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 637,
+          "nao_avaliado": 5,
+          "sem_intersecao": 333628
+        },
+        "funai_ti": {
+          "intersecao": 27,
+          "nao_avaliado": 5,
+          "sem_intersecao": 334238
+        },
+        "icmbio_uc": {
+          "intersecao": 25279,
+          "nao_avaliado": 5,
+          "sem_intersecao": 308986
+        },
+        "quilombola": {
+          "intersecao": 2193,
+          "nao_avaliado": 5,
+          "sem_intersecao": 332072
+        },
+        "cnfp_b": {
+          "sem_intersecao": 333706,
+          "intersecao": 559,
+          "nao_avaliado": 5
+        },
+        "prodes_2019": {
+          "sem_intersecao": 237154,
+          "intersecao": 97111,
+          "nao_avaliado": 5
+        },
+        "prodes_2021": {
+          "sem_intersecao": 252620,
+          "intersecao": 81645,
+          "nao_avaliado": 5
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 324914,
+          "intersecao": 9351,
+          "nao_avaliado": 5
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 237154,
+        "sem_poligono_federal_conferencia_estadual": 92007,
+        "sobreposicao_parcial_revisao_humana": 3998,
+        "asv_federal_publicada": 1106,
+        "nao_avaliado": 5
+      }
+    },
+    "PR": {
+      "uf": "PR",
+      "rows": 557695,
+      "invalid_car_geoms": 19,
+      "file": "uf=PR/data.parquet",
+      "bytes": 16371050,
+      "sha256": "40e6b5c602c3f7c6d413d7dd5b85e1b933feb840d7b8f5eee88e351cf345b6a0",
+      "elapsed_seconds": 109.37,
+      "uf_bbox_epsg4674": [
+        -54.61795,
+        -26.707,
+        -48.02527,
+        -22.51635
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 6060,
+        "funai_ti": 50,
+        "icmbio_uc": 252,
+        "quilombola": 34,
+        "cnfp_b": 21,
+        "prodes_2019": 25013,
+        "sinaflor_asv": 36590,
+        "prodes_2021": 15062
+      },
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 2272,
+          "nao_avaliado": 19,
+          "sem_intersecao": 555404
+        },
+        "funai_ti": {
+          "sem_intersecao": 557303,
+          "intersecao": 373,
+          "nao_avaliado": 19
+        },
+        "icmbio_uc": {
+          "intersecao": 5858,
+          "nao_avaliado": 19,
+          "sem_intersecao": 551818
+        },
+        "quilombola": {
+          "sem_intersecao": 557425,
+          "intersecao": 251,
+          "nao_avaliado": 19
+        },
+        "cnfp_b": {
+          "nao_avaliado": 19,
+          "intersecao": 26,
+          "sem_intersecao": 557650
+        },
+        "prodes_2019": {
+          "sem_intersecao": 535680,
+          "intersecao": 21996,
+          "nao_avaliado": 19
+        },
+        "prodes_2021": {
+          "intersecao": 14322,
+          "nao_avaliado": 19,
+          "sem_intersecao": 543354
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 532105,
+          "intersecao": 25571,
+          "nao_avaliado": 19
+        }
+      },
+      "asv_reconciliation_counts": {
+        "sem_poligono_federal_conferencia_estadual": 20182,
+        "sobreposicao_parcial_revisao_humana": 1719,
+        "asv_federal_publicada": 95,
+        "nao_avaliado": 19,
+        "nao_aplicavel": 535680
+      }
+    },
+    "RJ": {
+      "uf": "RJ",
+      "rows": 68699,
+      "invalid_car_geoms": 3,
+      "file": "uf=RJ/data.parquet",
+      "bytes": 2058881,
+      "sha256": "3f7c82e7dea06ef9bc2fdb5f3d33c9b868a202fbf7c65596752cc7df834d9b58",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 68491,
+          "intersecao": 205,
+          "nao_avaliado": 3
+        },
+        "funai_ti": {
+          "sem_intersecao": 68655,
+          "intersecao": 41,
+          "nao_avaliado": 3
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 63469,
+          "intersecao": 5227,
+          "nao_avaliado": 3
+        },
+        "quilombola": {
+          "sem_intersecao": 68544,
+          "intersecao": 152,
+          "nao_avaliado": 3
+        },
+        "cnfp_b": {
+          "sem_intersecao": 68696,
+          "nao_avaliado": 3
+        },
+        "prodes_2019": {
+          "sem_intersecao": 66778,
+          "intersecao": 1918,
+          "nao_avaliado": 3
+        },
+        "prodes_2021": {
+          "sem_intersecao": 67309,
+          "intersecao": 1387,
+          "nao_avaliado": 3
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 66640,
+          "intersecao": 2056,
+          "nao_avaliado": 3
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 66778,
+        "sem_poligono_federal_conferencia_estadual": 1767,
+        "sobreposicao_parcial_revisao_humana": 144,
+        "asv_federal_publicada": 7,
+        "nao_avaliado": 3
+      }
+    },
+    "RN": {
+      "uf": "RN",
+      "rows": 116731,
+      "invalid_car_geoms": 16,
+      "file": "uf=RN/data.parquet",
+      "bytes": 4011027,
+      "sha256": "2a27419e4dee18b929f8f9903f270e379ca469dc7e38c57abfb8c159e09cbc29",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 354,
+          "nao_avaliado": 16,
+          "sem_intersecao": 116361
+        },
+        "funai_ti": {
+          "nao_avaliado": 16,
+          "sem_intersecao": 116715
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 116656,
+          "nao_avaliado": 16,
+          "intersecao": 59
+        },
+        "quilombola": {
+          "sem_intersecao": 116231,
+          "nao_avaliado": 16,
+          "intersecao": 484
+        },
+        "cnfp_b": {
+          "nao_avaliado": 16,
+          "sem_intersecao": 116715
+        },
+        "prodes_2019": {
+          "intersecao": 26008,
+          "nao_avaliado": 16,
+          "sem_intersecao": 90707
+        },
+        "prodes_2021": {
+          "intersecao": 20332,
+          "nao_avaliado": 16,
+          "sem_intersecao": 96383
+        },
+        "sinaflor_asv": {
+          "intersecao": 6755,
+          "nao_avaliado": 16,
+          "sem_intersecao": 109960
+        }
+      },
+      "asv_reconciliation_counts": {
+        "sem_poligono_federal_conferencia_estadual": 22887,
+        "sobreposicao_parcial_revisao_humana": 2623,
+        "asv_federal_publicada": 498,
+        "nao_avaliado": 16,
+        "nao_aplicavel": 90707
+      }
+    },
+    "RO": {
+      "uf": "RO",
+      "rows": 193299,
+      "invalid_car_geoms": 1,
+      "file": "uf=RO/data.parquet",
+      "bytes": 7184474,
+      "sha256": "5477821fc65148b8667eb86d728bfcf40733a3e9a60c28959202fd20df99cff1",
+      "elapsed_seconds": 89.42,
+      "uf_bbox_epsg4674": [
+        -66.81024,
+        -13.67796,
+        -59.77438,
+        -7.95397
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 18796,
+        "funai_ti": 43,
+        "icmbio_uc": 66,
+        "quilombola": 6,
+        "cnfp_b": 15861,
+        "prodes_2019": 43207,
+        "sinaflor_asv": 2580,
+        "prodes_2021": 30489
+      },
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 14738,
+          "nao_avaliado": 1,
+          "sem_intersecao": 178560
+        },
+        "funai_ti": {
+          "sem_intersecao": 192079,
+          "intersecao": 1219,
+          "nao_avaliado": 1
+        },
+        "icmbio_uc": {
+          "intersecao": 1156,
+          "nao_avaliado": 1,
+          "sem_intersecao": 192142
+        },
+        "quilombola": {
+          "sem_intersecao": 193242,
+          "intersecao": 56,
+          "nao_avaliado": 1
+        },
+        "cnfp_b": {
+          "sem_intersecao": 129938,
+          "intersecao": 63360,
+          "nao_avaliado": 1
+        },
+        "prodes_2019": {
+          "sem_intersecao": 155702,
+          "intersecao": 37596,
+          "nao_avaliado": 1
+        },
+        "prodes_2021": {
+          "sem_intersecao": 167593,
+          "intersecao": 25705,
+          "nao_avaliado": 1
+        },
+        "sinaflor_asv": {
+          "intersecao": 2025,
+          "nao_avaliado": 1,
+          "sem_intersecao": 191273
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 155702,
+        "sem_poligono_federal_conferencia_estadual": 37155,
+        "sobreposicao_parcial_revisao_humana": 390,
+        "asv_federal_publicada": 51,
+        "nao_avaliado": 1
+      }
+    },
+    "RR": {
+      "uf": "RR",
+      "rows": 29972,
+      "invalid_car_geoms": 2,
+      "file": "uf=RR/data.parquet",
+      "bytes": 1256783,
+      "sha256": "f4e3708b6959d49b8a9398e3e579a5babe9dc70b99799b079d4d3147b0d2e15e",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 3231,
+          "nao_avaliado": 2,
+          "sem_intersecao": 26739
+        },
+        "funai_ti": {
+          "intersecao": 650,
+          "nao_avaliado": 2,
+          "sem_intersecao": 29320
+        },
+        "icmbio_uc": {
+          "intersecao": 523,
+          "nao_avaliado": 2,
+          "sem_intersecao": 29447
+        },
+        "quilombola": {
+          "sem_intersecao": 29970,
+          "nao_avaliado": 2
+        },
+        "cnfp_b": {
+          "sem_intersecao": 18876,
+          "intersecao": 11094,
+          "nao_avaliado": 2
+        },
+        "prodes_2019": {
+          "sem_intersecao": 18991,
+          "intersecao": 10979,
+          "nao_avaliado": 2
+        },
+        "prodes_2021": {
+          "sem_intersecao": 21795,
+          "intersecao": 8175,
+          "nao_avaliado": 2
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 27177,
+          "intersecao": 2793,
+          "nao_avaliado": 2
+        }
+      },
+      "asv_reconciliation_counts": {
+        "asv_federal_publicada": 321,
+        "sem_poligono_federal_conferencia_estadual": 9718,
+        "sobreposicao_parcial_revisao_humana": 940,
+        "nao_avaliado": 2,
+        "nao_aplicavel": 18991
+      }
+    },
+    "RS": {
+      "uf": "RS",
+      "rows": 672227,
+      "invalid_car_geoms": 7,
+      "file": "uf=RS/data.parquet",
+      "bytes": 22367230,
+      "sha256": "270ad2c8414fdf1eee3c010212906aeb12b695876d9b0ea3077e2d1daac2abea",
+      "elapsed_seconds": 335.41,
+      "uf_bbox_epsg4674": [
+        -57.60134,
+        -33.75084,
+        -49.68972,
+        -27.08303
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 1979,
+        "funai_ti": 36,
+        "icmbio_uc": 19,
+        "quilombola": 54,
+        "cnfp_b": 1,
+        "prodes_2019": 69016,
+        "sinaflor_asv": 54171,
+        "prodes_2021": 45139
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 671574,
+          "intersecao": 646,
+          "nao_avaliado": 7
+        },
+        "funai_ti": {
+          "sem_intersecao": 670840,
+          "intersecao": 1380,
+          "nao_avaliado": 7
+        },
+        "icmbio_uc": {
+          "intersecao": 1509,
+          "nao_avaliado": 7,
+          "sem_intersecao": 670711
+        },
+        "quilombola": {
+          "intersecao": 434,
+          "nao_avaliado": 7,
+          "sem_intersecao": 671786
+        },
+        "cnfp_b": {
+          "sem_intersecao": 672213,
+          "intersecao": 7,
+          "nao_avaliado": 7
+        },
+        "prodes_2019": {
+          "intersecao": 69783,
+          "nao_avaliado": 7,
+          "sem_intersecao": 602437
+        },
+        "prodes_2021": {
+          "sem_intersecao": 621508,
+          "intersecao": 50712,
+          "nao_avaliado": 7
+        },
+        "sinaflor_asv": {
+          "intersecao": 281775,
+          "nao_avaliado": 7,
+          "sem_intersecao": 390445
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 602437,
+        "asv_federal_publicada": 46496,
+        "sobreposicao_parcial_revisao_humana": 3487,
+        "sem_poligono_federal_conferencia_estadual": 19800,
+        "nao_avaliado": 7
+      }
+    },
+    "SC": {
+      "uf": "SC",
+      "rows": 430121,
+      "invalid_car_geoms": 14,
+      "file": "uf=SC/data.parquet",
+      "bytes": 12749989,
+      "sha256": "e85a327daa047a54aaf50ac53a6d3df483233f5a012e76b1be34b0447704c142",
+      "elapsed_seconds": 115.61,
+      "uf_bbox_epsg4674": [
+        -53.83712,
+        -29.32573,
+        -48.37635,
+        -25.95583
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 4604,
+        "funai_ti": 53,
+        "icmbio_uc": 33,
+        "quilombola": 17,
+        "cnfp_b": 7,
+        "prodes_2019": 33710,
+        "sinaflor_asv": 52179,
+        "prodes_2021": 19541
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 428905,
+          "intersecao": 1202,
+          "nao_avaliado": 14
+        },
+        "funai_ti": {
+          "intersecao": 1519,
+          "nao_avaliado": 14,
+          "sem_intersecao": 428588
+        },
+        "icmbio_uc": {
+          "intersecao": 2371,
+          "nao_avaliado": 14,
+          "sem_intersecao": 427736
+        },
+        "quilombola": {
+          "sem_intersecao": 429945,
+          "nao_avaliado": 14,
+          "intersecao": 162
+        },
+        "cnfp_b": {
+          "sem_intersecao": 430017,
+          "nao_avaliado": 14,
+          "intersecao": 90
+        },
+        "prodes_2019": {
+          "intersecao": 23920,
+          "nao_avaliado": 14,
+          "sem_intersecao": 406187
+        },
+        "prodes_2021": {
+          "intersecao": 13588,
+          "nao_avaliado": 14,
+          "sem_intersecao": 416519
+        },
+        "sinaflor_asv": {
+          "intersecao": 14599,
+          "nao_avaliado": 14,
+          "sem_intersecao": 415508
+        }
+      },
+      "asv_reconciliation_counts": {
+        "sem_poligono_federal_conferencia_estadual": 22727,
+        "sobreposicao_parcial_revisao_humana": 1002,
+        "asv_federal_publicada": 191,
+        "nao_avaliado": 14,
+        "nao_aplicavel": 406187
+      }
+    },
+    "SE": {
+      "uf": "SE",
+      "rows": 123117,
+      "invalid_car_geoms": 2,
+      "file": "uf=SE/data.parquet",
+      "bytes": 3774398,
+      "sha256": "aa5be9e3f4d3fed2488aff6bc51f38a7002c29548aebb61dfb611137e0b9ce19",
+      "elapsed_seconds": 0.0,
+      "theme_counts": {
+        "ibama": {
+          "intersecao": 1285,
+          "nao_avaliado": 2,
+          "sem_intersecao": 121830
+        },
+        "funai_ti": {
+          "nao_avaliado": 2,
+          "intersecao": 4,
+          "sem_intersecao": 123111
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 122791,
+          "intersecao": 324,
+          "nao_avaliado": 2
+        },
+        "quilombola": {
+          "sem_intersecao": 121745,
+          "intersecao": 1370,
+          "nao_avaliado": 2
+        },
+        "cnfp_b": {
+          "nao_avaliado": 2,
+          "sem_intersecao": 123115
+        },
+        "prodes_2019": {
+          "sem_intersecao": 113828,
+          "intersecao": 9287,
+          "nao_avaliado": 2
+        },
+        "prodes_2021": {
+          "sem_intersecao": 116991,
+          "intersecao": 6124,
+          "nao_avaliado": 2
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 116440,
+          "intersecao": 6675,
+          "nao_avaliado": 2
+        }
+      },
+      "asv_reconciliation_counts": {
+        "sem_poligono_federal_conferencia_estadual": 8695,
+        "sobreposicao_parcial_revisao_humana": 334,
+        "asv_federal_publicada": 258,
+        "nao_avaliado": 2,
+        "nao_aplicavel": 113828
+      }
+    },
+    "SP": {
+      "uf": "SP",
+      "rows": 468571,
+      "invalid_car_geoms": 19,
+      "file": "uf=SP/data.parquet",
+      "bytes": 13421621,
+      "sha256": "13533fcdc0a54cd24a1c84e1c6c287f5a867eb0b0a606cc739c60ec6181ecf4d",
+      "elapsed_seconds": 131.74,
+      "uf_bbox_epsg4674": [
+        -53.10051,
+        -25.25072,
+        -44.16624,
+        -19.3027
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 2894,
+        "funai_ti": 56,
+        "icmbio_uc": 293,
+        "quilombola": 59,
+        "cnfp_b": 20,
+        "prodes_2019": 23937,
+        "sinaflor_asv": 82154,
+        "prodes_2021": 14135
+      },
+      "theme_counts": {
+        "ibama": {
+          "nao_avaliado": 19,
+          "intersecao": 223,
+          "sem_intersecao": 468329
+        },
+        "funai_ti": {
+          "nao_avaliado": 19,
+          "intersecao": 394,
+          "sem_intersecao": 468158
+        },
+        "icmbio_uc": {
+          "nao_avaliado": 19,
+          "intersecao": 15421,
+          "sem_intersecao": 453131
+        },
+        "quilombola": {
+          "sem_intersecao": 468284,
+          "nao_avaliado": 19,
+          "intersecao": 268
+        },
+        "cnfp_b": {
+          "nao_avaliado": 19,
+          "sem_intersecao": 468552
+        },
+        "prodes_2019": {
+          "intersecao": 6681,
+          "nao_avaliado": 19,
+          "sem_intersecao": 461871
+        },
+        "prodes_2021": {
+          "sem_intersecao": 464950,
+          "intersecao": 3602,
+          "nao_avaliado": 19
+        },
+        "sinaflor_asv": {
+          "intersecao": 15132,
+          "nao_avaliado": 19,
+          "sem_intersecao": 453420
+        }
+      },
+      "asv_reconciliation_counts": {
+        "sem_poligono_federal_conferencia_estadual": 6015,
+        "asv_federal_publicada": 34,
+        "sobreposicao_parcial_revisao_humana": 632,
+        "nao_avaliado": 19,
+        "nao_aplicavel": 461871
+      }
+    },
+    "TO": {
+      "uf": "TO",
+      "rows": 110331,
+      "invalid_car_geoms": 28,
+      "file": "uf=TO/data.parquet",
+      "bytes": 4522744,
+      "sha256": "1458489fd7fa9228f40312283a56a85768995d6c689031bdeb2d710f61ec7578",
+      "elapsed_seconds": 100.54,
+      "uf_bbox_epsg4674": [
+        -50.70122,
+        -13.46668,
+        -45.69939,
+        -5.17372
+      ],
+      "source_polygons_in_uf_bbox": {
+        "ibama": 6376,
+        "funai_ti": 40,
+        "icmbio_uc": 17,
+        "quilombola": 8,
+        "cnfp_b": 10461,
+        "prodes_2019": 156660,
+        "sinaflor_asv": 63823,
+        "prodes_2021": 118103
+      },
+      "theme_counts": {
+        "ibama": {
+          "sem_intersecao": 107763,
+          "intersecao": 2540,
+          "nao_avaliado": 28
+        },
+        "funai_ti": {
+          "sem_intersecao": 110155,
+          "intersecao": 148,
+          "nao_avaliado": 28
+        },
+        "icmbio_uc": {
+          "sem_intersecao": 109583,
+          "intersecao": 720,
+          "nao_avaliado": 28
+        },
+        "quilombola": {
+          "nao_avaliado": 28,
+          "intersecao": 509,
+          "sem_intersecao": 109794
+        },
+        "cnfp_b": {
+          "sem_intersecao": 95756,
+          "intersecao": 14547,
+          "nao_avaliado": 28
+        },
+        "prodes_2019": {
+          "sem_intersecao": 64225,
+          "intersecao": 46078,
+          "nao_avaliado": 28
+        },
+        "prodes_2021": {
+          "sem_intersecao": 71067,
+          "intersecao": 39236,
+          "nao_avaliado": 28
+        },
+        "sinaflor_asv": {
+          "sem_intersecao": 94346,
+          "intersecao": 15957,
+          "nao_avaliado": 28
+        }
+      },
+      "asv_reconciliation_counts": {
+        "nao_aplicavel": 64225,
+        "sem_poligono_federal_conferencia_estadual": 33299,
+        "sobreposicao_parcial_revisao_humana": 9771,
+        "asv_federal_publicada": 3008,
+        "nao_avaliado": 28
+      }
+    }
+  }
+}
