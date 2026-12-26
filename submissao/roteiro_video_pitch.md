@@ -1,89 +1,86 @@
-# Roteiro Final — Vídeo 1: Pitch Executivo Desduplicado (`CAR-ZeroLoad`)
+# Roteiro Final v2 — Vídeo 1: Pitch Executivo Desduplicado (`CAR-ZeroLoad C1 v2`)
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · Desafio 3 (Ampliando o acesso aos dados do CAR)
-- **Marca única:** **CAR-ZeroLoad** · **Demo ao vivo:** `https://proposal.contardi.dev/`
-- **Formato entregue:** `1920×1080` · 30 fps · H.264 (`+faststart`) · AAC estéreo · Narração `pt-BR-AntonioNeural` (`rate=+17%`) + legendas técnicas sincronizadas
-- **Duração final verificada:** **`2m36,7s` (`156,72s` · `4.701 frames`)** — estritamente `< 170s` (**23,3s de folga** abaixo do teto de `3:00` do Edital nº 299/2026)
-- **Tamanho / SHA-256:** **`14,18 MB`** (`14.870.828 bytes`) · `cf8ba1099f914ec49988952ec42b0fbad3b261aa856dce9604c61ba9bbdd7fa4`
-- **Complementaridade 100% (ZERO repetição com o Vídeo 2):** este vídeo é um **Pitch Executivo + Arquitetura + Impacto + Negócio** puro em **6 cenas editoriais/SVG**, com **0 segundos de repetição** das capturas de tela ao vivo do Vídeo 2 (`CAR-ZeroLoad_Prototipo_Final_3min.mp4`), encerrando com ponte direta para a demonstração prática.
-- **Regra editorial:** 100% verdade verificável no código e em `data/benchmarks/benchmark_results.json` (rodada final de 20/12/2026 15:22 UTC). Reconhece com precisão o que `consulta.car.gov.br` (`dsp-*`) já entrega e evita qualquer exagero sem lastro.
+- **Marca única:** **CAR-ZeroLoad C1 v2** *(+ Camada 7 `OpenASV-SINAFLOR` + Prova UN DPGA Colômbia)* · **Demo ao vivo:** `https://proposal.contardi.dev/`
+- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`+faststart`) · AAC estéreo · Narração natural em PT-BR + legendas técnicas sincronizadas *(com stems sem voz em `video/stems/` para eventual gravação em voz humana — Cláusula 13.1)*
+- **Duração alvo:** **`2m25s–2m35s` (`~152s` · ~365 palavras faladas)** — **~28 segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital nº 299/2026
+- **Complementaridade 100% (ZERO repetição com o Vídeo 2):** Pitch Executivo + Arquitetura + Regulação + Impacto + UN DPGA + Negócio em **6 cenas editoriais/SVG puras**, com **0 segundos de repetição** das capturas de tela ao vivo do Vídeo 2 (`roteiro_video_prototipo.md`), encerrando com ponte direta para a demonstração prática.
+- **Blindagem contra os 3 Juízes:** 100% números verificados (`manifest_v2.json`, `demo_results.json`, `benchmark_results.json`), regulação 2026/2027 atualizada (**CMN 5.193/2024**, **CMN 5.267/2025**, **CMN 5.303/2026**, **EUDR Reg. UE 2025/2650**), vocabulário estritamente neutro *Do No Harm* (zero rótulo acusatório), complementaridade explícita ao **Agro Brasil + Sustentável (MAPA/Serpro)** e licença **`GPL-3.0-or-later`** sem contradição com a Cláusula 13.2.
 
 ---
 
-## Mapa de Cenas e Cronometragem (Final Medida)
+## Mapa de Cenas e Cronometragem Alvo (`C1 v2`)
 
 | Cena ID | Janela | Duração | Tipo Visual | Objetivo Estratégico |
 |---|---|---:|---|---|
-| `P01_gancho` | `0:00–0:20` | `19,53s` | Motion Editorial Escuro (`#0D1B16`) | Escala real: `8.453.552` imóveis · `27` UFs · `840,6M ha` · `6,27M` na fila (`7,9 anos`) |
-| `P02_dor_real` | `0:20–0:39` | `19,43s` | Comparativo Editorial (`#F6F8F5`) | Honestidade sobre `consulta.car.gov.br` (`dsp-*`) vs. **abismo do tudo-ou-nada** |
-| `P03_slide_hoje` | `0:39–0:56` | `17,06s` | **Slide A SVG Full-Screen** | Fluxo atual sem exageros: WMS 1-a-1 (WAF/CAPTCHA) vs. `.gpkg/.csv` monolítico no S3 + GeoServer WFS + filtro na ponta |
-| `P04_slide_arquitetura` | `0:56–1:33` | `37,17s` | **Slide B SVG Full-Screen (4 Camadas)** | SeaweedFS S3 (`3,40 GiB`) · GeoParquet 1.1 (`PyQGIS/GDAL · EPSG:4674`) · HTTP Range `206` (`3,31%` lido · AP `6,76 MB → 13,2 KB`) · DuckDB Pool + Cache LRU (`36,58 ms` / `0,72 ms/req`) + OGC + Piloto MT |
-| `P05_impacto_ecossistema` | `1:33–2:05` | `31,31s` | **Slide Visual — Impacto nos 3 Públicos** | 3 cards editoriais + fluxos de valor: Governo (`9.943` imóveis MT · IBAMA `989`, FUNAI `29`, ICMBio `72`), Pesquisa & GIS (`5.571` IBGE offline + SQL), Bancos & Cadeias (`0 CPF` · `374,27 ms` · HMAC · CMN 5.081 / EUDR) |
-| `P06_tco_escala_cta` | `2:05–2:37` | `31,51s` | Motion Editorial Escuro (`#0D1B16`) | `GPL-3.0`, TCO Ano 1 ref. `R$ 49,5 mil`, modelo gratuito + SLA/conectores, roteiro Fase 2 (`12 semanas`), CTA `proposal.contardi.dev` e ponte para o Vídeo do Protótipo |
-| **TOTAL** | **`0:00–2:37`** | **`156,72s`** | **0% sobreposição c/ Vídeo 2** | **Folga de `23,3s` abaixo do limite de `3:00` (`180s`)** |
+| `P01_gancho_d20_d21` | `0:00–0:24` | `24s` | Motion Editorial Escuro (`#0D1B16`) | **Gancho explosivo:** Demoday `10/06/2027` → **D-20 EUDR PME (`30/06/2027`)** + **D-21 CMN 5.303 (`01/07/2027`)** sobre `8,45M` imóveis (`6,27M` na fila) |
+| `P02_slide_hoje` | `0:24–0:49` | `25s` | **Slide A SVG Full-Screen (`Hoje`)** | Honestidade sobre `consulta.car.gov.br` (`dsp-*`) vs. abismo tudo-ou-nada (WAF/CAPTCHA, `.gpkg` monolítico, 6 órgãos isolados, nuvens que exigem upload de carteira/CPF) |
+| `P03_slide_arquitetura_zeroload` | `0:49–1:19` | `30s` | **Slide B SVG Full-Screen (`4 Camadas + Zero-Data-Egress`)** | SeaweedFS S3 (`3,40 GiB`) · GeoParquet 1.1 (`PyQGIS/GDAL`) · HTTP `206` (`3,31%` lido · AP `6,76 MB → 13,2 KB`) · DuckDB Pool (`36,58 ms`) + **CLI `zeroload_local` (`0 bytes` de carteira e `0 CPFs` na rede)** |
+| `P04_sete_camadas_e_bonus` | `1:19–1:47` | `28s` | **Slide C Editorial (`27/27 UFs × 7/7 Camadas + AB+S`)** | Sidecar `assessment_v2` (`266,41 MiB`, `< 37 ms`): 7 camadas federais com SHA-256 + **Camada 7 `OpenASV-SINAFLOR`** neutra (`127,5 mil` com ASV federal publicada) + *border-sliver* + **Modo Bônus Verde (`≤ 4 MF` → Serpro AB+S)** |
+| `P05_dpg_global_colombia` | `1:47–2:09` | `22s` | **Slide D Editorial (`Prova UN DPGA · Colômbia`)** | 9 indicadores UN DPGA + **9.260 UAFs (ANT · 24,08M ha)** × **1.941 RUNAP** × **989 Resguardos** em `52,54 MiB` (`CC BY-SA 4.0`) cruzados em **`4,15 s`** (`75,7 ms`/parcela · `518` slivers salvos · **0 linhas de código alteradas**) |
+| `P06_negocio_tco_cta` | `2:09–2:32` | `23s` | Motion Editorial Escuro (`#0D1B16`) | `GPL-3.0-or-later`, TCO piloto governo `R$ 49,5 mil`, modelo Red Hat (PIX `R$ 149–199` + Cooperativas `R$ 1,5k–6k/mês`, breakeven `14` clientes, margem op. `55–65%`), Fase 2 (`90 dias`), `proposal.contardi.dev` + ponte para o Vídeo 2 |
+| **TOTAL** | **`0:00–2:32`** | **`152s`** | **0% repetição c/ Vídeo 2** | **~28s de folga abaixo do teto de `3:00` (`180s`)** |
 
 ---
 
 ## Roteiro Detalhado por Cena (`spoken_text` + `caption_text`)
 
-### `P01_gancho` (`0:00–0:20` · `19,53s`)
-- **Direção visual (Remotion — `#0D1B16`):** Abertura tipográfica de alto contraste com 4 cards animados: **`8.453.552`** imóveis rurais reais (27 UFs · `3,40 GiB` ZSTD), **`840,6M ha`**, **`6,27M`** cadastros na fila (média `7,9 anos` / `7,89 anos`) e **`CAR-ZeroLoad`** (`GPL-3.0 · Desafio 3`).
+### `P01_gancho_d20_d21` (`0:00–0:24` · `24s`)
+- **Direção visual (Remotion — `#0D1B16`):** Linha do tempo animada de alto contraste destacando a convergência regulatória pós-Demoday: **`10/06/2027` Demoday InovaCAR** → **`+20 dias (30/06/2027)` EUDR Micro/Pequenos (TRACES NT)** → **`+21 dias (01/07/2027)` CMN 5.303/2026 (`> 4–15 MF`)**, ladeada pelos KPIs reais: **`8.453.552` imóveis · `27` UFs · `840,6M ha` · `6,27M` na fila (`7,89 anos`)**. Selo de entrada: **`CAR-ZeroLoad C1 v2 · Desafio 3`**.
 - **`spoken_text`:**
-  > O CAR reúne oito milhões, quatrocentos e cinquenta e três mil imóveis reais nos vinte e sete estados — oitocentos e quarenta vírgula seis milhões de hectares e seis vírgula vinte e sete milhões na fila, com média de sete vírgula nove anos. Para o Desafio Três do Inova CAR, criamos o CAR Zero Load: consulta seletiva, aberta e em milissegundos.
+  > Vinte dias após o Demoday de junho de dois mil e vinte e sete entra em vigor a E-U-D-R para pequenos exportadores. Um dia depois, em primeiro de julho, dispara a trava PRODES da C-M-N cinco mil trezentos e três para médias propriedades — num país com oito vírgula quarenta e cinco milhões de imóveis no CAR e seis vírgula vinte e sete milhões ainda na fila. Para o Desafio Três, criamos o CAR Zero Load C-Um v-dois.
 - **`caption_text`:**
-  > O CAR reúne 8.453.552 imóveis reais nas 27 UFs — 840,6M ha e 6,27M na fila (média de 7,9 anos). Para o Desafio 3 do InovaCAR, criamos o CAR-ZeroLoad: consulta seletiva, aberta e em milissegundos.
+  > Demoday 10/06/2027 → D-20 EUDR PME (30/06/2027 · Reg. UE 2025/2650) + D-21 CMN 5.303/2026 (> 4–15 MF · 01/07/2027). 8.453.552 imóveis no CAR (27 UFs · 6,27M na fila). Apresentamos o CAR-ZeroLoad C1 v2.
 
 ---
 
-### `P02_dor_real` (`0:20–0:39` · `19,43s`)
-- **Direção visual (Remotion — `#F6F8F5`):** Comparativo editorial em 3 colunas: `O que já funciona hoje` (`consulta.car.gov.br` / `dsp-*`: mapa amarelo WMS 1-a-1 + pacotes estaduais no SeaweedFS S3), `O abismo do tudo-ou-nada` (WAF/CAPTCHA na automação, download integral da UF, sem lote `0 CPF`, sem GeoParquet/OGC) e `Ponte CAR-ZeroLoad` (read-only sobre o SeaweedFS S3 oficial).
+### `P02_slide_hoje` (`0:24–0:49` · `25s`)
+- **Direção visual (Slide A SVG Full-Screen — `Hoje · O Abismo do Tudo-ou-Nada`):** 4 blocos vetoriais limpos: (01) `O que o DSP já resolve` (`consulta.car.gov.br`: mapa WMS 1-a-1 + pacotes estaduais em `SeaweedFS S3`); (02) `Barreira programática` (WAF/CAPTCHA na automação + download monolítico de pacotes estaduais inteiros); (03) `6 órgãos desconectados` (IBAMA, FUNAI, ICMBio, INCRA, SFB, INPE PRODES e SINAFLOR fora do CAR); (04) `Dilema de sigilo` (plataformas fechadas que cobram ticket enterprise e exigem upload da carteira e CPFs para nuvens de terceiros).
 - **`spoken_text`:**
-  > O portal oficial e a base aberta Dê Ésse Pê já resolvem a consulta humana um a um no mapa amarelo e publicam pacotes estaduais no Seaweed Ésse Três. O problema é o abismo do tudo ou nada: quem precisa de recortes filtrados, análise em lote, Quê Gis e Ó Gê Cê ou acesso programático ainda enfrenta bloqueio contra robôs ou precisa baixar o estado inteiro.
+  > O portal oficial e o Dê Ésse Pê já resolvem a consulta individual no mapa e publicam pacotes estaduais no Seaweed Ésse Três. Mas persiste o abismo do tudo ou nada: quem precisa de recortes filtrados, geometrias TRACES N-T ou triagem de carteiras enfrenta bloqueios contra robôs, baixa estados inteiros, cruza seis órgãos na mão — ou precisa subir carteira e CPF para nuvens proprietárias caras, deixando de fora mais de mil e oitocentas cooperativas brasileiras.
 - **`caption_text`:**
-  > O consulta.car.gov.br (dsp-*) já resolve a consulta humana 1-a-1 no mapa amarelo WMS e publica pacotes estaduais no SeaweedFS S3. Mas cria o abismo do tudo-ou-nada: recortes filtrados, análise em lote, QGIS/OGC e acesso programático esbarram em WAF/CAPTCHA ou no download integral da UF.
+  > Slide A — Hoje: consulta.car.gov.br (dsp-*) resolve 1-a-1 WMS e pacotes S3, mas cria o abismo do tudo-ou-nada: WAF/CAPTCHA, downloads monolíticos, 6 bases federais isoladas e soluções enterprise que exigem upload de carteira/CPF — excluindo > 1.800 cooperativas.
 
 ---
 
-### `P03_slide_hoje` (`0:39–0:56` · `17,06s`)
-- **Direção visual (Slide A SVG Full-Screen — `Hoje · O Gargalo Real`):** 4 diagramas vetoriais limpos sem exageros: (01) `WMS 1-a-1 vs. Lote` (`WAF/CAPTCHA`), (02) `Pacote Estadual S3` (`.gpkg/.csv` monolítico + `GeoServer WFS`), (03) `Filtro na Ponta` (download integral da UF → `> 99%` descartado localmente; exemplo AP `6,76 MB` para 41 imóveis), (04) `Tudo-ou-Nada` (sem pré-filtragem, sem lote `0 CPF`, sem GeoParquet/OGC).
+### `P03_slide_arquitetura_zeroload` (`0:49–1:19` · `30s`)
+- **Direção visual (Slide B SVG Full-Screen — `Arquitetura C1 v2 · 4 Camadas + Zero-Data-Egress`):** 4 camadas vetoriais sobre o `SeaweedFS S3` oficial (`read-only`): (01) **27 UFs em `3,40 GiB` ZSTD** (`GeoParquet 1.1` validado em `PyQGIS 4.4.1 / GDAL 3.13.3 · EPSG:4674`); (02) **HTTP `206` Range GETs + BBOX** (`SeaweedFS 4.58` real: `18` GETs `206`, só **`3,31%`** lido; Serra do Navio/AP: **`6,76 MB → 13,2 KB`**, `-99,8%`); (03) **DuckDB Pool + Cache LRU + OGC `/ogc` + NLP Offline** (`36,58 ms` em 40 consultas; `5.571` municípios IBGE com `0` LLM); (04) **Moat `Zero-Data-Egress` (`zeroload_local`)**: fluxo invertido via HTTP `206` rodando localmente com `--mte-csv` (**`0 bytes` de carteira e `0 CPFs` transmitidos pela rede** — LGPD + LC 105/2001).
 - **`spoken_text`:**
-  > Hoje o fluxo oscila entre dois extremos. No portal um a um, proteções contra automação travam rotinas técnicas e carteiras. Nos pacotes estaduais monolíticos no Ésse Três e no Géo Sérver, extrair um único município ou lote obriga transferir e filtrar milhões de registros excedentes.
+  > O CAR Zero Load acopla em quatro camadas, somente leitura, sobre o próprio Seaweed Ésse Três oficial. Vinte e sete partições Geo Parquê um ponto um em três vírgula quatro gigabytes, lendo apenas três vírgula trinta e um por cento do objeto via HTTP duzentos e seis — reduzindo o recorte de Serra do Navio de seis vírgula setenta e seis megabytes para treze vírgula dois kilobytes — e respondendo quarenta consultas em trinta e seis vírgula seis milissegundos. E no modo Zero Data Egress, bancos e cooperativas cruzam carteiras e Lista Suja do M-T-E na própria máquina: zero bytes de carteira e zero CPFs enviados pela rede.
 - **`caption_text`:**
-  > Slide A — Hoje · O Gargalo Real: dois extremos sem meio-termo. Na consulta web 1-a-1 WMS, barreiras WAF/CAPTCHA travam automação e carteiras. Nos pacotes estaduais monolíticos (.gpkg/.csv) no S3 e no GeoServer WFS, transfere-se e filtra-se milhões de registros excedentes.
+  > Slide B — 4 Camadas + Zero-Data-Egress (read-only no SeaweedFS S3): GeoParquet 1.1 (3,40 GiB · PyQGIS/GDAL) · HTTP 206 Range (3,31% lido · AP 6,76 MB → 13,2 KB) · DuckDB Pool (36,58 ms / 40 cons.) · CLI zeroload_local: 0 bytes de carteira e 0 CPFs na rede (LGPD + LC 105/2001).
 
 ---
 
-### `P04_slide_arquitetura` (`0:56–1:33` · `37,17s`)
-- **Direção visual (Slide B SVG Full-Screen — `Nossa Arquitetura · 4 Camadas sobre o SeaweedFS S3 Oficial`):** 4 diagramas vetoriais grandes: (01) `SeaweedFS S3` (`27 UFs · 3,40 GiB ZSTD`, read-only), (02) `GeoParquet 1.1` (`PyQGIS/GDAL · EPSG:4674`, leitura colunar), (03) `HTTP Range 206 + BBOX` (`SeaweedFS 4.58 real: 18 GETs 206 · só 3,31% lido` · `Serra do Navio/AP: 6,76 MB → 13,2 KB`), (04) `DuckDB Pool + Cache LRU` (`36,58 ms` em 40 consultas · `0,72 ms/req` + `/ogc` + Piloto MT). Rodapé sincronizado com a rodada final de 20/12 (`MG 104,53 ms · MT 38,75 ms · Lote 374,27 ms · 40 cons.: 1.035,54 ms → 36,58 ms`).
+### `P04_sete_camadas_e_bonus` (`1:19–1:47` · `28s`)
+- **Direção visual (Slide C Editorial — `27/27 UFs × 7/7 Camadas Federais + Modo Bônus Verde`):** Painel com os números reais do sidecar `assessment_v2` (**`266,41 MiB` ZSTD · `EPSG:6933` · `< 37 ms` em DuckDB**): IBAMA Embargos (`97.629`), FUNAI TI (`19.867`), ICMBio UC (`187.845`), INCRA Quilombolas (`19.979`), SFB CNFP-B (`282.188`), INPE PRODES 6 biomas (`1,24M` ≥ 2019 · `972,8k` ≥ 2021) + **Camada 7 `OpenASV-SINAFLOR`** (`1,19M` interseções → **`127.504` imóveis com `asv_federal_publicada`**, postura neutra *Do No Harm*). Selos de motor `Rule-as-Code` YAML + SHA-256: **CMN 5.193 · CMN 5.267 (`>300 ha`) · CMN 5.303 · EUDR TRACES NT · Filtro *Sliver* (`< 0,5 ha` e `< 1%`) · Modo Bônus Verde (`≤ 4 MF`, Triagem Nível 1 → Agro Brasil + Sustentável / Serpro)**.
 - **`spoken_text`:**
-  > O CAR Zero Load acopla em quatro camadas, somente leitura, sobre o Seaweed Ésse Três oficial. Um: vinte e sete partições estaduais em três vírgula quatro gigabytes. Dois: Geo Parquê um ponto um colunar em SIRGAS dois mil, validado no Pi Quê Gis e Gê Dal. Três: HTTP Range duzentos e seis com índice espacial, lendo só três vírgula trinta e um por cento no Seaweed real — em Serra do Navio, o CSV caiu de seis vírgula setenta e seis megabytes para treze vírgula dois kilobytes. Quatro: pool Dâck Dê Bê com cache respondendo quarenta consultas em trinta e seis vírgula cinquenta e oito milissegundos, mais Ó Gê Cê e piloto ambiental.
+  > Além do cadastro, já pré-cruzamos todos os oito vírgula quarenta e cinco milhões de imóveis contra sete camadas federais oficiais em duzentos e sessenta e seis megabytes, consultáveis em menos de trinta e sete milissegundos: IBAMA, FUNAI, ICMBio, Quilombolas, Florestas Tipo B, PRODES dos seis biomas e a Camada Sete Open A-S-V SINAFLOR — que já identifica de forma neutra cento e vinte e sete vírgula cinco mil imóveis com autorização federal publicada, sem rótulos acusatórios. Nosso motor em YAML separa erros de borda para proteger a agricultura familiar e alimenta o Agro Brasil Mais Sustentável do Serpro como triagem nível um.
 - **`caption_text`:**
-  > Slide B — Arquitetura 4 Camadas (read-only no SeaweedFS S3): 1) 27 UFs em 3,40 GiB ZSTD; 2) GeoParquet 1.1 (PyQGIS/GDAL · EPSG:4674); 3) HTTP Range 206 + BBOX (3,31% lido em SeaweedFS 4.58 real · Serra do Navio/AP: 6,76 MB → 13,2 KB); 4) DuckDB Pool + Cache LRU (36,58 ms em 40 consultas · 0,72 ms/req) + OGC (/ogc) + Piloto IBAMA/FUNAI/ICMBio.
+  > Sidecar Nacional assessment_v2 (27/27 UFs · 266,41 MiB · < 37 ms · EPSG:6933): 7/7 camadas federais + OpenASV-SINAFLOR neutra (127.504 com asv_federal_publicada). Rule-as-Code YAML (CMN 5.193/5.267/5.303 + TRACES NT) + Sliver (< 0,5 ha e < 1%) + Bônus Verde Nível 1 → Serpro AB+S.
 
 ---
 
-### `P05_impacto_ecossistema` (`1:33–2:05` · `31,31s`)
-- **Direção visual (Remotion — Slide Visual dos 3 Públicos, 0 clipes repetidos):** 3 cards editoriais com glifos SVG, KPIs verificados, selos de prova e micro-fluxos de valor:
-  1. **Governo (MGI / SFB / OEMAs):** `9.943 imóveis` (Piloto MT `EPSG:6933` · IBAMA `989`, FUNAI `29`, ICMBio `72`), menos egress no S3 (`3,31%`), painel Gargalos nas 27 UFs (`6,27M` na fila · `7,89 anos`).
-  2. **Pesquisa & GIS:** `5.571 IBGE` (NLP determinístico offline · `0 LLM`), GeoParquet 1.1 validado em `PyQGIS 4.4.1 / GDAL 3.13.3` (`EPSG:4674`), SQL auditável, MG `104,53 ms` / MT `38,75 ms`.
-  3. **Bancos, Cooperativas & Cadeias:** `0 CPF · 374,27 ms` (lote 50 imóveis / 3 UFs), `GeoID` geométrico auxiliar, log LGPD v2 com `HMAC-SHA256`, base pronta para conectores `CMN 5.081` e `EUDR`.
+### `P05_dpg_global_colombia` (`1:47–2:09` · `22s`)
+- **Direção visual (Slide D Editorial — `Prova Real UN DPGA · Colômbia · 0 Linhas Alteradas`):** Mapa estilizado Brasil → Colômbia + selo **9 Indicadores UN DPGA** + cards reais verificados (`data/dpg_international/demo_results.json`): **`9.260` Unidades Agrícolas Familiares (ANT · 24,08M ha · 25 deptos.)** × **`1.941` RUNAP (PNN)** × **`989` Resguardos Indígenas (ANT)** em **`52,54 MiB` (`CC BY-SA 4.0`)** cruzados em **`4,15 segundos`** (`75,7 ms`/parcela em Leticia) → **`6.551` elegíveis**, **`518` slivers salvos** de bloqueio injusto, **`2.191` impedimentos materiais** — badge gigante: **`0 linhas de código alteradas no motor`**.
 - **`spoken_text`:**
-  > O impacto atinge três públicos com provas medidas. Governo: menos carga no Ésse Três, painel de gargalos nas vinte e sete UFs e piloto ambiental em Mato Grosso cruzando nove mil novecentos e quarenta e três imóveis com IBAMA, FUNAI e ICMBio. Pesquisa e GIS: Geo Parquê pronto para Quê Gis e busca offline nos cinco mil quinhentos e setenta e um municípios do IBGE com Ésse Quê Éle auditável. Bancos e cadeias: pré-triagem em lote com zero CPF, auditoria H-MAC e base pronta para C M N cinco mil e oitenta e um e E-U-D-R.
+  > E provamos que o CAR Zero Load é um Bem Público Digital global nos nove indicadores da U-N D-P-G-A. Sem alterar uma única linha de código do motor, carregamos cinquenta e dois megabytes de dados públicos oficiais da Colômbia: nove mil duzentas e sessenta unidades agrícolas familiares cruzadas contra parques nacionais e resguardos indígenas em quatro vírgula quinze segundos — salvando quinhentas e dezoito propriedades familiares de bloqueios indevidos por ruído de borda.
 - **`caption_text`:**
-  > Impacto nos 3 públicos: Governo (MGI/SFB/OEMAs) — menos egress S3, Gargalos 27 UFs e Piloto MT (9.943 imóveis × IBAMA 989, FUNAI 29, ICMBio 72 · EPSG:6933). Pesquisa & GIS — GeoParquet 1.1 (PyQGIS/GDAL), NLP offline (5.571 municípios IBGE) + SQL auditável. Bancos & Cadeias — pré-triagem em lote (0 CPF), log LGPD v2 (HMAC-SHA256) e base CMN 5.081 / EUDR.
+  > Prova Real UN DPGA (9 indicadores · 0 linhas alteradas no motor): Colômbia (CC BY-SA 4.0 · 52,54 MiB) — 9.260 UAFs (ANT · 24,08M ha) × 1.941 RUNAP (PNN) × 989 Resguardos (ANT) em 4,15 s (75,7 ms/parcela em Leticia) · 6.551 elegíveis · 518 slivers salvos.
 
 ---
 
-### `P06_tco_escala_cta` (`2:05–2:37` · `31,51s`)
-- **Direção visual (Remotion — `#0D1B16`):** 3 cards executivos (`GPL-3.0 · R$ 49,5 mil` Ano 1 ref. / `R$ 37,8 mil` recorrente, `Núcleo Gratuito + SLA` corporativo, `34 Testes · 36,58 ms`) + trilha horizontal do **Roteiro de 12 Semanas na Fase 2** (`Sem. 1–4 Piloto S3 Oficial` → `Sem. 5–8 Docker & Certificação OGC` → `Sem. 9–12 Escala Socioambiental`) + CTA **`https://proposal.contardi.dev/`** e ponte direta para o Vídeo 2.
+### `P06_negocio_tco_cta` (`2:09–2:32` · `23s`)
+- **Direção visual (Motion Editorial Escuro — `#0D1B16`):** 3 cards limpos: (1) **`GPL-3.0-or-later` · TCO Governo `R$ 49,5 mil` Ano 1** (`0` GPU · `0` LLM · compatível Cláusula 13.2 e `dsp-*`); (2) **Modelo Red Hat · Cauda Longa (`> 1.100` agro + `> 700` crédito):** **Dossiê PIX `R$ 149–199`** + **Managed Service `R$ 1,5k–6k/mês`** (margem infra `~90%` / op. `55–65%` · **breakeven `14` cooperativas**) + **ACT/CPSI OEMAs (2º sem/2027)**; (3) **52 Testes Verdes · Plano 90 Dias Fase 2** (`3–5 pilotos cooperativas · 1 ACT OEMA · DuckDB-WASM & OGC TEAM Engine · Registro UN DPGA`). CTA final: **`https://proposal.contardi.dev/`** + ponte explícita para o Vídeo 2.
 - **`spoken_text`:**
-  > Código cem por cento aberto Gê Pê Éle três — mesma licença do Rural Environmental Registry — com TCO de referência de quarenta e nove mil e quinhentos reais no primeiro ano, zero lock-in e zero API paga de IA. Núcleo público gratuito sustentado por conectores e SLA corporativos. Na Fase Dois, em doze semanas: piloto no ambiente oficial, certificação Ó Gê Cê e escala ambiental. Teste em proposal ponto contardi ponto dev. No vídeo do Protótipo, veja tudo isso funcionando ao vivo na tela.
+  > Tudo sob licença aberta Gê Pê Éle três — sem contradição com a Cláusula treze ponto dois — com cinquenta e dois testes automatizados e TCO piloto governo de quarenta e nove mil e quinhentos reais no primeiro ano. No modelo Red Hat, o núcleo é gratuito; monetizamos Dossiê Expresso via PIX e operação gerenciada para cooperativas, atingindo equilíbrio com catorze clientes e margem operacional acima de cinquenta e cinco por cento. Teste em proposal ponto contardi ponto dev — e no vídeo do Protótipo, veja tudo isso rodando ao vivo na tela.
 - **`caption_text`:**
-  > GPL-3.0 (compatível Rural-Environmental-Registry) · TCO Ano 1 ref.: R$ 49,5 mil (0 lock-in · 0 API paga de IA) · 34 testes (32 nativos + 2 opt-in). Núcleo público gratuito + conectores/SLA corporativos · Fase 2 (12 semanas): piloto oficial, certificação OGC e escala ambiental. https://proposal.contardi.dev/ — No vídeo do Protótipo, veja tudo isso funcionando ao vivo na tela.
+  > GPL-3.0-or-later (Cláusula 13.2-proof) · 52 testes · TCO governo R$ 49,5 mil/Ano 1 · Modelo Red Hat: Dossiê PIX (R$ 149–199) + Managed Service Cooperativas (R$ 1,5k–6k/mês · breakeven 14 clientes · margem op. 55–65%) + ACT/CPSI OEMAs. https://proposal.contardi.dev/ — No Vídeo do Protótipo, veja tudo rodando ao vivo!
 
 ---
 
-## Artefatos Gerados e Stems (Cláusula 13.1)
-- **MP4 final:** `CAR-ZeroLoad_Pitch_Final_3min.mp4` (`2m36,7s` / `156,72s` · `14,18 MB` · SHA-256 `cf8ba1099f914ec49988952ec42b0fbad3b261aa856dce9604c61ba9bbdd7fa4`)
-- **Stems sem voz:** `video/stems/pitch_no_voice.mp4` (`11,84 MB`) + `video/stems/pitch_bgm.wav` (`26,70 MB`)
-- **Higiene de evidência:** 100% sincronizado com [`data/benchmarks/benchmark_results.json`](../data/benchmarks/benchmark_results.json) e [`ficha_evidencias_e_pendencias.md`](ficha_evidencias_e_pendencias.md).
+## Diretrizes de Renderização (Onda 2C)
+- **Resolução e codec:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz.
+- **Orçamento de fala calibrado:** ~365 palavras → **`~152s` (`2m32s`)**, dentro da janela **`2m25s–2m35s`** e com folga ampla abaixo do teto de `3:00`.
+- **Stems Cláusula 13.1:** exportar `video/stems/pitch_no_voice.mp4` e `video/stems/pitch_bgm.wav` para permitir substituição opcional pela voz humana do proponente.
+- **Higiene editorial verificada:** 0 menções obsoletas à CMN 5.081 vigente; 0 rótulos acusatórios; 0 segundos de repetição de capturas do Vídeo 2.

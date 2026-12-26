@@ -1,112 +1,116 @@
-# Roteiro Final — Vídeo 2: Demonstração Técnica do Protótipo (`CAR-ZeroLoad`)
+# Roteiro Final v2 — Vídeo 2: Demonstração Técnica do Protótipo (`CAR-ZeroLoad C1 v2`)
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · Desafio 3 (Ampliando o acesso aos dados do CAR)
-- **Marca única:** **CAR-ZeroLoad** · **Demo ao vivo:** `https://proposal.contardi.dev/`
-- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`) · MP4 `+faststart` · Narração em português brasileiro natural + legendas técnicas sincronizadas
-- **Duração alvo:** **`158–164s` (`~2m41s`)** — estritamente **`< 172s`** (margem segura abaixo do teto de `3:00` do Edital nº 299/2026)
-- **Princípio de direção:** **~94% de tela real do sistema ao vivo de ponta a ponta** (apenas 5s de abertura e 5s de encerramento). Cursor suave visível, cliques com ripple nítido e 100% aderente aos rótulos verificáveis da interface.
+- **Marca única:** **CAR-ZeroLoad C1 v2** · **Demo ao vivo:** `https://proposal.contardi.dev/`
+- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo · Narração natural em PT-BR + legendas técnicas sincronizadas *(stems sem voz em `video/stems/` para eventual gravação em voz humana — Cláusula 13.1)*
+- **Duração alvo:** **`2m35s–2m45s` (`~162s` · ~385 palavras faladas)** — **~18 segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital nº 299/2026
+- **Princípio de direção:** **~93% de tela cheia ao vivo do sistema real funcionando de ponta a ponta** (`151s` de captura real de interface + CLI + apenas `11s` de cartelas curtas de abertura/encerramento). Cursor suave visível, cliques com ripple nítido e 100% aderente aos dados reais verificados.
+- **Zero repetição com o Pitch:** enquanto o Vídeo 1 apresenta tese, arquitetura SVG e modelo de negócio, este vídeo mostra **exclusivamente o software rodando ao vivo** — mapa nacional, 7 camadas federais, `OpenASV-SINAFLOR`, Dossiê 1-Clique, TRACES NT, Modo Bônus Verde, CLI *Zero-Data-Egress*, Aba **DPG Global (Colômbia)**, `Rule-as-Code` YAML, Gargalos e Benchmark.
 
 ---
 
-## Mapa de Cenas e Cronometragem
+## Mapa de Cenas e Cronometragem Alvo (`C1 v2`)
 
-| Cena ID | Janela | Duração | Captura / Tela ao Vivo | Funcionalidades Demonstradas |
+| Cena ID | Janela | Duração | Captura / Tela Cheia ao Vivo | Funcionalidades Demonstradas |
 |---|---|---:|---|---|
-| `D01_abertura` | `0:00–0:05` | `5s` | Cartela curta Remotion | **CAR-ZeroLoad · Demonstração Técnica ao Vivo** |
-| `D02_mapa_satelite` | `0:05–0:36` | `31s` | Aba `Mapa & Busca` (ao vivo) | 27 UFs (`8,45M`) → MT → Satélite `z14` → imóvel vermelho (`Nota D`, `98,8%`, 0 CPF, link SICAR) |
-| `D03_piloto_mt` | `0:36–1:03` | `27s` | Inspetor Lateral + Sidecar MT (ao vivo) | Piloto Ambiental Real MT (`9.943 imóveis`) × **IBAMA / FUNAI / ICMBio** (`EPSG:6933`) + pré-triagem |
-| `D04_nlp_datas_sql` | `1:03–1:30` | `27s` | Barra NLP + `Filtros do recorte` (ao vivo) | Busca em português (5.571 municípios IBGE) + filtro `Desde 2024` + **SQL auditável offline** |
-| `D05_export_ogc_lote` | `1:30–2:02` | `32s` | Exportação + `/ogc` + Aba `Pré-triagem` | **GeoParquet 1.1** (validado PyQGIS/GDAL `EPSG:4674`) + `/ogc` + Simulador em Lote (`0 CPF`, 5 casos) |
-| `D06_gargalos_bench` | `2:02–2:36` | `34s` | Abas `Gargalos do CAR` & `Velocidade & Guia` | Painel 27 UFs (`6,27M` fila) + clique ao vivo `⚡ Medir consulta MG` + frio/warm + SeaweedFS Range |
-| `D07_encerramento` | `2:36–2:41` | `5s` | Cartela curta Remotion | `CAR-ZeroLoad` · `GPL-3.0` · `https://proposal.contardi.dev/` |
-| **TOTAL** | **`0:00–2:41`** | **`161s`** | — | **~151s de tela real + 10s de abertura/encerramento (`< 172s`)** |
+| `D01_abertura` | `0:00–0:05` | `5s` | Cartela curta Remotion | **CAR-ZeroLoad C1 v2 · Demonstração Técnica ao Vivo** |
+| `D02_mapa_satelite_sorriso` | `0:05–0:29` | `24s` | Aba `Mapa & Busca` (ao vivo) | 27 UFs (`8,45M`) → MT → Satélite `z14` em Sorriso → imóvel vermelho (`Nota D`, `98,8%`, `0 CPF`, link SICAR) |
+| `D03_inspetor_7_camadas_openasv` | `0:29–0:59` | `30s` | Inspetor Lateral + Sidecar Nacional `assessment_v2` (ao vivo) | **7/7 Camadas Federais (`EPSG:6933` · `< 37 ms`)**: IBAMA, FUNAI, ICMBio, Quilombola, CNFP-B, PRODES 6 biomas + **Camada 7 `OpenASV-SINAFLOR`** neutra *Do No Harm* + filtro *Border-Sliver* |
+| `D04_dossie_traces_bonus_cli` | `0:59–1:38` | `39s` | Dossiê 1-Clique + TRACES NT + Bônus Verde + Terminal CLI (ao vivo) | **Dossiê 1-Clique** (CMN 5.193/5.267/5.303/EUDR + aviso MTE + SHA-256) + download **GeoJSON TRACES NT** + **Modo Bônus Verde (`≤ 4 MF` → Serpro AB+S)** + **CLI `zeroload_local` (`0 bytes` carteira / `0 CPFs` na rede)** |
+| `D05_dpg_global_colombia_yaml` | `1:38–2:09` | `31s` | Aba `DPG Global (Colômbia)` + Visualizador `Rule-as-Code` YAML (ao vivo) | Mapa real Colômbia (**9.260 UAFs × 1.941 RUNAP × 989 Resguardos** · `52,54 MiB`) · zoom Leticia (`75,7 ms` · `518` slivers salvos) + abertura do `international_eudr_demo.yaml` (**0 linhas alteradas no motor**) |
+| `D06_nlp_gargalos_benchmark` | `2:09–2:36` | `27s` | NLP Offline + `Gargalos do CAR` + `Velocidade & Guia` (ao vivo) | Busca em português offline (`5.571` IBGE + SQL auditável) · Gargalos 27 UFs (`6,27M` fila) · clique ao vivo `⚡ Medir consulta MG` + cards (`36,58 ms`, `SeaweedFS 3,31%`, `52` testes) |
+| `D07_encerramento` | `2:36–2:42` | `6s` | Cartela curta Remotion | `CAR-ZeroLoad C1 v2` · `GPL-3.0-or-later` · `UN DPGA` · `https://proposal.contardi.dev/` |
+| **TOTAL** | **`0:00–2:42`** | **`162s`** | — | **`151s` de tela real (`93,2%` ao vivo) + `11s` de cartelas (`< 180s`)** |
 
 ---
 
 ## Roteiro Detalhado por Cena (`spoken_text` + `caption_text` + Cues de Gravação)
 
 ### `D01_abertura` (`0:00–0:05` · `5s`)
-- **Direção visual (Remotion):** Cartela limpa de 5 segundos cortando direto para a interface real em `1920×1080`: **CAR-ZeroLoad · Demonstração Técnica ao Vivo · `proposal.contardi.dev`**.
+- **Direção visual (Remotion):** Cartela limpa de 5 segundos cortando imediatamente para a tela cheia real em `1920×1080`: **CAR-ZeroLoad C1 v2 · Demonstração Técnica ao Vivo · `proposal.contardi.dev`**.
 - **`spoken_text`:**
-  > Esta é a demonstração técnica ao vivo do CAR Zero Load.
+  > Esta é a demonstração ao vivo do CAR Zero Load C-Um v-dois.
 - **`caption_text`:**
-  > Demonstração técnica ao vivo do CAR-ZeroLoad (proposal.contardi.dev).
+  > Demonstração técnica ao vivo do CAR-ZeroLoad C1 v2 (proposal.contardi.dev).
 
 ---
 
-### `D02_mapa_satelite` (`0:05–0:36` · `31s`)
+### `D02_mapa_satelite_sorriso` (`0:05–0:29` · `24s`)
 - **Cues de gravação (Playwright na aba `Mapa & Busca`):**
-  1. `0:05–0:10`: Visão nacional com 27 bolhas (`8.453.552 imóveis`) → hover em MG (`1,17M`) → clique em **MT (`217k`)**.
-  2. `0:10–0:20`: Zoom suave `z10 → z12 → z13` em Sorriso/MT → clica em **`Satélite`** (`#base-sat`) → zoom **`z14`**.
-  3. `0:20–0:36`: Clique no imóvel vermelho **`MT-5107925-A1B3A7F0670C45C495217AE053D081B5`** (`Nota D`, `277,8 ha`, `Ativo`, `98,8%` sobreposição). Abre `#inspector`, destaca `Resposta sem campo de CPF`, `GeoID` e rola até o link oficial do SICAR.
+  1. `0:05–0:10`: Visão nacional com 27 bolhas (**`8.453.552` imóveis · `3,40 GiB` ZSTD**) → hover em MG (`1,17M`) → clique em **MT (`217k`)**.
+  2. `0:10–0:18`: Zoom suave `z10 → z13` em Sorriso/MT → ativa **`Satélite`** (`#base-sat`) → zoom **`z14`**.
+  3. `0:18–0:29`: Clique no imóvel vermelho **`MT-5107925-A1B3A7F0670C45C495217AE053D081B5`** (`Nota D`, `277,8 ha`, `Ativo`, `98,8%` sobreposição). Mostra `#inspector` com `0 CPF`, `GeoID` e link direto oficial do SICAR.
 - **`spoken_text`:**
-  > Começamos na visão nacional: oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados em três vírgula quatro gigabytes particionados. Entramos em Mato Grosso e ativamos o modo satélite no zoom catorze, alinhando as divisas sobre lavouras e matas. Clicando nesse imóvel vermelho em Sorriso, o inspetor mostra na hora: nota D, noventa e oito vírgula oito por cento de sobreposição, código sem CPF e link oficial do SICAR.
+  > Começamos no mapa nacional: oito milhões, quatrocentos e cinquenta e três mil imóveis nos vinte e sete estados em três vírgula quatro gigabytes. Entramos em Mato Grosso, ativamos satélite no zoom catorze em Sorriso e clicamos nesse imóvel vermelho nota D: o inspetor abre na hora com noventa e oito vírgula oito por cento de sobreposição, zero CPF e link oficial do SICAR.
 - **`caption_text`:**
-  > Visão nacional: 8,45 milhões de imóveis (27 UFs · 3,40 GiB ZSTD). Em MT, o Satélite (z14) encaixa divisas sobre lavouras e matas. Clique no imóvel vermelho em Sorriso (Nota D · 98,8% sobreposição): GeoID sem CPF e link oficial SICAR.
+  > Mapa nacional: 8.453.552 imóveis (27 UFs · 3,40 GiB ZSTD). Zoom satélite (z14) em Sorriso/MT → imóvel vermelho Nota D (98,8% sobreposição), 0 CPF e link oficial SICAR.
 
 ---
 
-### `D03_piloto_mt` (`0:36–1:03` · `27s`)
-- **Cues de gravação (Playwright com `CAR_ASSESSMENT_DIR=data/raw/phase2-pilot-mt-20261219`):**
-  1. `0:36–0:44`: Abre imóvel real do piloto no noroeste de MT (`bbox [-59.4, -10.6, -57.7, -8.9]`, ex.: ponto `(-59.3484, -10.5840)` com match no sidecar `assessment.parquet`).
-  2. `0:44–1:03`: Foco nos temas independentes em **`EPSG:6933`** — **IBAMA (embargos)**, **FUNAI (Terras Indígenas)**, **ICMBio (UCs federais)** e sobreposições **IRU×IRU / IRU×AST-PCT** — mostrando `Interseção detectada`, `Sem interseção no recorte`, proveniência SHA-256 e rótulo honesto **`Revisão sugerida`**.
+### `D03_inspetor_7_camadas_openasv` (`0:29–0:59` · `30s`)
+- **Cues de gravação (Playwright no Inspetor Lateral com sidecar nacional `data/assessment_v2` ativo):**
+  1. `0:29–0:44`: Rola o painel **7 Camadas Federais (`EPSG:6933` · `< 37 ms`)** mostrando todas as 7 camadas com status, área em hectares, percentual e selo SHA-256: **IBAMA Embargos**, **FUNAI TI**, **ICMBio UC**, **INCRA Quilombolas**, **SFB CNFP Tipo B**, **INPE PRODES (`≥ 2019` CMN e `≥ 2021` EUDR — 6 biomas)** e **Camada 7 `OpenASV-SINAFLOR`**.
+  2. `0:44–0:59`: Destaca o selo neutro *Do No Harm* (`asv_federal_publicada` — um dos `127.504` imóveis nacionais com ASV federal cobrindo ≥ 85% do PRODES — ou `sem_poligono_federal_conferencia_estadual` com aviso de conferência estadual / TCA / PRA / PRAD) e mostra o badge **Material vs. Border-Sliver (`< 0,5 ha` e `< 1%`)**.
 - **`spoken_text`:**
-  > Agora abrimos um imóvel do nosso piloto ambiental real no noroeste de Mato Grosso: nove mil novecentos e quarenta e três imóveis cruzados em projeção equivalente EPSG seis nove três três contra bases públicas do IBAMA, FUNAI e ICMBio, com manifesto SHA duzentos e cinquenta e seis. A tela diferencia interseção detectada, ausência no recorte e dado não avaliado, emitindo pré-triagem de revisão sugerida — nunca decisão automática de crédito.
+  > No mesmo inspetor, o sidecar nacional de duzentos e sessenta e seis megabytes consulta em menos de trinta e sete milissegundos todas as sete camadas federais em EPSG seis nove três três: IBAMA, FUNAI, ICMBio, Quilombolas, Florestas Tipo B, PRODES dos seis biomas e a Camada Sete Open A-S-V SINAFLOR. O status é estritamente neutro: aponta se há autorização federal publicada ou se recomenda conferência estadual e Termo de Compromisso, separando sobreposição material de ruído de borda.
 - **`caption_text`:**
-  > Piloto Ambiental Real MT (9.943 imóveis · EPSG:6933): cruzamento com IBAMA (989), FUNAI (29) e ICMBio (72) com manifesto SHA-256. Estados explícitos e pré-triagem cadastral honesta ("Revisão sugerida") — sem substituir parecer oficial.
+  > Sidecar Nacional assessment_v2 (27/27 UFs · 266,41 MiB · < 37 ms · EPSG:6933): 7/7 camadas federais + OpenASV-SINAFLOR neutra (Do No Harm · 127.504 com asv_federal_publicada) + filtro Material vs. Border-Sliver (< 0,5 ha e < 1%).
 
 ---
 
-### `D04_nlp_datas_sql` (`1:03–1:30` · `27s`)
-- **Cues de gravação (Playwright na aba `Mapa & Busca`):**
-  1. `1:03–1:11`: Digita em `#nl-input`: **`imóveis ativos em Alfenas até 4 módulos fiscais`** e clica em **`Buscar`**.
-  2. `1:11–1:20`: Expande **`Ver consulta técnica auditável`** (`#nl-sql-wrap`) mostrando o código IBGE `3101607` e o SQL gerado offline.
-  3. `1:20–1:30`: Abre **`Filtros do recorte`** (`#filter-group`), clica em **`Desde 2024`** (`[data-date-preset="2024"]`) e **`Aplicar no mapa`** (`#btn-apply`), filtrando instantaneamente.
+### `D04_dossie_traces_bonus_cli` (`0:59–1:38` · `39s`)
+- **Cues de gravação (Playwright — Dossiê 1-Clique + TRACES NT + Bônus Verde + Terminal CLI):**
+  1. `0:59–1:14`: Clica em **`Gerar Dossiê 1-Clique`** → abre o dossiê executivo (`dossier.html` / `dossier.json`) exibindo: enquadramento **CMN 5.193/2024**, gatilho `> 300 ha` **CMN 5.267/2025** (Manifesto STAC/DETER), faixa **CMN 5.303/2026**, aviso obrigatório **Lista Suja MTE**, hashes SHA-256 das regras YAML e clique em **`Exportar GeoJSON TRACES NT`** (mostrando badge `EPSG:4326 · ≥ 6 casas · corte 4 ha · Area float · ≤ 25 MB`).
+  2. `1:14–1:28`: Seleciona um imóvel da agricultura familiar (**`IRU`, `≤ 4 MF`, `AT`, limpo**) e destaca o card **`Modo Bônus Verde — Triagem Nível 1`**, com encaminhamento para **`Agro Brasil + Sustentável` (MAPA/Serpro, 0,5 p.p.)**, PRONAF, EUDR e PSA — destacando o aviso explícito: *não substitui análise estadual de APP/RL 5 m*.
+  3. `1:28–1:38`: Corte limpo (10s) para terminal rodando `python -m sicar_datahub.cli.zeroload_local --mte-csv ...` em lote local: exibe na tela `HTTP 206 Range GETs` + `portfolio_bytes_sent: 0` + `cpfs_transmitted: 0` + geração de `privacy_receipt.json` com SHA-256.
 - **`spoken_text`:**
-  > Na busca em português natural, digitamos: imóveis ativos em Alfenas até quatro módulos fiscais. Nosso interpretador determinístico, cem por cento offline sobre os cinco mil quinhentos e setenta e um municípios do IBGE, resolve o código oficial sem nenhum modelo pago de IA e expõe o SQL para auditoria. Aplicando o atalho desde dois mil e vinte e quatro, o mapa recorta os imóveis instantaneamente.
+  > Com um clique, geramos o Dossiê Auditável completo com hash SHA duzentos e cinquenta e seis das regras: C-M-N cinco mil cento e noventa e três, gatilho acima de trezentos hectares da cinco mil duzentos e sessenta e sete, cronograma da cinco mil trezentos e três, aviso da Lista Suja do M-T-E e exportação estrita em GeoJSON TRACES N-T para a E-U-D-R. Em imóveis até quatro módulos fiscais, acende o Modo Bônus Verde — triagem nível um para encaminhar ao Agro Brasil Mais Sustentável do Serpro, deixando claro que não substitui a análise estadual de APP e Reserva Legal. E para bancos e cooperativas, o C-L-I Zero Data Egress cruza carteiras e M-T-E localmente via Range GETs: zero bytes de carteira e zero CPFs enviados pela rede.
 - **`caption_text`:**
-  > Busca em português 100% offline (5.571 municípios IBGE · zero LLM pago): resolve Alfenas (IBGE 3101607) e exibe SQL auditável. Atalho de data "Desde 2024" filtra o mapa instantaneamente antes do download.
+  > Dossiê 1-Clique (CMN 5.193 / 5.267 >300 ha / 5.303 / EUDR + aviso MTE + SHA-256) + GeoJSON TRACES NT (EPSG:4326 · ≥6 casas · ≤25 MB) + Bônus Verde ≤ 4 MF (Triagem Nível 1 → Serpro AB+S; não substitui APP/RL 5 m) + CLI zeroload_local (0 bytes carteira · 0 CPFs na rede).
 
 ---
 
-### `D05_export_ogc_lote` (`1:30–2:02` · `32s`)
-- **Cues de gravação (Playwright — Exportação, `/ogc` e Aba `Pré-triagem`):**
-  1. `1:30–1:40`: Clica em **`GeoParquet`** (`[data-export="geoparquet"]`) com badge discreto `GeoParquet 1.1 (WKB + EPSG:4674) · validado em PyQGIS 4.4.1 / GDAL 3.13.3`.
-  2. `1:40–1:47`: Abre **`/ogc`** (link `API geográfica`) exibindo a coleção `imoveis` em `OGC API Features`.
-  3. `1:47–2:02`: Entra na aba **`Pré-triagem`** (`[data-view="credit"]`), clica em **`Testar carteira real (5 casos A → D)`** (`#btn-run-diverse-demo`) e mostra os 5 imóveis reais analisados em lote sem CPF, com latência em `#esg-latency-badge`.
+### `D05_dpg_global_colombia_yaml` (`1:38–2:09` · `31s`)
+- **Cues de gravação (Playwright na aba `DPG Global (Colômbia)`):**
+  1. `1:38–1:50`: Clica na aba **`DPG Global (Colômbia)`** → carrega o mapa real da Colômbia com as **9.260 parcelas UAF (ANT)**, **1.941 RUNAP (PNN)** e **989 Resguardos Indígenas (ANT)** (`52,54 MiB` · `CC BY-SA 4.0`) + KPIs reais (`4,15 s` cruzamento nacional · `6.551` elegíveis · `518` slivers salvos · `2.191` impedimentos).
+  2. `1:50–2:00`: Zoom na Amazônia colombiana (**Leticia**): clica em `CO-ANT-UAF-6712` (`75,7 ms` p50 em `EPSG:6933`) e em `CO-ANT-UAF-6708` (`alerta_borda_revisao` — apenas `0,0025 ha` / `25 m²`, salvo de bloqueio cego).
+  3. `2:00–2:09`: Clica em **`Ver Regra YAML (Rule-as-Code)`**, exibindo `rules/international_eudr_demo.yaml` + SHA-256 + badge **`0 linhas de código alteradas no motor`** + matriz dos **9 indicadores UN DPGA**.
 - **`spoken_text`:**
-  > Com o recorte pronto, exportamos em CSV, GeoJSON ou Geo Parquê um ponto um — validado em PyQGIS quatro ponto quatro e GDAL três ponto treze com SIRGAS dois mil. Também servimos a coleção em padrão OGC API Features na rota barra ogc. Na aba Pré-triagem, bancos e cooperativas analisam carteiras em lote — cinco imóveis reais de uma vez, sem expor nenhum CPF.
+  > Agora trocamos para a aba D-P-G Global Colômbia. Sem mudar uma linha de código do motor, o mesmo mapa e o mesmo DuckDB cruzam nove mil duzentas e sessenta parcelas oficiais da Colômbia contra parques RUNAP e resguardos indígenas em quatro vírgula quinze segundos. Em Letícia, na Amazônia colombiana, cada parcela responde em setenta e cinco milissegundos — salvando quinhentos e dezoito casos de borda — guiados apenas por este arquivo declarativo em YAML, cumprindo os nove indicadores da U-N D-P-G-A.
 - **`caption_text`:**
-  > Exportação seletiva em GeoParquet 1.1 (validado em PyQGIS 4.4.1 / GDAL 3.13.3 · EPSG:4674) + OGC API Features (`/ogc`). Aba Pré-triagem: simulador de carteira em lote (5 imóveis A→D) com 0 CPF na resposta.
+  > Aba DPG Global (Colômbia · CC BY-SA 4.0 · 52,54 MiB): 9.260 UAFs × 1.941 RUNAP × 989 Resguardos em 4,15 s (Leticia: 75,7 ms · 518 slivers salvos). Regra declarativa international_eudr_demo.yaml (SHA-256) · 0 linhas alteradas · 9 indicadores UN DPGA.
 
 ---
 
-### `D06_gargalos_bench` (`2:02–2:36` · `34s`)
-- **Cues de gravação (Playwright — Abas `Gargalos do CAR` e `Velocidade & Guia`):**
-  1. `2:02–2:14`: Abre **`Gargalos do CAR`** (`[data-view="bottlenecks"]`): KPIs das 27 UFs (`8,45M` imóveis · `6,27M` aguardando análise · `7,89 anos` de idade média), gráficos e municípios críticos.
-  2. `2:14–2:36`: Abre **`Velocidade & Guia`** (`[data-view="speed"]`), clica ao vivo em **`⚡ Medir consulta MG no navegador`** (`#btn-live-bench`), mostra o banner real no navegador + cards do benchmark reproduzível (frio `104,53 ms`; 40 consultas `1.035,54 → 36,58 ms` warm; SeaweedFS 4.58 real `18 GETs 206 · 3,31%` lido; Serra do Navio `6,76 MB → 13,2 KB`) e Dicionário/Guias.
+### `D06_nlp_gargalos_benchmark` (`2:09–2:36` · `27s`)
+- **Cues de gravação (Playwright — Busca NLP + Abas `Gargalos do CAR` e `Velocidade & Guia`):**
+  1. `2:09–2:16`: Rápido retorno à busca NLP offline: **`imóveis ativos em Alfenas até 4 módulos fiscais`** → resolve IBGE `3101607` offline (`5.571` municípios, `0` LLM) e mostra SQL auditável + export GeoParquet 1.1 (validado PyQGIS 4.4.1 / GDAL 3.13.3) e `/ogc`.
+  2. `2:16–2:24`: Abre **`Gargalos do CAR`**: painel das 27 UFs (`6,27M` aguardando análise · `7,89 anos` de idade média · municípios prioritários).
+  3. `2:24–2:36`: Abre **`Velocidade & Guia`**, clica ao vivo em **`⚡ Medir consulta MG no navegador`** e mostra o resultado em tempo real + cards do benchmark reproduzível (`40` consultas: `1.035,5 ms → 36,58 ms`; `SeaweedFS 4.58` real: `18` GETs `206`, `3,31%` lido; `assessment_v2 < 37 ms`; **`52` testes automatizados**).
 - **`spoken_text`:**
-  > Em Gargalos do CAR, gestores públicos acompanham os vinte e sete estados: seis vírgula vinte e sete milhões de imóveis na fila, idade média de quase oito anos e os municípios prioritários. Por fim, em Velocidade e Guia, medimos uma consulta em Minas Gerais ao vivo no navegador, junto ao benchmark reproduzível: quarenta consultas caindo de mil e trinta e cinco para trinta e seis milissegundos no cache aquecido, e leitura parcial de três vírgula trinta e um por cento no Seaweed Ésse Três.
+  > Na busca em português, cem por cento offline sobre os cinco mil quinhentos e setenta e um municípios do IBGE, consultamos Alfenas com SQL auditável e exportação Geo Parquê e O-G-C. Em Gargalos do CAR, gestores públicos monitoram a fila de seis vírgula vinte e sete milhões de imóveis nos vinte e sete estados. E em Velocidade e Guia, medimos Minas Gerais ao vivo no navegador junto aos nossos benchmarks reproduzíveis e cinquenta e dois testes automatizados.
 - **`caption_text`:**
-  > Gargalos do CAR (27 UFs): 6,27M aguardando análise · 7,89 anos idade média. Velocidade & Guia: medição ao vivo em MG + benchmark reproduzível (40 consultas: 1.035,5 ms frio → 36,6 ms cache LRU) + SeaweedFS 4.58 real (18 GETs 206 · 3,31% lido).
+  > NLP offline (5.571 IBGE · 0 LLM + SQL) · GeoParquet 1.1 (PyQGIS/GDAL) + /ogc · Gargalos 27 UFs (6,27M fila · 7,89 anos) · Benchmark ao vivo MG + 40 consultas em 36,58 ms + SeaweedFS 3,31% + 52 testes automatizados.
 
 ---
 
-### `D07_encerramento` (`2:36–2:41` · `5s`)
-- **Direção visual (Remotion):** Cartela limpa de 5 segundos: **CAR-ZeroLoad · GPL-3.0 · `https://proposal.contardi.dev/` · InovaCAR · Desafio 3**.
+### `D07_encerramento` (`2:36–2:42` · `6s`)
+- **Direção visual (Remotion):** Cartela limpa de 6 segundos: **CAR-ZeroLoad C1 v2 · `GPL-3.0-or-later` · UN DPGA · `https://proposal.contardi.dev/` · InovaCAR · Desafio 3**.
 - **`spoken_text`:**
-  > CAR Zero Load: código aberto GPL três, ao vivo em proposal ponto contardi ponto dev.
+  > CAR Zero Load C-Um v-dois: código aberto Gê Pê Éle três, ao vivo em proposal ponto contardi ponto dev.
 - **`caption_text`:**
-  > CAR-ZeroLoad · GPL-3.0 · Ao vivo em https://proposal.contardi.dev/ · InovaCAR · Desafio 3.
+  > CAR-ZeroLoad C1 v2 · GPL-3.0-or-later · UN DPGA · Ao vivo em https://proposal.contardi.dev/ · InovaCAR · Desafio 3.
 
 ---
 
-## Checklist Técnico de Gravação para Onda 2
-1. **Backend com sidecar ambiental real de MT habilitado:**
+## Checklist Técnico de Gravação (Onda 2C)
+1. **Backend com sidecar nacional `assessment_v2` + prova internacional Colômbia habilitados:**
    ```bash
-   CAR_ASSESSMENT_DIR="$PWD/data/raw/phase2-pilot-mt-20261219" \
+   CAR_ASSESSMENT_V2_DIR="$PWD/data/assessment_v2" \
+   CAR_DPG_DIR="$PWD/data/dpg_international" \
      .venv/bin/uvicorn sicar_datahub.api.main:app --host 127.0.0.1 --port 8501
    ```
-2. **Qualidade visual:** Playwright em `1920×1080`, `device_scale_factor=1`, 30 fps, cursor suave com ripple verde visível e pausas curtas antes dos cliques.
-3. **Orçamento de fala calibrado:** ~375 palavras faladas → **~150–162s** incluindo aberturas/pausas (`< 172s`, folga real para o limite de `3:00`).
-4. **Higiene visual:** marca única **CAR-ZeroLoad**, rótulos honestos de pré-triagem cadastral, zero alegação de certificação OGC formal e tela limpa sem barra de favoritos.
+2. **Qualidade visual:** Playwright em `1920×1080`, `device_scale_factor=1`, 30 fps, cursor suave com ripple verde visível, pausa curta antes dos cliques e terminal de alto contraste para a demonstração do CLI `zeroload_local`.
+3. **Orçamento de fala calibrado:** ~385 palavras → **`~162s` (`2m42s`)**, dentro da faixa **`2m35s–2m45s`**, com **93,2% de tela cheia ao vivo** e ~18s de folga abaixo do teto de `3:00`.
+4. **Stems Cláusula 13.1:** exportar `video/stems/prototipo_no_voice.mp4` e `video/stems/prototipo_bgm.wav`.
+5. **Higiene editorial e visual:** marca única **CAR-ZeroLoad C1 v2**, zero menção obsoleta à CMN 5.081 vigente, zero rótulo acusatório em `OpenASV-SINAFLOR`, aviso explícito de que o Modo Bônus Verde não substitui APP/RL 5 m e zero alegação de certificação formal OGC TEAM Engine ainda.
