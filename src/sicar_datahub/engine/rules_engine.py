@@ -1,4 +1,4 @@
-"""Motor declarativo Rule-as-Code (YAML + SHA-256) do CAR-ZeroLoad C1 v2.
+"""Motor declarativo Rule-as-Code (YAML + SHA-256) do Claraterra.
 
 Avalia imóveis rurais contra cinco pacotes normativos versionados:
 - CMN 5.193/2024 (MCR 2-9 — substitui a revogada CMN 5.081/2023)

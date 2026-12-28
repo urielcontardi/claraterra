@@ -29,7 +29,7 @@ def test_qgis_geo_parquet(client, tmp_path):
         assert reply.status_code == 200
         assert reply.headers["content-type"] == "application/vnd.apache.parquet"
         assert reply.headers["content-disposition"] == 'attachment; filename="sicar_recorte.parquet"'
-        assert int(reply.headers["x-car-zeroload-bytes"]) == len(reply.content)
+        assert int(reply.headers["x-claraterra-bytes"]) == len(reply.content)
         (exports / f"{name}.parquet").write_bytes(reply.content)
         print(f"{name}: {len(reply.content)} bytes; SHA-256 {sha256(reply.content).hexdigest()}")
 

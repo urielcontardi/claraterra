@@ -1,4 +1,4 @@
-# CAR-ZeroLoad C1 v2 — Motor `Rule-as-Code` (Regras Normativas Declarativas)
+# Claraterra — Motor `Rule-as-Code` (Regras Normativas Declarativas)
 
 Este diretório contém as regras normativas declarativas em YAML executadas pelo
 motor `sicar_datahub.engine.rules_engine`. Cada arquivo é versionado em SemVer e
@@ -20,5 +20,5 @@ dossiês (`dossier.json`, `dossier.html`) e recibos de privacidade
 
 1. **Separação Impedimento Material vs. Sliver Cartográfico:** interseções `< 0,5 ha` **e** `< 1,0%` da área do imóvel geram `alerta_borda_revisao` para conferência técnica em vez de bloqueio cego.
 2. **Princípio *Do No Harm* (`OpenASV-SINAFLOR`):** somente três estados neutros (`asv_localizada`, `asv_nao_localizada_revisao_documental`, `asv_camada_nao_coberta`), sem rótulos acusatórios e sempre listando TCA, PRA, PRAD e Laudo de Sensoriamento Remoto como vias válidas de desbloqueio.
-3. **Privacidade LGPD / Lista Suja MTE:** na API pública, CPFs nunca são recebidos (`mte_lista_suja_status = "nao_verificado_sem_cpf"` com aviso explícito). No CLI `Zero-Data-Egress` (`python -m sicar_datahub.cli.zeroload_local --mte-csv ...`), a verificação ocorre 100% em memória local com zero egresso de dados pessoais.
+3. **Privacidade LGPD / Lista Suja MTE:** na API pública, CPFs nunca são recebidos (`mte_lista_suja_status = "nao_verificado_sem_cpf"` com aviso explícito). No CLI `Zero-Data-Egress` (`python -m sicar_datahub.cli.claraterra_local --mte-csv ...`), a verificação ocorre 100% em memória local com zero egresso de dados pessoais.
 4. **Honestidade Técnica na Agricultura Familiar (`≤ 4 MF`):** o Modo Bônus Verde é explicitamente calibrado como *Triagem Nível 1* e declara que não substitui a validação estadual de APP/Reserva Legal em escala de 5 m.

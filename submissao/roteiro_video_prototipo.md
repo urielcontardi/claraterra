@@ -1,25 +1,25 @@
-# Roteiro Final v2 — Vídeo 2: Demonstração Técnica do Protótipo (`CAR-ZeroLoad C1 v2`)
+# Roteiro Final — Vídeo 2: Demonstração Técnica do Protótipo (`Claraterra`)
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · Desafio 3 (Ampliando o acesso aos dados do CAR)
-- **Marca única:** **CAR-ZeroLoad C1 v2** · **Demo ao vivo:** `https://proposal.contardi.dev/`
-- **Formato alvo:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo · Narração natural em PT-BR + legendas técnicas sincronizadas *(stems sem voz em `video/stems/` para eventual gravação em voz humana — Cláusula 13.1)*
+- **Marca única:** **Claraterra** — *Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)* · **Demo ao vivo:** `https://proposal.contardi.dev/` · **GitHub:** `https://github.com/urielcontardi/claraterra`
+- **Arquivo alvo:** `Claraterra_Prototipo_Final_3min.mp4` (`1920×1080` · 30 fps · H.264 `yuv420p`, `+faststart` · AAC estéreo · Narração natural em PT-BR + legendas técnicas sincronizadas · stems sem voz em `video/stems/claraterra_prototipo_no_voice.mp4` e `video/stems/claraterra_prototipo_bgm.wav` para eventual gravação em voz humana pelo proponente)
 - **Duração alvo:** **`2m35s–2m45s` (`~162s` · ~385 palavras faladas)** — **~18 segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital nº 299/2026
 - **Princípio de direção:** **~93% de tela cheia ao vivo do sistema real funcionando de ponta a ponta** (`151s` de captura real de interface + CLI + apenas `11s` de cartelas curtas de abertura/encerramento). Cursor suave visível, cliques com ripple nítido e 100% aderente aos dados reais verificados.
-- **Zero repetição com o Pitch:** enquanto o Vídeo 1 apresenta tese, arquitetura SVG e modelo de negócio, este vídeo mostra **exclusivamente o software rodando ao vivo** — mapa nacional, 7 camadas federais, `OpenASV-SINAFLOR`, Dossiê 1-Clique, TRACES NT, Modo Bônus Verde, CLI *Zero-Data-Egress*, Aba **DPG Global (Colômbia)**, `Rule-as-Code` YAML, Gargalos e Benchmark.
+- **Zero repetição com o Pitch:** enquanto o Vídeo 1 apresenta tese, arquitetura SVG e modelo de negócio, este vídeo mostra **exclusivamente o software Claraterra rodando ao vivo** — mapa nacional, 7 camadas federais, `OpenASV-SINAFLOR`, Dossiê 1-Clique, TRACES NT, Modo Bônus Verde, CLI *Zero-Data-Egress*, Aba **DPG Global (Colômbia)**, `Rule-as-Code` YAML, Gargalos e Benchmark.
 
 ---
 
-## Mapa de Cenas e Cronometragem Alvo (`C1 v2`)
+## Mapa de Cenas e Cronometragem Alvo (`Claraterra`)
 
 | Cena ID | Janela | Duração | Captura / Tela Cheia ao Vivo | Funcionalidades Demonstradas |
 |---|---|---:|---|---|
-| `D01_abertura` | `0:00–0:05` | `5s` | Cartela curta Remotion | **CAR-ZeroLoad C1 v2 · Demonstração Técnica ao Vivo** |
+| `D01_abertura` | `0:00–0:05` | `5s` | Cartela curta Remotion | **Claraterra · Demonstração Técnica ao Vivo** |
 | `D02_mapa_satelite_sorriso` | `0:05–0:29` | `24s` | Aba `Mapa & Busca` (ao vivo) | 27 UFs (`8,45M`) → MT → Satélite `z14` em Sorriso → imóvel vermelho (`Nota D`, `98,8%`, `0 CPF`, link SICAR) |
 | `D03_inspetor_7_camadas_openasv` | `0:29–0:59` | `30s` | Inspetor Lateral + Sidecar Nacional `assessment_v2` (ao vivo) | **7/7 Camadas Federais (`EPSG:6933` · `< 37 ms`)**: IBAMA, FUNAI, ICMBio, Quilombola, CNFP-B, PRODES 6 biomas + **Camada 7 `OpenASV-SINAFLOR`** neutra *Do No Harm* + filtro *Border-Sliver* |
-| `D04_dossie_traces_bonus_cli` | `0:59–1:38` | `39s` | Dossiê 1-Clique + TRACES NT + Bônus Verde + Terminal CLI (ao vivo) | **Dossiê 1-Clique** (CMN 5.193/5.267/5.303/EUDR + aviso MTE + SHA-256) + download **GeoJSON TRACES NT** + **Modo Bônus Verde (`≤ 4 MF` → Serpro AB+S)** + **CLI `zeroload_local` (`0 bytes` carteira / `0 CPFs` na rede)** |
+| `D04_dossie_traces_bonus_cli` | `0:59–1:38` | `39s` | Dossiê 1-Clique + TRACES NT + Bônus Verde + Terminal CLI (ao vivo) | **Dossiê 1-Clique** (CMN 5.193/5.267/5.303/EUDR + aviso MTE + SHA-256) + download **GeoJSON TRACES NT** + **Modo Bônus Verde (`≤ 4 MF` → Serpro AB+S)** + **CLI `claraterra_local` (`0 bytes` carteira / `0 CPFs` na rede)** |
 | `D05_dpg_global_colombia_yaml` | `1:38–2:09` | `31s` | Aba `DPG Global (Colômbia)` + Visualizador `Rule-as-Code` YAML (ao vivo) | Mapa real Colômbia (**9.260 UAFs × 1.941 RUNAP × 989 Resguardos** · `52,54 MiB`) · zoom Leticia (`75,7 ms` · `518` slivers salvos) + abertura do `international_eudr_demo.yaml` (**0 linhas alteradas no motor**) |
-| `D06_nlp_gargalos_benchmark` | `2:09–2:36` | `27s` | NLP Offline + `Gargalos do CAR` + `Velocidade & Guia` (ao vivo) | Busca em português offline (`5.571` IBGE + SQL auditável) · Gargalos 27 UFs (`6,27M` fila) · clique ao vivo `⚡ Medir consulta MG` + cards (`36,58 ms`, `SeaweedFS 3,31%`, `52` testes) |
-| `D07_encerramento` | `2:36–2:42` | `6s` | Cartela curta Remotion | `CAR-ZeroLoad C1 v2` · `GPL-3.0-or-later` · `UN DPGA` · `https://proposal.contardi.dev/` |
+| `D06_nlp_gargalos_benchmark` | `2:09–2:36` | `27s` | NLP Offline + `Gargalos do CAR` + `Velocidade & Guia` (ao vivo) | Busca em português offline (`5.571` IBGE + SQL auditável) · Gargalos 27 UFs (`6,27M` fila) · clique ao vivo `⚡ Medir consulta MG` + cards (`36,58 ms`, `SeaweedFS 3,31%`, `57` testes) |
+| `D07_encerramento` | `2:36–2:42` | `6s` | Cartela curta Remotion | `Claraterra` · `GPL-3.0-or-later` · `UN DPGA` · `https://proposal.contardi.dev/` · `github.com/urielcontardi/claraterra` |
 | **TOTAL** | **`0:00–2:42`** | **`162s`** | — | **`151s` de tela real (`93,2%` ao vivo) + `11s` de cartelas (`< 180s`)** |
 
 ---
@@ -27,11 +27,11 @@
 ## Roteiro Detalhado por Cena (`spoken_text` + `caption_text` + Cues de Gravação)
 
 ### `D01_abertura` (`0:00–0:05` · `5s`)
-- **Direção visual (Remotion):** Cartela limpa de 5 segundos cortando imediatamente para a tela cheia real em `1920×1080`: **CAR-ZeroLoad C1 v2 · Demonstração Técnica ao Vivo · `proposal.contardi.dev`**.
+- **Direção visual (Remotion):** Cartela limpa de 5 segundos cortando imediatamente para a tela cheia real em `1920×1080`: **Claraterra · Demonstração Técnica ao Vivo · `proposal.contardi.dev`**.
 - **`spoken_text`:**
-  > Esta é a demonstração ao vivo do CAR Zero Load C-Um v-dois.
+  > Esta é a demonstração ao vivo do Claraterra.
 - **`caption_text`:**
-  > Demonstração técnica ao vivo do CAR-ZeroLoad C1 v2 (proposal.contardi.dev).
+  > Demonstração técnica ao vivo do Claraterra (proposal.contardi.dev).
 
 ---
 
@@ -62,11 +62,11 @@
 - **Cues de gravação (Playwright — Dossiê 1-Clique + TRACES NT + Bônus Verde + Terminal CLI):**
   1. `0:59–1:14`: Clica em **`Gerar Dossiê 1-Clique`** → abre o dossiê executivo (`dossier.html` / `dossier.json`) exibindo: enquadramento **CMN 5.193/2024**, gatilho `> 300 ha` **CMN 5.267/2025** (Manifesto STAC/DETER), faixa **CMN 5.303/2026**, aviso obrigatório **Lista Suja MTE**, hashes SHA-256 das regras YAML e clique em **`Exportar GeoJSON TRACES NT`** (mostrando badge `EPSG:4326 · ≥ 6 casas · corte 4 ha · Area float · ≤ 25 MB`).
   2. `1:14–1:28`: Seleciona um imóvel da agricultura familiar (**`IRU`, `≤ 4 MF`, `AT`, limpo**) e destaca o card **`Modo Bônus Verde — Triagem Nível 1`**, com encaminhamento para **`Agro Brasil + Sustentável` (MAPA/Serpro, 0,5 p.p.)**, PRONAF, EUDR e PSA — destacando o aviso explícito: *não substitui análise estadual de APP/RL 5 m*.
-  3. `1:28–1:38`: Corte limpo (10s) para terminal rodando `python -m sicar_datahub.cli.zeroload_local --mte-csv ...` em lote local: exibe na tela `HTTP 206 Range GETs` + `portfolio_bytes_sent: 0` + `cpfs_transmitted: 0` + geração de `privacy_receipt.json` com SHA-256.
+  3. `1:28–1:38`: Corte limpo (10s) para terminal rodando `python -m sicar_datahub.cli.claraterra_local --mte-csv ...` em lote local: exibe na tela `HTTP 206 Range GETs` + `portfolio_bytes_uploaded: 0` + `cpf_fields_transmitted: 0` + geração de `privacy_receipt.json` com SHA-256.
 - **`spoken_text`:**
   > Com um clique, geramos o Dossiê Auditável completo com hash SHA duzentos e cinquenta e seis das regras: C-M-N cinco mil cento e noventa e três, gatilho acima de trezentos hectares da cinco mil duzentos e sessenta e sete, cronograma da cinco mil trezentos e três, aviso da Lista Suja do M-T-E e exportação estrita em GeoJSON TRACES N-T para a E-U-D-R. Em imóveis até quatro módulos fiscais, acende o Modo Bônus Verde — triagem nível um para encaminhar ao Agro Brasil Mais Sustentável do Serpro, deixando claro que não substitui a análise estadual de APP e Reserva Legal. E para bancos e cooperativas, o C-L-I Zero Data Egress cruza carteiras e M-T-E localmente via Range GETs: zero bytes de carteira e zero CPFs enviados pela rede.
 - **`caption_text`:**
-  > Dossiê 1-Clique (CMN 5.193 / 5.267 >300 ha / 5.303 / EUDR + aviso MTE + SHA-256) + GeoJSON TRACES NT (EPSG:4326 · ≥6 casas · ≤25 MB) + Bônus Verde ≤ 4 MF (Triagem Nível 1 → Serpro AB+S; não substitui APP/RL 5 m) + CLI zeroload_local (0 bytes carteira · 0 CPFs na rede).
+  > Dossiê 1-Clique (CMN 5.193 / 5.267 >300 ha / 5.303 / EUDR + aviso MTE + SHA-256) + GeoJSON TRACES NT (EPSG:4326 · ≥6 casas · ≤25 MB) + Bônus Verde ≤ 4 MF (Triagem Nível 1 → Serpro AB+S; não substitui APP/RL 5 m) + CLI claraterra_local (0 bytes carteira · 0 CPFs na rede).
 
 ---
 
@@ -86,31 +86,30 @@
 - **Cues de gravação (Playwright — Busca NLP + Abas `Gargalos do CAR` e `Velocidade & Guia`):**
   1. `2:09–2:16`: Rápido retorno à busca NLP offline: **`imóveis ativos em Alfenas até 4 módulos fiscais`** → resolve IBGE `3101607` offline (`5.571` municípios, `0` LLM) e mostra SQL auditável + export GeoParquet 1.1 (validado PyQGIS 4.4.1 / GDAL 3.13.3) e `/ogc`.
   2. `2:16–2:24`: Abre **`Gargalos do CAR`**: painel das 27 UFs (`6,27M` aguardando análise · `7,89 anos` de idade média · municípios prioritários).
-  3. `2:24–2:36`: Abre **`Velocidade & Guia`**, clica ao vivo em **`⚡ Medir consulta MG no navegador`** e mostra o resultado em tempo real + cards do benchmark reproduzível (`40` consultas: `1.035,5 ms → 36,58 ms`; `SeaweedFS 4.58` real: `18` GETs `206`, `3,31%` lido; `assessment_v2 < 37 ms`; **`52` testes automatizados**).
+  3. `2:24–2:36`: Abre **`Velocidade & Guia`**, clica ao vivo em **`⚡ Medir consulta MG no navegador`** e mostra o resultado em tempo real + cards do benchmark reproduzível (`40` consultas: `1.035,5 ms → 36,58 ms`; `SeaweedFS 4.58` real: `18` GETs `206`, `3,31%` lido; `assessment_v2 < 37 ms`; **`57` testes automatizados**).
 - **`spoken_text`:**
-  > Na busca em português, cem por cento offline sobre os cinco mil quinhentos e setenta e um municípios do IBGE, consultamos Alfenas com SQL auditável e exportação Geo Parquê e O-G-C. Em Gargalos do CAR, gestores públicos monitoram a fila de seis vírgula vinte e sete milhões de imóveis nos vinte e sete estados. E em Velocidade e Guia, medimos Minas Gerais ao vivo no navegador junto aos nossos benchmarks reproduzíveis e cinquenta e dois testes automatizados.
+  > Na busca em português, cem por cento offline sobre os cinco mil quinhentos e setenta e um municípios do IBGE, consultamos Alfenas com SQL auditável e exportação Geo Parquê e O-G-C. Em Gargalos do CAR, gestores públicos monitoram a fila de seis vírgula vinte e sete milhões de imóveis nos vinte e sete estados. E em Velocidade e Guia, medimos Minas Gerais ao vivo no navegador junto aos nossos benchmarks reproduzíveis e cinquenta e sete testes automatizados.
 - **`caption_text`:**
-  > NLP offline (5.571 IBGE · 0 LLM + SQL) · GeoParquet 1.1 (PyQGIS/GDAL) + /ogc · Gargalos 27 UFs (6,27M fila · 7,89 anos) · Benchmark ao vivo MG + 40 consultas em 36,58 ms + SeaweedFS 3,31% + 52 testes automatizados.
+  > NLP offline (5.571 IBGE · 0 LLM + SQL) · GeoParquet 1.1 (PyQGIS/GDAL) + /ogc · Gargalos 27 UFs (6,27M fila · 7,89 anos) · Benchmark ao vivo MG + 40 consultas em 36,58 ms + SeaweedFS 3,31% + 57 testes automatizados.
 
 ---
 
 ### `D07_encerramento` (`2:36–2:42` · `6s`)
-- **Direção visual (Remotion):** Cartela limpa de 6 segundos: **CAR-ZeroLoad C1 v2 · `GPL-3.0-or-later` · UN DPGA · `https://proposal.contardi.dev/` · InovaCAR · Desafio 3**.
+- **Direção visual (Remotion):** Cartela limpa de 6 segundos: **Claraterra · `GPL-3.0-or-later` · UN DPGA · `https://proposal.contardi.dev/` · `github.com/urielcontardi/claraterra` · InovaCAR · Desafio 3**.
 - **`spoken_text`:**
-  > CAR Zero Load C-Um v-dois: código aberto Gê Pê Éle três, ao vivo em proposal ponto contardi ponto dev.
+  > Claraterra: código aberto Gê Pê Éle três, ao vivo em proposal ponto contardi ponto dev.
 - **`caption_text`:**
-  > CAR-ZeroLoad C1 v2 · GPL-3.0-or-later · UN DPGA · Ao vivo em https://proposal.contardi.dev/ · InovaCAR · Desafio 3.
+  > Claraterra · GPL-3.0-or-later · UN DPGA · Ao vivo em https://proposal.contardi.dev/ · InovaCAR · Desafio 3.
 
 ---
 
-## Checklist Técnico de Gravação (Onda 2C)
+## Checklist Técnico de Gravação (`Claraterra` — Etapa B2)
 1. **Backend com sidecar nacional `assessment_v2` + prova internacional Colômbia habilitados:**
    ```bash
    CAR_ASSESSMENT_V2_DIR="$PWD/data/assessment_v2" \
-   CAR_DPG_DIR="$PWD/data/dpg_international" \
      .venv/bin/uvicorn sicar_datahub.api.main:app --host 127.0.0.1 --port 8501
    ```
-2. **Qualidade visual:** Playwright em `1920×1080`, `device_scale_factor=1`, 30 fps, cursor suave com ripple verde visível, pausa curta antes dos cliques e terminal de alto contraste para a demonstração do CLI `zeroload_local`.
+2. **Qualidade visual:** Playwright em `1920×1080`, `device_scale_factor=1`, 30 fps, cursor suave com ripple verde visível, pausa curta antes dos cliques e terminal de alto contraste para a demonstração do CLI `claraterra_local`.
 3. **Orçamento de fala calibrado:** ~385 palavras → **`~162s` (`2m42s`)**, dentro da faixa **`2m35s–2m45s`**, com **93,2% de tela cheia ao vivo** e ~18s de folga abaixo do teto de `3:00`.
-4. **Stems Cláusula 13.1:** exportar `video/stems/prototipo_no_voice.mp4` e `video/stems/prototipo_bgm.wav`.
-5. **Higiene editorial e visual:** marca única **CAR-ZeroLoad C1 v2**, zero menção obsoleta à CMN 5.081 vigente, zero rótulo acusatório em `OpenASV-SINAFLOR`, aviso explícito de que o Modo Bônus Verde não substitui APP/RL 5 m e zero alegação de certificação formal OGC TEAM Engine ainda.
+4. **Stems sem voz:** exportar `video/stems/claraterra_prototipo_no_voice.mp4` e `video/stems/claraterra_prototipo_bgm.wav` para substituição opcional pela voz humana do proponente.
+5. **Higiene editorial e visual:** marca única **Claraterra**, zero menção a normas CMN revogadas, zero rótulo acusatório em `OpenASV-SINAFLOR`, aviso explícito de que o Modo Bônus Verde não substitui APP/RL 5 m e zero alegação de certificação formal OGC TEAM Engine ainda.

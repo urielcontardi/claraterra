@@ -22,7 +22,7 @@ FIELD_DOCS: list[dict[str, str]] = [
     {
         "field": "geoid",
         "type": "VARCHAR",
-        "origin": "CAR-ZeroLoad (formato legado próprio)",
+        "origin": "Claraterra (formato legado próprio)",
         "description": "Identificador determinístico derivado da geometria no snapshot, sem equivalência com padrões externos ou atestado EUDR.",
         "lgpd": "Pode vincular registros à mesma geometria; não garante anonimato.",
     },
@@ -64,28 +64,28 @@ FIELD_DOCS: list[dict[str, str]] = [
     {
         "field": "overlap_pct",
         "type": "FLOAT",
-        "origin": "CAR-ZeroLoad (STRtree)",
+        "origin": "Claraterra (STRtree)",
         "description": "Percentual calculado sobre vizinhos no snapshot, conforme regras do enriquecimento; não substitui avaliação ambiental.",
         "lgpd": "Derivado geoespacial público.",
     },
     {
         "field": "iso19157_score",
         "type": "DOUBLE (0–100)",
-        "origin": "CAR-ZeroLoad (nome de campo legado)",
+        "origin": "Claraterra (nome de campo legado)",
         "description": "Heurística de qualidade cadastral e geométrica, sem avaliação de conformidade com ISO 19157.",
         "lgpd": "Derivado técnico público.",
     },
     {
         "field": "esg_grade / esg_score",
         "type": "VARCHAR / INT opcional",
-        "origin": "CAR-ZeroLoad ESG",
+        "origin": "Claraterra ESG",
         "description": "Nota cadastral histórica A–D e pontuação 0–100, sem indicar elegibilidade, aprovação de crédito ou regularidade ambiental. Novos cálculos mantêm os campos sem classificação.",
         "lgpd": "Derivado técnico público.",
     },
     {
         "field": "cluster_name",
         "type": "VARCHAR",
-        "origin": "CAR-ZeroLoad ML (K-Means)",
+        "origin": "Claraterra ML (K-Means)",
         "description": "Perfil territorial automático agrupando imóveis por atributos do snapshot, como porte e sobreposição.",
         "lgpd": "Derivado estatístico público.",
     },
@@ -143,7 +143,7 @@ QUICK_GUIDES: list[dict[str, str]] = [
 
 FAQ_ITEMS: list[dict[str, str]] = [
     {
-        "q": "O CAR-ZeroLoad é integrado oficialmente ao RER-DSP?",
+        "q": "O Claraterra é integrado oficialmente ao RER-DSP?",
         "a": "Não. O protótipo pode operar em paralelo com snapshot próprio, inclusive em storage compatível com S3. Não houve homologação no ambiente oficial.",
     },
     {

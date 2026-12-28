@@ -1,5 +1,7 @@
 # Dossiê do Torneio Adversarial — Ideias Vencedoras e Plano de Execução `CAR-ZeroLoad C1 v2`
 
+> **Nota histórica de marca (28/12/2026):** Este documento é preservado como registro histórico do Torneio Adversarial original. Após banca dedicada de naming, a marca oficial da proposta vencedora evoluiu de `CAR-ZeroLoad` / `CAR-ZeroLoad C1 v2` para **`Claraterra`** (`https://github.com/urielcontardi/claraterra`), mantendo integralmente a arquitetura, as métricas e o escopo técnico aqui consolidados.
+
 **Projeto:** InovaCAR (Edital ENAP nº 299/2026 · Ciclo 1 · Programa CAR DPG)  
 **Data de consolidação:** 25/12/2026  
 **Prazo oficial da Fase 1:** `22/01/2027` *(meta de protocolo interno: `20/01/2027`)*  

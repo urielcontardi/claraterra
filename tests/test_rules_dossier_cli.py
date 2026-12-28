@@ -1,4 +1,4 @@
-"""Testes abrangentes para Frente 3 do CAR-ZeroLoad C1 v2:
+"""Testes abrangentes para Frente 3 do Claraterra:
 - Motor declarativo Rule-as-Code (5 YAMLs + SHA-256 + casos de borda dos 3 juízes)
 - Exportador e Validador Estrito EUDR TRACES NT (RFC 7946 / EPSG:4326 / chunking <= 25 MB)
 - Gerador de Dossiê Auditável 1-Clique (JSON + HTML self-contained + SHA-256)

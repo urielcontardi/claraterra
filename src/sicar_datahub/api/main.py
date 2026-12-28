@@ -1,4 +1,4 @@
-"""Aplicação principal FastAPI — CAR-ZeroLoad (InovaCAR Desafio 3)."""
+"""Aplicação principal FastAPI — Claraterra (InovaCAR Desafio 3)."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ async def lgpd_and_perf_middleware(request: Request, call_next):
     response = await call_next(request)
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
-    response.headers["X-CAR-ZeroLoad-Version"] = APP_VERSION
+    response.headers["X-Claraterra-Version"] = APP_VERSION
     response.headers["X-Response-Time-Ms"] = str(elapsed_ms)
     # Nome legado; não infere ausência de dados pessoais nem conformidade.
     response.headers["X-LGPD-Personal-Data"] = "not-assessed"
@@ -89,7 +89,7 @@ def health() -> JSONResponse:
     return JSONResponse(
         {
             "status": "ok",
-            "service": "car-zeroload",
+            "service": "claraterra",
             "version": APP_VERSION,
             "license": "GPL-3.0",
             "rer_dsp_compatible": False,  # Integração oficial não validada.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""National Sidecar Assessment v2 (CAR-ZeroLoad C1 v2 — Frente 2).
+"""National Sidecar Assessment v2 (Claraterra — Frente 2).
 
 Ingests 7 official federal geospatial layers (100% public endpoints, zero WAF/CAPTCHA bypass,
 full SHA-256 + UTC provenance in manifest_v2.json) and performs streaming Pass-A spatial

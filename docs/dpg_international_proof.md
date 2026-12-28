@@ -1,6 +1,6 @@
 # Prova Internacional de Bem Público Digital (UN DPGA) — Colômbia (`CO-EUDR`)
 
-Este documento comprova na prática que o mesmo motor **GeoParquet 1.1 + DuckDB Spatial (`EPSG:6933`) + Rule-as-Code (YAML)** do **CAR-ZeroLoad** opera integralmente fora do Brasil — sobre dados oficiais públicos e abertos da **República da Colômbia** (país florestal tropical prioritário para a cooperação climática internacional e o Regulamento Europeu Antidesmatamento — EUDR) — **com 0 linhas de código alteradas no motor (`src/sicar_datahub/`)**.
+Este documento comprova na prática que o mesmo motor **GeoParquet 1.1 + DuckDB Spatial (`EPSG:6933`) + Rule-as-Code (YAML)** do **Claraterra** opera integralmente fora do Brasil — sobre dados oficiais públicos e abertos da **República da Colômbia** (país florestal tropical prioritário para a cooperação climática internacional e o Regulamento Europeu Antidesmatamento — EUDR) — **com 0 linhas de código alteradas no motor (`src/sicar_datahub/`)**.
 
 Para migrar a pilha de análise espacial de Brasil (`SICAR / ICMBio / FUNAI`) para a Colômbia (`ANT UAF / PNN RUNAP / ANT Resguardos Indígenas`), bastou fornecer:
 1. Arquivos **GeoParquet 1.1** (`EPSG:4326`, WKB, compressão ZSTD) gerados a partir de APIs públicas oficiais colombianas sob licença aberta **`CC BY-SA 4.0`**;
@@ -10,11 +10,11 @@ Para migrar a pilha de análise espacial de Brasil (`SICAR / ICMBio / FUNAI`) pa
 
 ## 1. Evidência de Conformidade com o UN DPGA — Digital Public Goods Standard (9 Indicadores)
 
-| # | Indicador do DPG Standard (UN DPGA) | Evidência concreta no CAR-ZeroLoad + Prova Colômbia |
+| # | Indicador do DPG Standard (UN DPGA) | Evidência concreta no Claraterra + Prova Colômbia |
 | :-: | :--- | :--- |
 | **1** | **Relevance to Sustainable Development Goals (SDGs)** | Contribui diretamente para o **ODS 15** (*Vida Terrestre — combate ao desmatamento e proteção de áreas protegidas*), **ODS 13** (*Ação contra a Mudança Global do Clima*), **ODS 2** (*Agricultura sustentável e pequenos produtores — UAF / Agricultura Familiar*) e **ODS 16** (*Instituições eficazes e transparência fundiária*). |
 | **2** | **Use of Approved Open Licenses** | Código-fonte sob **GNU GPL-3.0-or-later** ([LICENSE](../LICENSE)); dados oficiais colombianos ingeridos nesta prova sob **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)**, licença aberta aprovada pela Digital Public Goods Alliance. |
-| **3** | **Clear Ownership** | Propriedade do software claramente declarada no repositório aberto (`sicar-datahub`), e autoria institucional explícita das bases governamentais colombianas (**Agencia Nacional de Tierras — ANT** e **Parques Nacionales Naturales de Colombia — PNN/MADS**) registrada em [manifest.json](../data/dpg_international/manifest.json). |
+| **3** | **Clear Ownership** | Propriedade do software claramente declarada no repositório aberto ([`https://github.com/urielcontardi/claraterra`](https://github.com/urielcontardi/claraterra)), e autoria institucional explícita das bases governamentais colombianas (**Agencia Nacional de Tierras — ANT** e **Parques Nacionales Naturales de Colombia — PNN/MADS**) registrada em [manifest.json](../data/dpg_international/manifest.json). |
 | **4** | **Platform Independence** | 100% independente de fornecedor proprietário (*vendor-neutral*): utiliza exclusivamente padrões abertos (**Apache Parquet / GeoParquet 1.1**, **EPSG:4326 / EPSG:6933**, **DuckDB Spatial**, **YAML**, **Python/PyArrow/Shapely**), executando tanto localmente quanto em qualquer nuvem compatível com S3/HTTP. |
 | **5** | **Documentation** | Arquitetura, limites metodológicos, contrato offline, regras declarativas e reprodução passo a passo documentados em Markdown aberto ([README.md](../README.md), [phase2-offline.md](phase2-offline.md), [rules/README.md](../rules/README.md) e este relatório). |
 | **6** | **Mechanism for Extracting Data** | Todos os dados de entrada e saída são abertos, auditáveis e exportáveis em formatos padrão (**GeoParquet 1.1**, **GeoJSON RFC 7946**, **JSON**, **CSV**) sem *lock-in*; script reproduzível [fetch_dpg_tropical_demo.py](../scripts/fetch_dpg_tropical_demo.py) reexecuta a ingestão e a análise online ou 100% offline (`--offline`). |
@@ -46,7 +46,7 @@ Todos os arquivos abaixo foram baixados em **25/12/2026** diretamente das APIs R
 ### Transparência metodológica
 - **Parâmetros de extração:** `outSR=4326`, `geometryPrecision=6` (~11 cm) e generalização vetorial controlada no servidor REST (`maxAllowableOffset=0.0001`° ≈ 11 m nas camadas ANT; `0.0002`° ≈ 22 m no RUNAP) para manter o pacote nacional compacto (`52,54 MiB` total em ZSTD).
 - **Reparo topológico auditado:** geometrias com auto-interseção na fonte oficial foram reparadas com `shapely.make_valid` (1.399 em UAF, 191 em RUNAP, 43 em Resguardos) e 5 registros não-poligonais/área nula em UAF foram descartados; toda a contagem está auditada em `manifest.json`.
-- **Escopo EUDR:** a prova cruza as UAFs contra **Áreas Protegidas (RUNAP)** e **Resguardos Indígenas Formalizados (ANT)** sob o corte **EUDR (`2020-12-31`, Reg. UE 2025/2650)** e o pacote [international_eudr_demo.yaml](../rules/international_eudr_demo.yaml) (`SHA-256: 2b912d123d03cb20b51d4e0af450b2f3d579f6f50afde46de88b4406a447b3d0`). Como explicitado no *disclaimer* do YAML, a emissão da DDS no TRACES NT requer adicionalmente camada anual de desmatamento pós-31/12/2020 (ex.: IDEAM SMBYC / Global Forest Watch) e comprovação documental de legalidade.
+- **Escopo EUDR:** a prova cruza as UAFs contra **Áreas Protegidas (RUNAP)** e **Resguardos Indígenas Formalizados (ANT)** sob o corte **EUDR (`2020-12-31`, Reg. UE 2025/2650)** e o pacote [international_eudr_demo.yaml](../rules/international_eudr_demo.yaml) (`SHA-256: 9658c3053fd3cf452c0ef9e63c99de0fa04f2628f81ce777c323d3a3170fa450`). Como explicitado no *disclaimer* do YAML, a emissão da DDS no TRACES NT requer adicionalmente camada anual de desmatamento pós-31/12/2020 (ex.: IDEAM SMBYC / Global Forest Watch) e comprovação documental de legalidade.
 
 ---
 
@@ -92,7 +92,7 @@ O cruzamento foi executado integralmente pelo mesmo pool `sicar_datahub.engine.s
 
 ## 4. Por que isso prova a Portabilidade Internacional (0 Linhas Alteradas)
 
-| Componente do `CAR-ZeroLoad` | Brasil (SICAR / CMN / EUDR) | Colômbia (ANT / PNN / EUDR) | Alteração em `src/` |
+| Componente do `Claraterra` | Brasil (SICAR / CMN / EUDR) | Colômbia (ANT / PNN / EUDR) | Alteração em `src/` |
 | :--- | :--- | :--- | :---: |
 | **Formato de armazenamento** | GeoParquet 1.1 (WKB, ZSTD, Morton) | GeoParquet 1.1 (WKB, ZSTD, Morton) | **0 linhas** |
 | **Motor de consulta espacial** | `sicar_datahub.engine.storage.DuckDBPool` (`LOAD spatial`) | `sicar_datahub.engine.storage.DuckDBPool` (`LOAD spatial`) | **0 linhas** |

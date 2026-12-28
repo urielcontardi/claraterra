@@ -42,7 +42,7 @@ NORMATIVE_FAQ: list[tuple[list[str], str, str]] = [
     ),
     (
         ["lgpd", "cpf", "privacidade", "dados pessoais", "geoid"],
-        "As respostas abertas do **CAR-ZeroLoad** não expõem campos de CPF, nome de titular ou contato. O campo `geoid` é um identificador determinístico derivado da geometria no snapshot (formato próprio do protótipo), sem equivalência com padrões externos e sem atestado de anonimato ou certificação LGPD, pois o código CAR, o GeoID e a localização ainda podem vincular registros.",
+        "As respostas abertas do **Claraterra** não expõem campos de CPF, nome de titular ou contato. O campo `geoid` é um identificador determinístico derivado da geometria no snapshot (formato próprio do protótipo), sem equivalência com padrões externos e sem atestado de anonimato ou certificação LGPD, pois o código CAR, o GeoID e a localização ainda podem vincular registros.",
         "Lei nº 13.709/2018 (LGPD) — referência normativa (sem atestado de conformidade)",
     ),
 ]

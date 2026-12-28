@@ -1,4 +1,4 @@
-# CAR-ZeroLoad — runtime do backend, Fase 1
+# Claraterra — runtime do backend, Fase 1
 
 ## Snapshot local ou remoto
 

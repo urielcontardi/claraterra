@@ -93,7 +93,7 @@ def prototype_flow(client, directory):
     write_csv(directory / "prototipo.csv", rows)
     write = ms(lap)
     total = ms(start)
-    require(int(r.headers["X-CAR-ZeroLoad-Bytes"]) == len(r.content), "header de produto divergente")
+    require(int(r.headers["X-Claraterra-Bytes"]) == len(r.content), "header de produto divergente")
     return dict(receive_ms=receive, save_input_ms=save, parse_ms=parse,
                 write_csv_ms=write, total_until_csv_ms=total, response_body_bytes=len(r.content),
                 selected=len(rows))

@@ -1,4 +1,4 @@
-# Benchmark local reproduzível — CAR-ZeroLoad
+# Benchmark local reproduzível — Claraterra
 
 O relatório em [`data/benchmarks/benchmark_results.json`](../data/benchmarks/benchmark_results.json) compara o **motor Python/DuckDB** com **SQL direto em DuckDB**, sem cache de resultados, sobre os **mesmos três Parquets locais enriquecidos** e, para MT e lote, o mesmo sidecar offline já calculado. Não representa um download integral do portal, WFS, rede, S3, HTTP, carga em serviço externo ou tempo de ingestão. Nenhum desses tempos foi medido. Não há baseline de download estimado.
 
@@ -12,7 +12,7 @@ uv sync --locked
 export CAR_DATA_DIR="$PWD/data"
 uv run --locked python -m scripts.run_benchmark --repeats 3 --assessment data/raw/phase2-pilot-mt-20261219
 # Alternativa sem substituir o relatório exibido pela UI:
-uv run --locked python -m scripts.run_benchmark --repeats 10 --assessment data/raw/phase2-pilot-mt-20261219 --output /tmp/zeroload-reteste.json
+uv run --locked python -m scripts.run_benchmark --repeats 10 --assessment data/raw/phase2-pilot-mt-20261219 --output /tmp/claraterra-reteste.json
 ```
 
 É preciso ter a extensão **DuckDB Spatial instalada localmente para a versão usada**. O runner só carrega a extensão: não instala nem busca arquivos remotos. Precisa também de `enriched/uf={MG,MT,DF}/data.parquet` no formato que o motor consome. O conjunto padrão do pipeline DF/AP **não basta**: quando o benchmark é chamado dentro do pipeline e faltam partições, ele informa que não mediu e preserva o relatório anterior. A CLI dedicada falha com status diferente de zero na ausência de partições ou se as validações falharem.

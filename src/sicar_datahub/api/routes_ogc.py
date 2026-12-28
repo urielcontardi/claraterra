@@ -61,7 +61,7 @@ def _collection(request: Request, collection_id: str) -> dict:
 @router.get("/", include_in_schema=False)
 def ogc_landing(request: Request) -> dict[str, Any]:
     return {
-        "title": "CAR-ZeroLoad — OGC API - Features",
+        "title": "Claraterra — OGC API - Features",
         "description": "Acesso geoespacial granular ao Cadastro Ambiental Rural em CRS84.",
         "links": [
             _link(request.url_for("ogc_landing"), "self"),

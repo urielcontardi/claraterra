@@ -1,4 +1,4 @@
-/* CAR-ZeroLoad Frontend v4 — Cartographic Monochrome + Forest Editorial UX */
+/* Claraterra Frontend — Cartographic Monochrome + Forest Editorial UX */
 
 const ESG_COLORS = { A: "#166534", B: "#475569", C: "#B45309", D: "#B91C1C" };
 const STATUS_COLORS = { AT: "#166534", PE: "#475569", SU: "#B45309", CA: "#B91C1C" };
@@ -915,7 +915,7 @@ async function openInspector(cod, flyTo = false) {
           <p>Código CAR, área, situação, etapa e polígono.</p>
         </div>
         <div class="insp-prov-row">
-          <span class="prov-badge prov-derived">Análise CAR-ZeroLoad C1 v2</span>
+          <span class="prov-badge prov-derived">Análise Claraterra</span>
           <p>GeoID, cruzamento 7 camadas federais (EPSG:6933) e motor declarativo YAML.</p>
         </div>
       </div>
@@ -1480,7 +1480,7 @@ function renderLocalBenchmark(report) {
         <h4>${scenarioNames[x.id]}</h4>
         <p><strong>${fmtInt(x.returned)}</strong> registros · ${fmtBytes(x.canonical_json_bytes)} de JSON normalizado</p>
         <div class="bench-bar-row"><div class="bar-lbl"><span>SQL direto (mediana)</span><span class="mono">${fmtNum(x.direct_sql.median_ms, 2)} ms</span></div></div>
-        <div class="bench-bar-row"><div class="bar-lbl"><span>CAR-ZeroLoad sem cache de resultado (mediana)</span><span class="mono">${fmtNum(x.engine_cold.median_ms, 2)} ms</span></div></div>
+        <div class="bench-bar-row"><div class="bar-lbl"><span>Claraterra sem cache de resultado (mediana)</span><span class="mono">${fmtNum(x.engine_cold.median_ms, 2)} ms</span></div></div>
         <p class="muted-sm">Parquet CAR local: ${fmtBytes(x.local_input_file_bytes)} em disco.</p>
         ${report.assessment_bundle && ["spatial_mt", "batch_50"].includes(x.id)
           ? `<p class="muted-sm">Sidecar offline: ${fmtInt(x.id === "spatial_mt" ? report.assessment_bundle.spatial_rows_matched : report.assessment_bundle.batch_rows_matched)} correspondências no recorte MT. Não mede ETL nem cobertura nacional.</p>`
@@ -1892,7 +1892,7 @@ window.addEventListener("DOMContentLoaded", () => {
     btnDlJson.addEventListener("click", () => {
       if (!lastDossierJson) return;
       const blob = new Blob([JSON.stringify(lastDossierJson, null, 2)], { type: "application/json;charset=utf-8" });
-      triggerBlobDownload(blob, "dossie_car_zeroload_c1v2.json");
+      triggerBlobDownload(blob, "dossie_claraterra.json");
     });
   }
 
@@ -1907,7 +1907,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const btnCopyCli = document.getElementById("btn-copy-cli");
   if (btnCopyCli) {
     btnCopyCli.addEventListener("click", async () => {
-      const cmd = "python -m sicar_datahub.cli.zeroload_local --input carteira.csv --mte-csv lista_suja.csv --output-dir ./dossie_local";
+      const cmd = "python -m sicar_datahub.cli.claraterra_local --input carteira.csv --mte-csv lista_suja.csv --output-dir ./dossie_local";
       const ok = await copyTextToClipboard(cmd);
       if (!ok) return;
       btnCopyCli.textContent = "✓ Comando copiado (0 bytes enviados)";

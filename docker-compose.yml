@@ -1,7 +1,7 @@
 services:
-  car-zeroload:
+  claraterra:
     build: .
-    container_name: car-zeroload-api
+    container_name: claraterra-api
     ports:
       - "8000:8000"
     environment:

@@ -11,7 +11,7 @@ Converte todas as camadas para GeoParquet 1.1 (EPSG:4326, WKB, compressão ZSTD)
 registra hashes SHA-256 e proveniência em data/dpg_international/manifest.json e
 executa o cruzamento espacial real em DuckDB Spatial (projeção área equivalente
 EPSG:6933) avaliado pelas regras declarativas de rules/international_eudr_demo.yaml,
-utilizando o mesmo DuckDBPool do CAR-ZeroLoad (zero linhas alteradas em src/).
+utilizando o mesmo DuckDBPool do Claraterra (zero linhas alteradas em src/).
 """
 
 from __future__ import annotations
@@ -423,7 +423,7 @@ def run_duckdb_eudr_screening(out_dir: Path, rules_path: Path) -> dict[str, Any]
     storage_crs = str(rules["spatial_config"]["storage_crs"])
     area_crs = str(rules["spatial_config"]["area_crs"])
 
-    # Reutiliza exatamente o mesmo DuckDBPool do CAR-ZeroLoad (zero linhas alteradas em src/!)
+    # Reutiliza exatamente o mesmo DuckDBPool do Claraterra (zero linhas alteradas em src/!)
     pool = DuckDBPool(remote=None, size=2, threads=4)
     try:
         with pool.connection() as con:
@@ -770,7 +770,7 @@ def main() -> None:
 
     if not args.offline:
         manifest_datasets: dict[str, Any] = {}
-        with httpx.Client(follow_redirects=True, headers={"User-Agent": "CAR-ZeroLoad-DPG-Proof/1.0"}) as client:
+        with httpx.Client(follow_redirects=True, headers={"User-Agent": "Claraterra-DPG-Proof/1.0"}) as client:
             for spec in COLOMBIA_SOURCES:
                 print(f"[FETCH] {spec.key}: {spec.title} ({spec.institution}) ...")
                 features, fetch_stats = fetch_arcgis_geojson(spec, client)
@@ -804,7 +804,7 @@ def main() -> None:
             "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "country": "Colombia",
             "country_iso2": "CO",
-            "dpg_purpose": "Provar portabilidade internacional UN DPGA do motor CAR-ZeroLoad (GeoParquet 1.1 + DuckDB Spatial + Rule-as-Code) fora do Brasil sem alteração de código.",
+            "dpg_purpose": "Provar portabilidade internacional UN DPGA do motor Claraterra (GeoParquet 1.1 + DuckDB Spatial + Rule-as-Code) fora do Brasil sem alteração de código.",
             "area_crs": "EPSG:6933",
             "storage_crs": "EPSG:4326",
             "total_parquet_bytes": total_parquet_bytes,

@@ -45,7 +45,7 @@ DPGA_NINE_INDICATORS: list[dict[str, str]] = [
         "id": "3",
         "title": "Clear Ownership",
         "status": "Atendido",
-        "evidence": "Propriedade do software declarada no repositório aberto (sicar-datahub) e autoria institucional explícita das bases oficiais (ANT e PNN/MADS) registrada em manifest.json.",
+        "evidence": "Propriedade do software Claraterra declarada no repositório aberto (https://github.com/urielcontardi/claraterra) e autoria institucional explícita das bases oficiais (ANT e PNN/MADS) registrada em manifest.json.",
     },
     {
         "id": "4",

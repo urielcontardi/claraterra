@@ -39,4 +39,4 @@ SICAR_WFS_URL = os.getenv(
 
 LGPD_AUDIT_LOG = DATA_DIR / "lgpd_audit_v2.jsonl"
 APP_VERSION = "2.0.0"
-APP_TITLE = "CAR-ZeroLoad C1 v2 — Motor Cloud-Native, Dossiê 4-Normas + Bônus Verde e DPG Global"
+APP_TITLE = "Claraterra — Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)"

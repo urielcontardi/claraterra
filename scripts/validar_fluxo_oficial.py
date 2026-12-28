@@ -156,7 +156,7 @@ def prototype(data_root, out, expected):
         r.raise_for_status()
         received_ms = ms(start)
         require(r.headers["content-type"].startswith("text/csv"), "export não é CSV")
-        require(int(r.headers["X-CAR-ZeroLoad-Bytes"]) == len(r.content), "header de bytes diverge")
+        require(int(r.headers["X-Claraterra-Bytes"]) == len(r.content), "header de bytes diverge")
         native = out / "prototipo-nativo.csv"
         native.write_bytes(r.content)
         native_on_disk_ms = ms(start)

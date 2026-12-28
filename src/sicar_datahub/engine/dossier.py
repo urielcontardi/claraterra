@@ -199,7 +199,7 @@ def build_dossier(
 
     dossier_json: dict[str, Any] = {
         "schema_version": "2.0.0",
-        "generator": "CAR-ZeroLoad C1 v2",
+        "generator": "Claraterra",
         "generated_at_utc": generated_at,
         "execution_mode": execution_mode,
         "summary": {
@@ -410,7 +410,7 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dossiê Auditável CAR-ZeroLoad C1 v2</title>
+<title>Dossiê Auditável Claraterra</title>
 <style>
   :root {{
     --bg: #F6F8F5;
@@ -552,7 +552,7 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
 <body>
 <div class="container">
   <header class="doc-header">
-    <div class="eyebrow">CAR-ZeroLoad C1 v2 · Dossiê Normativo Auditável</div>
+    <div class="eyebrow">Claraterra · Dossiê Normativo Auditável</div>
     <h1>Relatório Executivo 4-Normas + Bônus Verde &amp; EUDR TRACES NT</h1>
     <div class="header-meta">
       <span>Gerado em (UTC): <strong class="mono">{_esc(dossier_json["generated_at_utc"])}</strong></span>

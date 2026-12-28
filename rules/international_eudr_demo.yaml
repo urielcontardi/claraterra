@@ -62,7 +62,7 @@ border_sliver_threshold:
   sliver_classification: alerta_borda_revisao
   material_classification: impedimento_material
   rationale: >-
-    Mesma regra determinística aplicada no Brasil (CAR-ZeroLoad): interseções
+    Mesma regra determinística aplicada no Brasil (Claraterra): interseções
     estritamente inferiores a 0,5 ha E inferiores a 1,0% da área da parcela são
     classificadas como alerta_borda_revisao (sliver cartográfico de borda),
     evitando bloqueio automático cego por diferenças de escala entre cadastros

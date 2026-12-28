@@ -1,4 +1,4 @@
-"""Suite de testes automatizados (pytest) — CAR-ZeroLoad (InovaCAR Desafio 3)."""
+"""Suite de testes automatizados (pytest) — Claraterra (InovaCAR Desafio 3)."""
 
 from __future__ import annotations
 
@@ -14,8 +14,10 @@ def test_health() -> None:
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
+    assert body["service"] == "claraterra"
     assert body["license"] == "GPL-3.0"
     assert body["rer_dsp_compatible"] is False
+    assert r.headers.get("X-Claraterra-Version") == body["version"]
     assert r.headers.get("X-LGPD-Personal-Data") == "not-assessed"
 
 

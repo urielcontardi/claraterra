@@ -3,7 +3,7 @@
   "generated_at_utc": "2026-12-25T23:22:17Z",
   "country": "Colombia",
   "country_iso2": "CO",
-  "dpg_purpose": "Provar portabilidade internacional UN DPGA do motor CAR-ZeroLoad (GeoParquet 1.1 + DuckDB Spatial + Rule-as-Code) fora do Brasil sem alteração de código.",
+  "dpg_purpose": "Provar portabilidade internacional UN DPGA do motor Claraterra (GeoParquet 1.1 + DuckDB Spatial + Rule-as-Code) fora do Brasil sem alteração de código.",
   "area_crs": "EPSG:6933",
   "storage_crs": "EPSG:4326",
   "total_parquet_bytes": 55094252,

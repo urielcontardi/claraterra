@@ -224,7 +224,7 @@ def export_imoveis(
         media_type=media_type,
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
-            "X-CAR-ZeroLoad-Bytes": str(len(data)),
+            "X-Claraterra-Bytes": str(len(data)),
         },
     )
 
@@ -425,7 +425,7 @@ def telemetry() -> dict[str, Any]:
     return get_engine().get_telemetry()
 
 
-@router.get("/benchmarks", summary="Benchmark local: motor CAR-ZeroLoad vs SQL direto no mesmo snapshot")
+@router.get("/benchmarks", summary="Benchmark local: motor Claraterra vs SQL direto no mesmo snapshot")
 def benchmarks() -> dict[str, Any]:
     bpath = BENCHMARKS_DIR / "benchmark_results.json"
     if not bpath.exists():

@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAR-ZeroLoad C1 v2 — Atlas Inteligente do CAR, Dossiê 4-Normas &amp; DPG Global</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111D18'/%3E%3Cpath d='M16 5L7 10v12l9 5 9-5V10l-9-5z' fill='none' stroke='%23A7D7B8' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 27V16M16 16L7 10M16 16l9-6' fill='none' stroke='%23A7D7B8' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Claraterra — Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)</title>
+  <meta name="description" content="Claraterra: acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111D18'/%3E%3Cpath d='M16 5.5L26 11.2V20.8L16 26.5L6 20.8V11.2L16 5.5Z' fill='none' stroke='%23A7D7B8' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9.5 19.5C12.2 15.6 19.8 15.6 22.5 19.5' fill='none' stroke='%23A7D7B8' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='12.2' r='2.4' fill='%23A7D7B8'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261226b" />
+  <link rel="stylesheet" href="/static/styles.css?v=claraterra" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
@@ -19,12 +20,13 @@
     <div class="nav-brand">
       <div class="brand-mark" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M12 22V12M12 12L3 7M12 12l9-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 2.5L20.5 7.3V16.7L12 21.5L3.5 16.7V7.3L12 2.5Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>
+          <path d="M6.5 15.2C8.9 11.8 15.1 11.8 17.5 15.2" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+          <circle cx="12" cy="8.8" r="2" fill="currentColor"/>
         </svg>
       </div>
       <div>
-        <span class="brand-name">CAR-ZeroLoad</span>
+        <span class="brand-name">Claraterra</span>
         <span class="brand-sub" id="brand-scale">Carregando base nacional do CAR...</span>
       </div>
     </div>
@@ -328,7 +330,7 @@
             <p class="card-desc">
               Sua carteira bancária com CPF e o CSV do MTE nunca saem da máquina local. O CLI faz apenas HTTP Range GETs dos índices públicos e gera o dossiê localmente:
             </p>
-            <pre class="cli-code-block" id="cli-zeroload-cmd">python -m sicar_datahub.cli.zeroload_local \
+            <pre class="cli-code-block" id="cli-claraterra-cmd">python -m sicar_datahub.cli.claraterra_local \
   --input carteira.csv \
   --mte-csv lista_suja.csv \
   --output-dir ./dossie_local</pre>
@@ -443,7 +445,7 @@
           <span class="kicker">Medições locais reproduzíveis · Código aberto GPL-3.0</span>
           <h2 class="view-title">Velocidade da consulta e tamanho da resposta</h2>
           <p class="view-lead">
-            O benchmark compara o motor CAR-ZeroLoad com SQL direto sobre os mesmos arquivos locais.
+            O benchmark compara o motor Claraterra com SQL direto sobre os mesmos arquivos locais.
             Nenhum tempo de download do portal foi medido.
           </p>
         </div>
@@ -563,6 +565,22 @@
     </div>
   </section>
 
-  <script src="/static/app.js?v=20261226b"></script>
+  <footer class="site-footer" role="contentinfo">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand">
+        <span class="footer-wordmark">Claraterra</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-tagline">Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)</span>
+      </div>
+      <div class="site-footer-links">
+        <span class="mono">GPL-3.0-or-later</span>
+        <a href="https://github.com/urielcontardi/claraterra" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/docs" target="_blank" rel="noopener">OpenAPI</a>
+        <a href="/ogc" target="_blank" rel="noopener">OGC API</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js?v=claraterra"></script>
 </body>
 </html>

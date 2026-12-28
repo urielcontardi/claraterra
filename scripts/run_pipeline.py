@@ -10,7 +10,7 @@ from scripts.run_benchmark import run_benchmarks
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Executa pipeline completo do CAR-ZeroLoad")
+    parser = argparse.ArgumentParser(description="Executa pipeline completo do Claraterra")
     parser.add_argument("--ufs", nargs="+", default=["DF", "AP"], help="UFs para ingerir (ex: DF AP)")
     parser.add_argument("--max-per-layer", type=int, default=None, help="Limite opcional de features por camada")
     parser.add_argument("--skip-ingest", action="store_true", help="Pula ingestão WFS e roda apenas enriquecimento + benchmark")

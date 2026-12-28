@@ -1,4 +1,4 @@
-"""ETL Cloud-Native do CAR-ZeroLoad:
+"""ETL Cloud-Native do Claraterra:
 Suporta 3 fontes oficiais/abertas plugáveis:
   1. Cloud-Native GeoParquet / SeaweedFS S3 (ex.: RER-DSP S3 ou Source Cooperative WRI Brazil CAR)
      com predicate pushdown via DuckDB HTTPFS (baixa apenas os Row Groups das UFs solicitadas).

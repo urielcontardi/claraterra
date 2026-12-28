@@ -791,7 +791,7 @@ class CarQueryEngine:
             "lgpd_compliant": False,  # Não há atestado de conformidade.
             "privacy_scope": "A projeção não inclui CPF ou titular; o código, o GeoID e a localização "
                              "podem vincular registros. Não implica anonimato nem certificação LGPD.",
-            "standard": "CAR-ZeroLoad GeoID legado (formato próprio)",
+            "standard": "Claraterra GeoID legado (formato próprio)",
             "results": results,
             "telemetry": tel,
         }

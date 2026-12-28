@@ -1,4 +1,4 @@
-"""Benchmark local: motor CAR-ZeroLoad vs DuckDB SQL direto no mesmo snapshot."""
+"""Benchmark local: motor Claraterra vs DuckDB SQL direto no mesmo snapshot."""
 from __future__ import annotations
 
 import argparse

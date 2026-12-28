@@ -1,7 +1,7 @@
-"""CLI Zero-Data-Egress do CAR-ZeroLoad C1 v2.
+"""CLI Zero-Data-Egress do Claraterra (módulo legado compatível; alias: `claraterra_local`).
 
 Execução:
-    python -m sicar_datahub.cli.zeroload_local \\
+    python -m sicar_datahub.cli.claraterra_local \\
         --input carteira.csv \\
         --output-dir ./out \\
         --source <diretorio_local | http(s)://... | s3://...> \\
@@ -547,8 +547,8 @@ def run_zeroload_local(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m sicar_datahub.cli.zeroload_local",
-        description="CAR-ZeroLoad C1 v2 — CLI Zero-Data-Egress (triagem 100% local sobre Parquets públicos).",
+        prog="python -m sicar_datahub.cli.claraterra_local",
+        description="Claraterra — CLI Zero-Data-Egress (triagem 100% local sobre Parquets públicos).",
     )
     parser.add_argument("--input", required=True, type=Path, help="CSV local da carteira (cod_imovel e opcional cpf_cnpj).")
     parser.add_argument("--output-dir", required=True, type=Path, help="Diretório de saída para dossiê, TRACES NT e privacy_receipt.")

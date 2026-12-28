@@ -1,7 +1,7 @@
-# TCO Governo, Unit Economics B2B e Modelo de Sustentabilidade — CAR-ZeroLoad C1 v2
+# TCO Governo, Unit Economics B2B e Modelo de Sustentabilidade — Claraterra
 
-**Data-base: 26/12/2026 · Valores em BRL nominais · Horizonte: 12 meses.**  
-Este documento apresenta: (1) as premissas transparentes de planejamento para o **piloto institucional governamental (Ano 1)** do **CAR-ZeroLoad C1 v2** (Desafio 3 do InovaCAR); (2) o **modelo de negócios estilo Red Hat** imune à Cláusula 13.2 do Edital e compatível com a licença **`GPL-3.0-or-later`**; e (3) os **Unit Economics B2B realistas** para cooperativas e pequenos/médios exportadores na janela regulatória **2027 (EUDR + CMN 5.303)**. Valores unitários são hipóteses de planejamento — não constituem cotação vinculante nem economia faturada medida na produção do SICAR — e serão aferidos em piloto autorizado na Fase 2.
+**Data-base: 28/12/2026 · Valores em BRL nominais · Horizonte: 12 meses.**  
+Este documento apresenta: (1) as premissas transparentes de planejamento para o **piloto institucional governamental (Ano 1)** do **Claraterra** (Desafio 3 do InovaCAR); (2) o **modelo de negócios estilo Red Hat** 100% compatível com a **Cláusula 12 (§§12.1 e 12.5)** do Edital Enap nº 299/2026 (PI 100% do autor e Termo de Cessão de Uso gratuito opcional), com o **Briefing Oficial (código aberto / DPG)** e com a licença **`GPL-3.0-or-later`**; e (3) os **Unit Economics B2B realistas** para cooperativas e pequenos/médios exportadores na janela regulatória **2027 (EUDR + CMN 5.303)**. Valores unitários são hipóteses de planejamento — não constituem cotação vinculante nem economia faturada medida na produção do SICAR — e serão aferidos em piloto autorizado na Fase 2.
 
 ---
 
@@ -48,9 +48,9 @@ Este documento apresenta: (1) as premissas transparentes de planejamento para o 
 
 ---
 
-## 3. Modelo de Sustentabilidade Estilo Red Hat (Imune à Cláusula 13.2)
+## 3. Modelo de Sustentabilidade Estilo Red Hat (Alinhado à Cláusula 12 e ao Briefing Oficial DPG)
 
-Não existe contradição entre entregar um **Bem Público Digital 100% `GPL-3.0-or-later`** (aderente à **Cláusula 13.2** e ao **Termo de Cessão de Uso §12.5** do Edital Enap nº 299/2026) e construir um negócio recorrente saudável. O **CAR-ZeroLoad C1 v2** segue o **modelo Red Hat**: o software é livre e auditável; a monetização provém de **operação gerenciada, conveniência instantânea, curadoria normativa contínua e SLA institucional**.
+Não existe contradição entre entregar um **Bem Público Digital 100% `GPL-3.0-or-later`** (aderente à **Cláusula 12 §§12.1 e 12.5** do Edital Enap nº 299/2026 — PI 100% do autor e Termo de Cessão de Uso gratuito opcional ao poder público — e ao **Briefing Oficial**) e construir um negócio recorrente saudável que não depende de compromisso de contratação pública. O **Claraterra** segue o **modelo Red Hat**: o software é livre e auditável; a monetização provém de **operação gerenciada, conveniência instantânea, curadoria normativa contínua e SLA institucional**.
 
 | Linha de Oferta | Público-Alvo | Precificação de Referência | Relação com o Núcleo `GPL-3.0-or-later` |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Em vez de projetar margens irreais de software puro, separamos explicitamente **
 
 ### 4.1 Estrutura de Margens e Premissas de Equilíbrio
 
-| Indicador Financeiro | Premissa Realista (C1 v2) | Fundamentação Técnica / Operacional |
+| Indicador Financeiro | Premissa Realista (Claraterra) | Fundamentação Técnica / Operacional |
 |---|---|---|
 | **Margem Bruta de Infraestrutura** | **~90%** | Pilha sem GPU e sem LLM pago; base nacional inteira (`3,40 GiB` + `266,41 MiB`) roda em instâncias enxutas com custo marginal por consulta na casa de frações de centavo (`~R$ 250–350/mês` de nuvem por *tenant* ou pool compartilhado). |
 | **Margem Operacional Projetada** | **55% – 65%** | Após descontar curadoria mensal de camadas oficiais (IBAMA, FUNAI, ICMBio, INCRA, SFB, INPE PRODES, SINAFLOR), suporte técnico a cooperativas, manutenção de regras YAML, impostos (~11–15% Simples/Lucro Presumido) e esforço comercial. |
@@ -78,7 +78,7 @@ Em vez de projetar margens irreais de software puro, separamos explicitamente **
 ### 4.2 Catalisador de Conversão nos 90 Dias de Aceleração (`08/03` a `10/06/2027`)
 
 - **Urgência regulatória real no calendário:** o Demoday ocorre em **`10/06/2027`** — exatamente **20 dias antes da EUDR para micro/pequenos (`30/06/2027`)** e **21 dias antes da trava PRODES `> 4–15 MF` da CMN 5.303 (`01/07/2027`)**.
-- **Funil *Zero-Friction*:** o **Dossiê Expresso PIX (`R$ 149–199`)** e os pilotos gratuitos de 30 dias com o CLI **`zeroload_local`** eliminam a barreira de sigilo bancário (LC 105/2001) e reduzem drasticamente o CAC para converter **3 a 5 cooperativas piloto** ainda antes do Demoday, pavimentando o caminho até o *breakeven* de **14 clientes** no 2º semestre de 2027 e o primeiro **ACT → CPSI estadual**.
+- **Funil *Zero-Friction*:** o **Dossiê Expresso PIX (`R$ 149–199`)** e os pilotos gratuitos de 30 dias com o CLI **`claraterra_local`** eliminam a barreira de sigilo bancário (LC 105/2001) e reduzem drasticamente o CAC para converter **3 a 5 cooperativas piloto** ainda antes do Demoday, pavimentando o caminho até o *breakeven* de **14 clientes** no 2º semestre de 2027 e o primeiro **ACT → CPSI estadual**.
 
 ---
 

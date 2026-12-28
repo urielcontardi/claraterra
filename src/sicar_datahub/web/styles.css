@@ -1,4 +1,4 @@
-/* CAR-ZeroLoad Design System — Cartographic Monochrome + Forest Accent (#166534) */
+/* Claraterra Design System — Cartographic Monochrome + Forest Accent (#166534) */
 
 :root {
   --canvas: #f5f6f4;
@@ -82,9 +82,9 @@ body {
   display: block;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 16px;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  font-size: 16.5px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 .brand-sub {
@@ -1153,7 +1153,8 @@ body {
 
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .two-col-wide { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.stack-col { display: flex; flex-direction: column; gap: 20px; }
+.stack-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.surface-card pre { max-width: 100%; overflow-x: auto; }
 
 @media (max-width: 960px) {
   .two-col, .two-col-wide { grid-template-columns: minmax(0, 1fr); }
@@ -1404,7 +1405,7 @@ body {
 }
 .live-bench-banner strong { color: #a7d7b8; }
 
-/* INTERACTIVE VISUAL INFOGRAPHIC (HOJE VS CAR-ZEROLOAD) — EDITORIAL PALETTE */
+/* INTERACTIVE VISUAL INFOGRAPHIC (HOJE VS CLARATERRA) — EDITORIAL PALETTE */
 .explainer-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1992,7 +1993,7 @@ body {
 .assessment-summary p { margin: .4rem 0; }
 
 /* ============================================================================
-   CAR-ZeroLoad C1 v2 — Editorial Normative Extensions (Cartographic Monochrome)
+   Claraterra — Editorial Normative Extensions (Cartographic Monochrome)
    ============================================================================ */
 .sr-only {
   position: absolute;
@@ -2563,4 +2564,66 @@ body {
     max-width: none;
     z-index: 1200;
   }
+}
+
+/* EDITORIAL SITE FOOTER */
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding: 16px 24px;
+  margin-top: 28px;
+}
+.site-footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.site-footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.footer-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.footer-sep { color: var(--line-strong); }
+.footer-tagline { color: var(--ink-muted); }
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.site-footer-links a {
+  color: var(--ink-mid);
+  text-decoration: none;
+  font-weight: 600;
+}
+.site-footer-links a:hover {
+  color: var(--canopy);
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .map-floating-controls {
+    left: 12px;
+    right: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100% - 24px);
+  }
+  .site-footer { padding: 14px 14px; }
+  .site-footer-inner { flex-direction: column; align-items: flex-start; }
+  .footer-sep { display: none; }
 }
