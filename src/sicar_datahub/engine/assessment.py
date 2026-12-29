@@ -10,6 +10,7 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
+from sicar_datahub.config import resolve_assessment_v2_dir
 from sicar_datahub.engine.storage import DuckDBPool, UF_NAMES, partition_paths, sql_string
 from sicar_datahub.etl.spatial_screening import CAR_PREFIXES, ENV_PREFIXES
 
@@ -18,6 +19,123 @@ METRICS = ("coverage", "status", "count", "area_ha", "pct", "reason")
 MISSING = dict(coverage="nao_coberto", status="nao_avaliado",
                count=None, area_ha=None, pct=None)
 PRE_TRIAGEM = {"revisao_sugerida", "dados_insuficientes", "consulta_indicativa"}
+
+METHODOLOGY_SUMMARY = (
+    "Interseção geométrica real em área equivalente EPSG:6933 com união de sobreposições; "
+    "lascas < 0,5 ha e < 1% são sinalizadas como alerta de borda; reconciliação ASV/PRODES "
+    "usa limiar de 85% de cobertura espacial."
+)
+
+# Catálogo público das 7 bases federais (metadados institucionais estáticos;
+# datas, contagens de polígonos válidos, URLs e SHA-256 são sempre lidos de manifest_v2.json)
+FEDERAL_SOURCE_CATALOG: tuple[dict[str, str], ...] = (
+    {
+        "key": "ibama_embargo",
+        "label": "Embargos do IBAMA",
+        "agency": "IBAMA",
+        "default_catalog_url": "https://dadosabertos.ibama.gov.br/pt_BR/dataset/termos-de-embargo",
+        "default_endpoint_url": "https://pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/3/query",
+        "methodology_note": "Termos de embargo ambiental vigentes (polígonos oficiais), cruzados em área equivalente EPSG:6933 com união de sobreposições.",
+    },
+    {
+        "key": "funai_ti",
+        "label": "Terras Indígenas (FUNAI)",
+        "agency": "FUNAI",
+        "default_catalog_url": "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas/geprocessamento",
+        "default_endpoint_url": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_terra_indigena_a/MapServer/12/query",
+        "methodology_note": "Limites oficiais de Terras Indígenas publicados pela FUNAI, avaliados por interseção geométrica real em EPSG:6933.",
+    },
+    {
+        "key": "icmbio_uc",
+        "label": "Unidades de Conservação (ICMBio)",
+        "agency": "ICMBio",
+        "default_catalog_url": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/dados_geoespaciais",
+        "default_endpoint_url": "https://geoservicos.inde.gov.br/geoserver/ICMBio/ows",
+        "methodology_note": "Unidades de Conservação Federais (INDE/ICMBio), verificadas por interseção geométrica em área equivalente EPSG:6933.",
+    },
+    {
+        "key": "incra_quilombola",
+        "label": "Territórios Quilombolas (INCRA)",
+        "agency": "INCRA",
+        "default_catalog_url": "https://certificacao.incra.gov.br/csv_shp/export_shp.py",
+        "default_endpoint_url": "https://pamgia.ibama.gov.br/server/rest/services/BasesSincronizadas/lim_quilombos_incra_a/MapServer/0/query",
+        "methodology_note": "Polígonos oficiais de Territórios Quilombolas (INCRA), cruzados por interseção geométrica real em EPSG:6933.",
+    },
+    {
+        "key": "sfb_cnfp_b",
+        "label": "Florestas Públicas Não Destinadas (SFB)",
+        "agency": "SFB",
+        "default_catalog_url": "https://snif.florestal.gov.br/pt-br/florestas-publicas",
+        "default_endpoint_url": "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_area_nao_destinada_a/MapServer/6/query",
+        "methodology_note": "Cadastro Nacional de Florestas Públicas (CNFP Tipo B — não destinadas), filtro tipo='TIPO B', em EPSG:6933.",
+    },
+    {
+        "key": "inpe_prodes",
+        "label": "Desmatamento Recente (INPE PRODES)",
+        "agency": "INPE",
+        "default_catalog_url": "https://terrabrasilis.dpi.inpe.br/downloads/",
+        "default_endpoint_url": "https://terrabrasilis.dpi.inpe.br/download/dataset/",
+        "methodology_note": "Desmatamento anual oficial nos 6 biomas brasileiros (TerraBrasilis/PRODES), recortes pós-2019 (CMN) e pós-2020 (EUDR).",
+    },
+    {
+        "key": "openasv_sinaflor",
+        "label": "Autorizações de Supressão (IBAMA SINAFLOR)",
+        "agency": "IBAMA / SINAFLOR",
+        "default_catalog_url": "https://pamgia.ibama.gov.br/server/rest/services/SINAFLORGEO/sinaflor_proj_externo_merge_a/MapServer/6",
+        "default_endpoint_url": "https://pamgia.ibama.gov.br/server/rest/services/SINAFLORGEO/sinaflor_proj_externo_merge_a/MapServer/6/query",
+        "methodology_note": "Autorizações Emitidas/Retificadas de ASV e Uso Alternativo do Solo; reconciliação neutra sobre PRODES com limiar de 85% de cobertura.",
+    },
+)
+
+
+def build_federal_sources_catalog(manifest_or_sources: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Monta a lista auditável das 7 bases federais a partir do manifest_v2.json (ou fallback seguro)."""
+    raw_sources: dict[str, Any] = {}
+    if isinstance(manifest_or_sources, dict):
+        candidate = manifest_or_sources.get("sources")
+        if isinstance(candidate, dict):
+            raw_sources = candidate
+        else:
+            raw_sources = manifest_or_sources
+
+    items: list[dict[str, Any]] = []
+    for meta in FEDERAL_SOURCE_CATALOG:
+        key = meta["key"]
+        src = raw_sources.get(key) if isinstance(raw_sources.get(key), dict) else {}
+        features_raw = src.get("features") if src.get("features") is not None else src.get("valid_polygons")
+        try:
+            valid_polygons = int(features_raw) if features_raw is not None else None
+        except (TypeError, ValueError):
+            valid_polygons = None
+
+        items.append({
+            "key": key,
+            "label": meta["label"],
+            "agency": meta["agency"],
+            "catalog_url": src.get("official_catalog") or src.get("catalog_url") or meta["default_catalog_url"],
+            "endpoint_url": src.get("endpoint") or src.get("endpoint_url") or meta["default_endpoint_url"],
+            "retrieved_at_utc": src.get("retrieved_at_utc"),
+            "valid_polygons": valid_polygons,
+            "sha256": src.get("sha256"),
+            "coverage": src.get("coverage") or ("coberto" if valid_polygons else "nao_coberto"),
+            "layer": src.get("layer"),
+            "methodology_note": meta["methodology_note"],
+        })
+    return items
+
+
+def load_federal_sources_from_manifest(bundle: Path | None = None) -> list[dict[str, Any]]:
+    """Lê `manifest_v2.json` dinamicamente quando disponível, com fallback seguro para catálogo público."""
+    target_dir = bundle if bundle is not None else resolve_assessment_v2_dir()
+    if target_dir is not None:
+        manifest_path = Path(target_dir) / "manifest_v2.json"
+        if manifest_path.is_file():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                return build_federal_sources_catalog(manifest)
+            except Exception:
+                pass
+    return build_federal_sources_catalog(None)
 
 # Mapeamento de prefixo Parquet (assessment_v2) -> chave canônica compatível com RuleEngine
 V2_THEME_SPECS: tuple[tuple[str, str], ...] = (
@@ -192,10 +310,12 @@ class AssessmentStoreV2:
             uf: (info.get("sha256") if isinstance(info, dict) else None)
             for uf, info in (manifest.get("ufs") or {}).items()
         }
+        self._sources_catalog: list[dict[str, Any]] = build_federal_sources_catalog(manifest)
         self._sources_provenance: dict[str, dict[str, Any]] = {
             name: {
                 "coverage": src.get("coverage"),
                 "official_catalog": src.get("official_catalog"),
+                "endpoint": src.get("endpoint"),
                 "layer": src.get("layer"),
                 "features": src.get("features"),
                 "sha256": src.get("sha256"),
@@ -234,6 +354,24 @@ class AssessmentStoreV2:
             "national_theme_counts": deepcopy(m.get("national_theme_counts")),
             "national_asv_reconciliation_counts": deepcopy(m.get("national_asv_reconciliation_counts")),
             "sources": deepcopy(self._sources_provenance),
+            "sources_catalog": deepcopy(self._sources_catalog),
+        }
+
+    def get_sources(self) -> dict[str, Any]:
+        """Retorna catálogo auditável das 7 bases federais lido dinamicamente do manifest_v2.json."""
+        m = self._manifest
+        return {
+            "schema_version": m.get("schema_version", 2),
+            "manifest_loaded": True,
+            "generated_at_utc": m.get("generated_at_utc"),
+            "area_crs": m.get("area_crs", "EPSG:6933"),
+            "asv_full_coverage_threshold": m.get("asv_full_coverage_threshold", 0.85),
+            "sliver_thresholds": {"max_area_ha": 0.5, "max_pct": 1.0},
+            "ufs_count": m.get("ufs_count", len(self._partitions)),
+            "total_imoveis": m.get("total_imoveis"),
+            "methodology_summary": METHODOLOGY_SUMMARY,
+            "count": len(self._sources_catalog),
+            "sources": deepcopy(self._sources_catalog),
         }
 
     def _row_to_payload(self, row_tuple: tuple[Any, ...]) -> dict[str, Any]:

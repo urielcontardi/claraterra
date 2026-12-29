@@ -13,8 +13,15 @@ import json
 from datetime import date, datetime, timezone
 from typing import Any
 
+from urllib.parse import urlparse
+
 from shapely.geometry import Point
 
+from sicar_datahub.engine.assessment import (
+    METHODOLOGY_SUMMARY,
+    build_federal_sources_catalog,
+    load_federal_sources_from_manifest,
+)
 from sicar_datahub.engine.rules_engine import RuleEngine
 from sicar_datahub.engine.traces_nt import (
     TRACES_MAX_DDS_BYTES,
@@ -102,6 +109,7 @@ def build_dossier(
     source_crs: str = "EPSG:4674",
     max_traces_bytes: int = TRACES_MAX_DDS_BYTES,
     reference_date: str | date | datetime | None = None,
+    federal_sources: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Gera o pacote completo de Dossiê Auditável: dossier_json, dossier_html e traces_nt_chunks."""
     engine = rule_engine or RuleEngine()
@@ -197,6 +205,18 @@ def build_dossier(
         validate_each=True,
     )
 
+    if federal_sources is not None:
+        resolved_federal_sources = list(federal_sources)
+    elif isinstance(assessment_provenance, dict) and isinstance(assessment_provenance.get("sources"), dict):
+        # Usa as fontes reais embutidas no assessment_v2 quando presentes
+        prov_sources = assessment_provenance["sources"]
+        if any(k in prov_sources for k in ("ibama_embargo", "inpe_prodes", "openasv_sinaflor")):
+            resolved_federal_sources = build_federal_sources_catalog(prov_sources)
+        else:
+            resolved_federal_sources = load_federal_sources_from_manifest()
+    else:
+        resolved_federal_sources = load_federal_sources_from_manifest()
+
     dossier_json: dict[str, Any] = {
         "schema_version": "2.0.0",
         "generator": "Claraterra",
@@ -214,6 +234,8 @@ def build_dossier(
             "rules": engine.rules_metadata(),
             "snapshot_sha256": snapshot_sha256,
             "assessment_provenance": assessment_provenance,
+            "federal_sources": resolved_federal_sources,
+            "methodology_summary": METHODOLOGY_SUMMARY,
             "traces_nt_chunks": [
                 {
                     "filename": c["filename"],
@@ -254,6 +276,70 @@ def _esc(val: Any) -> str:
     return html.escape("" if val is None else str(val), quote=True)
 
 
+def _fmt_int_pt(val: int | None) -> str:
+    if val is None:
+        return "—"
+    return f"{int(val):,}".replace(",", ".")
+
+
+def format_dossier_overlap_area(area_ha: float | None, *, status: str | None = None) -> str:
+    """Formata área de sobreposição evitando arredondamento enganoso 0,0 ha para lascas < 0,05 ha."""
+    if area_ha is None:
+        return "—"
+    try:
+        a = float(area_ha)
+    except (TypeError, ValueError):
+        return "—"
+    if a <= 0:
+        if status == "intersecao":
+            return "< 1 m² (< 0,05 ha)"
+        return "0,00 ha"
+    if a < 0.05:
+        m2 = round(a * 10_000)
+        if m2 >= 1:
+            return f"{_fmt_int_pt(m2)} m² (< 0,05 ha)"
+        return "< 1 m² (< 0,05 ha)"
+    return f"{a:,.2f} ha".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def format_dossier_overlap_pct(pct: float | None, *, status: str | None = None) -> str:
+    """Formata percentual de sobreposição evitando 0,00% para lascas positivas minúsculas."""
+    if pct is None:
+        return "—"
+    try:
+        p = float(pct)
+    except (TypeError, ValueError):
+        return "—"
+    if p <= 0:
+        if status == "intersecao":
+            return "< 0,01%"
+        return "0,00%"
+    if p < 0.01:
+        return "< 0,01%"
+    if p < 0.1:
+        return f"{p:.2f}% (< 0,1%)".replace(".", ",")
+    return f"{p:.2f}%".replace(".", ",")
+
+
+def _fmt_snapshot_date(iso_str: str | None) -> str:
+    if not iso_str:
+        return "Não carregado"
+    raw = str(iso_str).strip()
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return f"{dt.strftime('%d/%m/%Y')}<br><small class=\"mono\">{dt.strftime('%Y-%m-%d %H:%M UTC')}</small>"
+    except ValueError:
+        return _esc(raw)
+
+
+def _display_url_host(url: str | None) -> str:
+    if not url:
+        return "—"
+    parsed = urlparse(url)
+    host = parsed.netloc or url
+    return host.removeprefix("www.")
+
+
 def render_dossier_html(dossier_json: dict[str, Any]) -> str:
     """Renderiza dossiê HTML5 self-contained (offline-first, pronto para impressão em PDF)."""
     summary = dossier_json["summary"]
@@ -292,15 +378,15 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
                 else "cls-amber" if cls in {"alerta_borda_revisao", "nao_coberto", "asv_nao_localizada_revisao_documental", "asv_camada_nao_coberta"}
                 else "cls-green"
             )
-            area_str = "—" if lyr["area_ha"] is None else f'{lyr["area_ha"]:.4f} ha'
-            pct_str = "—" if lyr["pct"] is None else f'{lyr["pct"]:.2f}%'
+            area_str = format_dossier_overlap_area(lyr["area_ha"], status=lyr["status"])
+            pct_str = format_dossier_overlap_pct(lyr["pct"], status=lyr["status"])
             layer_rows.append(
                 f"<tr>"
                 f"<td><strong>{_esc(lyr['label'])}</strong><br><small class=\"mono\">{_esc(lyr['layer'])}</small></td>"
                 f"<td>{_esc(lyr['coverage'])}</td>"
                 f"<td>{_esc(lyr['status'])}</td>"
-                f"<td class=\"num\">{area_str}</td>"
-                f"<td class=\"num\">{pct_str}</td>"
+                f"<td class=\"num\">{_esc(area_str)}</td>"
+                f"<td class=\"num\">{_esc(pct_str)}</td>"
                 f"<td><span class=\"tag {c_class}\">{_esc(cls)}</span></td>"
                 f"</tr>"
             )
@@ -400,6 +486,21 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
         for rm in prov["rules"].values()
     )
 
+    federal_sources = prov.get("federal_sources") or load_federal_sources_from_manifest()
+    source_rows = "\n".join(
+        f"<tr>"
+        f"<td><strong>{_esc(src.get('label') or src.get('key'))}</strong>"
+        f"<br><small class=\"muted\">{_esc(src.get('methodology_note') or '')}</small></td>"
+        f"<td class=\"nowrap\"><strong>{_esc(src.get('agency') or '—')}</strong></td>"
+        f"<td class=\"nowrap\"><a class=\"src-link\" href=\"{_esc(src.get('catalog_url') or '#')}\" target=\"_blank\" rel=\"noopener noreferrer\">{_esc(_display_url_host(src.get('catalog_url')))} &#8599;</a></td>"
+        f"<td class=\"nowrap\">{_fmt_snapshot_date(src.get('retrieved_at_utc'))}</td>"
+        f"<td class=\"num mono\">{_esc(_fmt_int_pt(src.get('valid_polygons')))}</td>"
+        f"<td class=\"mono hash-cell\">{_esc(src.get('sha256') or '—')}</td>"
+        f"</tr>"
+        for src in federal_sources
+    )
+    methodology_note = prov.get("methodology_summary") or METHODOLOGY_SUMMARY
+
     disclaimer_items = "\n".join(
         f'<li><strong>{_esc(d["rule_id"])} (v{_esc(d["version"])}):</strong> {_esc(d["text"])}</li>'
         for d in dossier_json["disclaimers"]
@@ -411,6 +512,7 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dossiê Auditável Claraterra</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111D18'/%3E%3Cpath d='M16 5.5L26 11.2V20.8L16 26.5L6 20.8V11.2L16 5.5Z' fill='none' stroke='%23A7D7B8' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9.5 19.5C12.2 15.6 19.8 15.6 22.5 19.5' fill='none' stroke='%23A7D7B8' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='12.2' r='2.4' fill='%23A7D7B8'/%3E%3C/svg%3E">
 <style>
   :root {{
     --bg: #F6F8F5;
@@ -540,6 +642,10 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
     font-size: 0.78rem;
   }}
   .muted {{ color: var(--muted); font-size: 0.88rem; }}
+  .nowrap {{ white-space: nowrap; }}
+  .table-wrap {{ overflow-x: auto; }}
+  .src-link {{ color: var(--green); font-weight: 600; text-decoration: none; white-space: nowrap; font-size: 0.82rem; }}
+  .src-link:hover {{ text-decoration: underline; }}
   h3, h4 {{ margin: 16px 0 8px; color: var(--ink); }}
   ul.disclaimers {{ padding-left: 20px; font-size: 0.84rem; color: var(--muted); }}
   ul.disclaimers li {{ margin-bottom: 8px; }}
@@ -582,6 +688,27 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
       <thead><tr><th>Regra</th><th>Versão</th><th>Vigência</th><th>Data de Corte</th><th>SHA-256 (YAML)</th></tr></thead>
       <tbody>{rule_rows}</tbody>
     </table>
+  </section>
+
+  <section class="card">
+    <span class="eyebrow">Proveniência Territorial · EPSG:6933</span>
+    <h3>Proveniência e Auditoria das 7 Bases Federais</h3>
+    <p class="muted">{_esc(methodology_note)}</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Base Federal</th>
+            <th>Órgão</th>
+            <th>URL Oficial</th>
+            <th>Snapshot</th>
+            <th class="num">Polígonos Oficiais</th>
+            <th>SHA-256 (Base)</th>
+          </tr>
+        </thead>
+        <tbody>{source_rows}</tbody>
+      </table>
+    </div>
   </section>
 
   <section class="card">

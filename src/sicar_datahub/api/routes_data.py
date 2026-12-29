@@ -259,6 +259,14 @@ def assessment_v2_summary() -> dict[str, Any]:
     return summary
 
 
+@router.get(
+    "/assessment/sources",
+    summary="Proveniência auditável das 7 bases federais (datas, URLs oficiais, polígonos válidos e SHA-256)",
+)
+def assessment_v2_sources() -> dict[str, Any]:
+    return get_engine().get_assessment_sources()
+
+
 @router.post(
     "/dossier",
     summary="Dossiê Auditável 1-Clique (4 Normas CMN/EUDR + Bônus Verde + SHA-256 + TRACES NT)",
@@ -289,6 +297,7 @@ def create_dossier(req: DossierRequest, response: Response) -> dict[str, Any]:
             rule_engine=engine.rule_engine,
             execution_mode="api_publica",
             reference_date=req.reference_date,
+            federal_sources=engine.get_assessment_sources()["sources"],
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -324,6 +333,7 @@ def get_dossier_html(
             rule_engine=engine.rule_engine,
             execution_mode="api_publica",
             reference_date=reference_date,
+            federal_sources=engine.get_assessment_sources()["sources"],
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -29,6 +29,8 @@ from sicar_datahub.config import ENRICHED_DIR, LAKEHOUSE_DIR, resolve_assessment
 from sicar_datahub.engine.assessment import (
     Assessment,
     AssessmentStoreV2,
+    METHODOLOGY_SUMMARY,
+    build_federal_sources_catalog,
     not_assessed,
     not_assessed_v2,
 )
@@ -148,6 +150,24 @@ class CarQueryEngine:
 
     def get_assessment_v2_summary(self) -> dict[str, Any] | None:
         return self.assessment_v2.get_summary() if self.assessment_v2 is not None else None
+
+    def get_assessment_sources(self) -> dict[str, Any]:
+        if self.assessment_v2 is not None:
+            return self.assessment_v2.get_sources()
+        fallback = build_federal_sources_catalog(None)
+        return {
+            "schema_version": 2,
+            "manifest_loaded": False,
+            "generated_at_utc": None,
+            "area_crs": "EPSG:6933",
+            "asv_full_coverage_threshold": 0.85,
+            "sliver_thresholds": {"max_area_ha": 0.5, "max_pct": 1.0},
+            "ufs_count": len(self._properties),
+            "total_imoveis": None,
+            "methodology_summary": METHODOLOGY_SUMMARY,
+            "count": len(fallback),
+            "sources": fallback,
+        }
 
     def evaluate_item_rules(
         self,

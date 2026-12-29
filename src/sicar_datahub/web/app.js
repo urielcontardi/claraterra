@@ -108,10 +108,79 @@ let dpgMap = null;
 let dpgParcelsLayer = null;
 let loadedRulesList = [];
 let currentInspCode = "";
+let assessmentSourcesCache = null;
+let assessmentSourcesPromise = null;
 
 const fmtInt = (n) => Number(n || 0).toLocaleString("pt-BR");
 const fmtNum = (n, d = 1) =>
   Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function formatOverlapPct(pct) {
+  const p = Number(pct);
+  if (!Number.isFinite(p) || p <= 0) return "0%";
+  if (p < 0.1) return "< 0,1%";
+  return `${fmtNum(p, 1)}%`;
+}
+
+function formatOverlapArea(areaHa, pct = null, isIntersection = false) {
+  const a = Number(areaHa);
+  const pctProvided = pct !== null && pct !== undefined && pct !== "" && Number.isFinite(Number(pct));
+  const p = pctProvided ? Number(pct) : null;
+
+  if (!Number.isFinite(a) || a <= 0) {
+    if (isIntersection) {
+      if (pctProvided) {
+        const pctStr = p <= 0 || p < 0.1 ? "< 0,1%" : `${fmtNum(p, 1)}%`;
+        return `< 0,05 ha (${pctStr})`;
+      }
+      return "< 0,05 ha";
+    }
+    return "0 ha";
+  }
+
+  const showPct = pctProvided && (p > 0 || isIntersection);
+  const pctStr = showPct ? (p <= 0 || p < 0.1 ? "< 0,1%" : `${fmtNum(p, 1)}%`) : "";
+
+  if (a < 0.05) {
+    const m2 = Math.round(a * 10000);
+    if (m2 > 0) {
+      return showPct ? `${fmtInt(m2)} m² (< 0,05 ha · ${pctStr})` : `${fmtInt(m2)} m² (< 0,05 ha)`;
+    }
+    return showPct ? `< 0,05 ha (${pctStr})` : "< 0,05 ha";
+  }
+  const areaStr = `${fmtNum(a, 1)} ha`;
+  return showPct ? `${areaStr} (${pctStr})` : areaStr;
+}
+
+function formatSnapshotDateBr(isoStr) {
+  if (!isoStr) return "Não carregado";
+  const raw = String(isoStr).trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+  return raw;
+}
+
+async function ensureAssessmentSources() {
+  if (assessmentSourcesCache) return assessmentSourcesCache;
+  if (!assessmentSourcesPromise) {
+    assessmentSourcesPromise = fetch("/api/v1/assessment/sources")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.sources)) {
+          assessmentSourcesCache = data;
+        }
+        return assessmentSourcesCache;
+      })
+      .catch(() => null)
+      .finally(() => {
+        assessmentSourcesPromise = null;
+      });
+  }
+  return assessmentSourcesPromise;
+}
+
+window.formatOverlapArea = formatOverlapArea;
+window.formatOverlapPct = formatOverlapPct;
 const fmtCompact = (n) => {
   const v = Number(n || 0);
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2).replace(".", ",")}M`;
@@ -836,7 +905,7 @@ function renderTable(items, total) {
         <td><span class="pill pill-${escapeHtml(i.status_imovel)}">${STATUS_LABELS[i.status_imovel] || escapeHtml(i.status_imovel)}</span></td>
         <td>${escapeHtml(shortStageLabel(i.condicao) || "—")}</td>
         <td class="num">${fmtNum(i.area, 1)}</td>
-        <td class="num">${i.overlap_pct > 0 ? `<strong style="color:#B91C1C">${fmtNum(i.overlap_pct, 1)}%</strong>` : `<span style="color:#166534">0%</span>`}</td>
+        <td class="num">${i.overlap_pct > 0 ? `<strong style="color:#B91C1C">${formatOverlapPct(i.overlap_pct)}</strong>` : `<span style="color:#166534">0%</span>`}</td>
         <td class="num">${i.iso19157_score}/100</td>
         <td><span class="pill pill-${escapeHtml(i.esg_grade)}">Nota ${escapeHtml(i.esg_grade)}</span></td>
       </tr>`
@@ -889,7 +958,7 @@ function summarizeCombinedThemes(themes, keys) {
       const p = Number(m.pct || 0);
       if (a > maxArea) maxArea = a;
       if (p > maxPct) maxPct = p;
-      hitParts.push(`${label ? `${label}: ` : ""}${fmtNum(a, 1)} ha (${fmtNum(p, 1)}%)`);
+      hitParts.push(`${label ? `${label}: ` : ""}${formatOverlapArea(a, p, true)}`);
     }
   });
 
@@ -915,7 +984,75 @@ function summarizeCombinedThemes(themes, keys) {
   };
 }
 
-function renderHumanChecklist(v2) {
+function resolveSourcesMap(v2, sourcesPayload) {
+  const byKey = {};
+  const list = Array.isArray(sourcesPayload?.sources) ? sourcesPayload.sources : [];
+  list.forEach((s) => {
+    if (s && s.key) byKey[s.key] = s;
+  });
+  const provSources = v2?.provenance?.sources;
+  if (provSources && typeof provSources === "object") {
+    Object.entries(provSources).forEach(([k, v]) => {
+      if (!byKey[k] && v && typeof v === "object") {
+        byKey[k] = {
+          key: k,
+          label: k,
+          agency: k.toUpperCase(),
+          catalog_url: v.official_catalog || "",
+          endpoint_url: v.endpoint || "",
+          retrieved_at_utc: v.retrieved_at_utc || null,
+          valid_polygons: v.features ?? null,
+          sha256: v.sha256 || null,
+        };
+      }
+    });
+  }
+  return { byKey, list };
+}
+
+function renderAuditSourcesAccordion(sourcesPayload, v2) {
+  const { list } = resolveSourcesMap(v2, sourcesPayload);
+  const sourcesHtml = list.length
+    ? list
+        .map((src) => {
+          const snapDate = formatSnapshotDateBr(src.retrieved_at_utc);
+          const polyTxt = src.valid_polygons != null ? `${fmtInt(src.valid_polygons)} pol. válidos` : "Polígonos N/D";
+          const shaFull = String(src.sha256 || "");
+          const shaShort = shaFull ? shaFull.slice(0, 12) : "—";
+          const shaControl = shaFull
+            ? `<button type="button" class="audit-sha-btn" data-copy-sha="${escapeHtml(shaFull)}" title="Copiar SHA-256 completo: ${escapeHtml(shaFull)}">SHA ${escapeHtml(shaShort)}</button>`
+            : `<span class="mono">SHA —</span>`;
+          return `
+            <div class="audit-source-item">
+              <div class="audit-source-top">
+                <a class="audit-source-link" href="${escapeHtml(src.catalog_url || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label || src.key)} ↗</a>
+                <span class="audit-agency-tag">${escapeHtml(src.agency || "Federal")}</span>
+              </div>
+              <div class="audit-source-meta">
+                <span class="audit-meta-text">Snapshot <strong class="mono">${escapeHtml(snapDate)}</strong> · <span class="mono">${escapeHtml(polyTxt)}</span></span>
+                ${shaControl}
+              </div>
+            </div>`;
+        })
+        .join("")
+    : `<div class="audit-source-item"><div class="audit-source-meta">Metadados detalhados das 7 bases indisponíveis nesta sessão.</div></div>`;
+
+  return `
+    <details class="audit-sources-details" id="insp-audit-sources">
+      <summary>
+        <span>Auditar fontes, datas e cálculo das 7 bases</span>
+        <span class="filter-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="audit-sources-body">
+        <div class="audit-sources-list">${sourcesHtml}</div>
+        <p class="audit-method-note">
+          Interseção geométrica real em área equivalente <code>EPSG:6933</code> com união de sobreposições; lascas &lt; 0,5 ha e &lt; 1% são sinalizadas como alerta de borda; reconciliação ASV/PRODES usa limiar de 85% de cobertura espacial.
+        </p>
+      </div>
+    </details>`;
+}
+
+function renderHumanChecklist(v2, sourcesPayload = null) {
   if (!v2 || !v2.matched) {
     return `<div class="insp-checklist-block">
       <div class="insp-block-title">Checagem ambiental</div>
@@ -924,6 +1061,9 @@ function renderHumanChecklist(v2) {
   }
 
   const t = v2.themes || {};
+  const { byKey } = resolveSourcesMap(v2, sourcesPayload);
+  const srcUrl = (key) => byKey[key]?.catalog_url || "";
+
   const embargo = summarizeCombinedThemes(t, [{ key: "ibama_embargo", label: "" }]);
   const tiQuilombo = summarizeCombinedThemes(t, [
     { key: "funai_ti", label: "Terra Indígena" },
@@ -942,7 +1082,7 @@ function renderHumanChecklist(v2) {
   if (prodes19?.status === "intersecao" || prodes21?.status === "intersecao") {
     const mainProdes = (prodes21?.status === "intersecao" ? prodes21 : prodes19);
     const mat = isMaterialHit(prodes19) || isMaterialHit(prodes21);
-    const areaTxt = `${fmtNum(mainProdes.area_ha, 1)} ha (${fmtNum(mainProdes.pct, 1)}%)`;
+    const areaTxt = formatOverlapArea(mainProdes.area_ha, mainProdes.pct, true);
     if (mat && !hasFederalAsv) {
       prodesRow = { state: "hit", icon: "✕", detail: `Alerta detectado: ${areaTxt}`, detailCls: "is-hit" };
     } else {
@@ -957,26 +1097,38 @@ function renderHumanChecklist(v2) {
     prodesRow = { state: "ok", icon: "✓", detail: "Sem alertas recentes (PRODES)", detailCls: "" };
   }
 
-  const rows = [
-    { name: "Embargos do IBAMA", ...embargo },
-    { name: "Terras Indígenas e Quilombolas", ...tiQuilombo },
-    { name: "Unidades de Conservação e Florestas Públicas", ...ucCnfp },
-    { name: "Desmatamento recente (PRODES)", ...prodesRow },
-  ];
+  const showAsvActive = prodes19?.status === "intersecao" || prodes21?.status === "intersecao" || t.openasv_sinaflor?.status === "intersecao";
+  const asvArea = t.openasv_sinaflor?.status === "intersecao"
+    ? ` (${formatOverlapArea(t.openasv_sinaflor.area_ha, null, true)})`
+    : "";
+  const sinaflorRow = showAsvActive
+    ? {
+        state: hasFederalAsv ? "warn" : "neutral",
+        icon: hasFederalAsv ? "!" : "i",
+        detail: `${ASV_RECON_LABELS[asvStatus] || asvStatus}${asvArea}`,
+        detailCls: hasFederalAsv ? "is-warn" : "",
+      }
+    : {
+        state: "ok",
+        icon: "✓",
+        detail: "Sem alerta PRODES recente (não aplicável)",
+        detailCls: "",
+      };
 
-  const showAsv = prodes19?.status === "intersecao" || prodes21?.status === "intersecao" || t.openasv_sinaflor?.status === "intersecao";
-  if (showAsv) {
-    const asvArea = t.openasv_sinaflor?.status === "intersecao"
-      ? ` (${fmtNum(t.openasv_sinaflor.area_ha, 1)} ha)`
-      : "";
-    rows.push({
-      name: "Autorização de supressão (SINAFLOR)",
-      state: hasFederalAsv ? "warn" : "neutral",
-      icon: hasFederalAsv ? "!" : "i",
-      detail: `${ASV_RECON_LABELS[asvStatus] || asvStatus}${asvArea}`,
-      detailCls: hasFederalAsv ? "is-warn" : "",
-    });
-  }
+  const tiQuilomboKey = (t.quilombola?.status === "intersecao" && t.funai_ti?.status !== "intersecao")
+    ? "incra_quilombola"
+    : "funai_ti";
+  const ucCnfpKey = (t.cnfp_b?.status === "intersecao" && t.icmbio_uc?.status !== "intersecao")
+    ? "sfb_cnfp_b"
+    : "icmbio_uc";
+
+  const rows = [
+    { name: "Embargos do IBAMA", sourceUrl: srcUrl("ibama_embargo"), sourceTitle: "Portal oficial IBAMA (Embargos)", ...embargo },
+    { name: "Terras Indígenas e Quilombolas", sourceUrl: srcUrl(tiQuilomboKey), sourceTitle: tiQuilomboKey === "incra_quilombola" ? "Portal oficial INCRA (Quilombolas)" : "Portal oficial FUNAI (Terras Indígenas)", ...tiQuilombo },
+    { name: "Unidades de Conservação e Florestas Públicas", sourceUrl: srcUrl(ucCnfpKey), sourceTitle: ucCnfpKey === "sfb_cnfp_b" ? "Portal oficial SFB (CNFP Tipo B)" : "Portal oficial ICMBio (Unidades de Conservação)", ...ucCnfp },
+    { name: "Desmatamento recente (PRODES)", sourceUrl: srcUrl("inpe_prodes"), sourceTitle: "Portal oficial INPE TerraBrasilis (PRODES)", ...prodesRow },
+    { name: "Autorização de supressão (SINAFLOR)", sourceUrl: srcUrl("openasv_sinaflor"), sourceTitle: "Portal oficial IBAMA SINAFLOR (OpenASV)", ...sinaflorRow },
+  ];
 
   return `<div class="insp-checklist-block">
     <div class="insp-block-title">Verificação nas 7 bases federais</div>
@@ -985,12 +1137,16 @@ function renderHumanChecklist(v2) {
         <div class="check-row">
           <span class="check-mark ${r.state}" aria-hidden="true">${r.icon}</span>
           <div class="check-copy">
-            <div class="check-name">${escapeHtml(r.name)}</div>
+            <div class="check-head">
+              <span class="check-name">${escapeHtml(r.name)}</span>
+              ${r.sourceUrl ? `<a class="check-source-link" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.sourceTitle)}">Fonte ↗</a>` : ""}
+            </div>
             <div class="check-detail ${r.detailCls}">${escapeHtml(r.detail)}</div>
           </div>
         </div>
       `).join("")}
     </div>
+    ${renderAuditSourcesAccordion(sourcesPayload, v2)}
   </div>`;
 }
 
@@ -1042,7 +1198,10 @@ function triggerBlobDownload(blob, filename) {
 }
 
 async function openInspector(cod, flyTo = false) {
-  const resp = await fetch(`/api/v1/imoveis/${encodeURIComponent(cod)}`);
+  const [resp, sourcesPayload] = await Promise.all([
+    fetch(`/api/v1/imoveis/${encodeURIComponent(cod)}`),
+    ensureAssessmentSources(),
+  ]);
   if (!resp.ok) return false;
   const d = await resp.json();
   currentInspCode = d.cod_imovel;
@@ -1059,7 +1218,7 @@ async function openInspector(cod, flyTo = false) {
     ? "Não avaliado"
     : Number(d.overlap_pct) === 0
       ? "Sem sobreposição"
-      : `${fmtNum(d.overlap_pct, 1)}% (${d.overlap_count} viz.)`;
+      : `${formatOverlapPct(d.overlap_pct)} (${d.overlap_count} viz.)`;
   const htmlUrl = `/api/v1/dossier/${encodeURIComponent(d.cod_imovel)}/html`;
   const ruleSha = sem?.cmn_5193_2024?.sha256 ? `${sem.cmn_5193_2024.sha256.slice(0, 16)}…` : "—";
 
@@ -1086,7 +1245,7 @@ async function openInspector(cod, flyTo = false) {
         </div>
         <div class="insp-kv">
           <span>Área</span>
-          <strong class="mono">${fmtNum(d.area, 1)} ha · ${fmtNum(d.m_fiscal, 2)} MF</strong>
+          <strong class="mono">${Number(d.area) > 0 && Number(d.area) < 0.05 ? formatOverlapArea(d.area) : `${fmtNum(d.area, 1)} ha`} · ${fmtNum(d.m_fiscal, 2)} MF</strong>
         </div>
         <div class="insp-kv">
           <span>Sobreposição no CAR</span>
@@ -1098,7 +1257,7 @@ async function openInspector(cod, flyTo = false) {
         </div>
       </div>
 
-      ${renderHumanChecklist(d.assessment_v2)}
+      ${renderHumanChecklist(d.assessment_v2, sourcesPayload)}
 
       ${renderNextStepsBlock(verdict, d.rule_evaluation)}
 
@@ -1143,6 +1302,24 @@ async function openInspector(cod, flyTo = false) {
     inspTracesBtn.addEventListener("click", () =>
       downloadTracesNtForCodes([d.cod_imovel], `area_eudr_${d.cod_imovel}.geojson`)
     );
+  }
+
+  if (bodyEl && typeof bodyEl.querySelectorAll === "function") {
+    bodyEl.querySelectorAll("[data-copy-sha]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const fullSha = btn.dataset.copySha || "";
+        if (!fullSha) return;
+        const ok = await copyTextToClipboard(fullSha);
+        if (!ok) return;
+        const prev = btn.textContent;
+        btn.classList.add("copied");
+        btn.textContent = "✓ copiado";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = prev;
+        }, 1600);
+      });
+    });
   }
 
   const inspEl = document.getElementById("inspector");
@@ -1398,19 +1575,44 @@ async function runDossierBatch() {
             </div>`
           : "";
 
+        const activeHits = (entry.layer_breakdown || []).filter((l) => l.status === "intersecao");
+        const hitsHtml = activeHits.length
+          ? `<div class="batch-hits-list">
+              ${activeHits
+                .map((l) => {
+                  const isAsvLayer = l.layer === "openasv_sinaflor";
+                  const cls = isAsvLayer
+                    ? "is-neutral"
+                    : l.classification === "alerta_borda_revisao"
+                      ? "is-warn"
+                      : "";
+                  const areaFmt = isAsvLayer
+                    ? formatOverlapArea(l.area_ha, null, true)
+                    : formatOverlapArea(l.area_ha, l.pct, true);
+                  return `<span class="batch-hit-pill ${cls}">${escapeHtml(l.label)}: ${escapeHtml(areaFmt)}</span>`;
+                })
+                .join("")}
+            </div>`
+          : "";
+
+        const propAreaTxt = Number(p.area_ha) > 0 && Number(p.area_ha) < 0.05
+          ? formatOverlapArea(p.area_ha)
+          : `${fmtNum(p.area_ha, 1)} ha`;
+
         const htmlUrl = `/api/v1/dossier/${encodeURIComponent(p.cod_imovel)}/html?reference_date=${encodeURIComponent(refDate)}`;
 
         return `
           <article class="dossier-card ${v.sevCls}">
             <div class="esg-item-top">
               <div>
-                <div class="esg-item-loc">${escapeHtml(p.municipio)} · ${escapeHtml(p.uf)} <span class="mono muted-sm">(${fmtNum(p.area_ha, 1)} ha · ${fmtNum(p.m_fiscal, 2)} MF)</span></div>
+                <div class="esg-item-loc">${escapeHtml(p.municipio)} · ${escapeHtml(p.uf)} <span class="mono muted-sm">(${escapeHtml(propAreaTxt)} · ${fmtNum(p.m_fiscal, 2)} MF)</span></div>
                 <div class="esg-item-verdict mono">${escapeHtml(p.cod_imovel)}</div>
               </div>
               <span class="pill ${v.pillCls}">${escapeHtml(v.pillText)}</span>
             </div>
 
             <p class="esg-item-reason">${escapeHtml(v.desc)}</p>
+            ${hitsHtml}
             ${bvRibbon}
             ${asvKey !== "nao_aplicavel" && asvKey !== "nao_avaliado" ? `<div class="asv-neutral-box"><strong>SINAFLOR:</strong> ${escapeHtml(asvLabel)}</div>` : ""}
             ${routesHtml}
