@@ -1,4 +1,4 @@
-/* Claraterra Frontend — Cartographic Monochrome + Forest Editorial UX */
+/* Claraterra Frontend — Editorial Restraint, Human Verdicts & Progressive Disclosure */
 
 const ESG_COLORS = { A: "#166534", B: "#475569", C: "#B45309", D: "#B91C1C" };
 const STATUS_COLORS = { AT: "#166534", PE: "#475569", SU: "#B45309", CA: "#B91C1C" };
@@ -7,29 +7,122 @@ const TIPO_LABELS = { IRU: "Imóvel Rural", AST: "Assentamento", PCT: "Comunidad
 const CLUSTER_COLORS = ["#166534", "#2E6A4A", "#475569", "#B45309", "#B91C1C"];
 const FUNNEL_PALETTE = ["#166534", "#285F3F", "#3B6452", "#4F6A64", "#64748B", "#8593A3"];
 
-function clusterBarColor(c, idx) {
-  const name = String(c.name || "").toLowerCase();
-  if (name.includes("risco") || Number(c.avg_overlap_pct || 0) >= 40) return "#B91C1C";
-  if (name.includes("cancelad") || name.includes("inativ")) return "#64748B";
-  if (name.includes("fila")) return "#B45309";
-  if (name.includes("prontid")) return "#166534";
-  if (name.includes("médias") || name.includes("grandes")) return "#475569";
-  return CLUSTER_COLORS[idx % CLUSTER_COLORS.length];
-}
+const CAR_CODE_REGEX = /^[A-Z]{2}-\d{7}-[A-F0-9]{10,}$/i;
 
-const SCREENING_LABELS = { A: "Triagem inicial", B: "Acompanhar cadastro", C: "Revisão cadastral recomendada", D: "Atenção cadastral prioritária" };
+const EXAMPLE_PROPERTIES = {
+  "df-regular": "DF-5300108-0F88030695E54BA9BBB63E722493CB10",
+  "mt-alerta-asv": "MT-5104807-5F213999E3384BFFAC2B3DE7D65367CD",
+  "pa-embargo": "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE",
+};
 
-function shortStageLabel(stage) {
-  const s = String(stage || "").trim();
-  const low = s.toLowerCase();
-  if (low === "aguardando analise") return "Aguardando análise";
-  if (low.includes("aguardando atendimento")) return "Aguardando notificação";
-  if (low.includes("com ativos ambientais")) return "Conforme (c/ ativos ambientais)";
-  if (low.includes("em conformidade")) return "Conforme Lei 12.651/2012";
-  if (low.includes("regularizacao ambiental")) return "Aguardando regularização";
-  if (low.includes("cancelado por decisao")) return "Cancelado (decisão adm.)";
-  return s.length > 34 ? `${s.slice(0, 33)}…` : s;
-}
+const DIVERSE_BANK_SAMPLE = [
+  "DF-5300108-0F88030695E54BA9BBB63E722493CB10",
+  "MT-5104807-5F213999E3384BFFAC2B3DE7D65367CD",
+  "GO-5201504-DF117DDF7C1548D995E50FBE6A35BABC",
+  "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE",
+];
+
+const SCREENING_LABELS = {
+  A: "Regular (nota histórica A)",
+  B: "Acompanhar cadastro (nota B)",
+  C: "Revisão cadastral recomendada (nota C)",
+  D: "Atenção cadastral prioritária (nota D)",
+};
+
+const ASV_RECON_LABELS = {
+  nao_aplicavel: "Não aplicável (sem alerta PRODES recente).",
+  asv_federal_publicada: "Autorização federal (ASV) localizada no SINAFLOR — recomenda-se conferência documental.",
+  sobreposicao_parcial_revisao_humana: "Sobreposição parcial entre alerta PRODES e autorização federal no SINAFLOR — requer revisão humana.",
+  sem_poligono_federal_conferencia_estadual: "Sem polígono federal localizado no SINAFLOR — conferir autorização estadual (OEMA), TCA, PRA, PRAD ou laudo.",
+  nao_avaliado: "Não avaliado nesta base.",
+};
+
+const NORM_STATUS_SHORT = {
+  sem_impedimento_material_triagem: "Conforme triagem",
+  impedimento_material: "Impedimento material",
+  alerta_borda_revisao: "Alerta de borda",
+  dados_insuficientes: "Dados insuficientes",
+  monitoramento_continuo_obrigatorio: "Monitoramento >300 ha",
+  dispensado_ate_300_ha: "≤ 300 ha (sem gatilho)",
+  monitoramento_nao_obrigatorio_faixa: "≤ 300 ha (sem gatilho)",
+  conforme_triagem_prodes: "Sem PRODES ≥ 2019",
+  revisao_documental_asv_localizada: "ASV localizada (revisão)",
+  impedimento_escalonado_prodes: "PRODES ≥ 2019 (escalonado)",
+  apto_triagem_eudr: "Apto triagem EUDR",
+  elegivel_pre_triagem_eudr: "Apto triagem EUDR",
+  revisao_geometria_traces_nt: "Revisar geometria TRACES",
+  impedimento_desmatamento_pos_2020: "PRODES pós-2020",
+  elegivel_triagem_nivel_1: "Elegível Nível 1 (≤ 4 MF)",
+  elegivel_triagem_nivel_1_com_alerta_borda: "Elegível c/ alerta borda",
+  fora_recorte_agricultura_familiar: "Acima de 4 MF / fora",
+  nao_elegivel_triagem_nivel_1: "Não elegível (pendência)",
+  nao_elegivel_porte_ou_tipo: "Acima de 4 MF / tipo",
+  nao_elegivel_impedimento_material: "Com impedimento",
+  nao_elegivel_dados_insuficientes: "Dados insuficientes",
+};
+
+const UF_NAMES = {
+  AC: "Acre", AL: "Alagoas", AM: "Amazonas", AP: "Amapá",
+  BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo",
+  GO: "Goiás", MA: "Maranhão", MG: "Minas Gerais", MS: "Mato Grosso do Sul",
+  MT: "Mato Grosso", PA: "Pará", PB: "Paraíba", PE: "Pernambuco",
+  PI: "Piauí", PR: "Paraná", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
+  RO: "Rondônia", RR: "Roraima", RS: "Rio Grande do Sul",
+  SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins",
+};
+
+const FILTER_FIELD_IDS = [
+  "f-uf", "f-status", "f-esg", "f-overlap", "f-municipio",
+  "f-max-mf", "f-iru-small", "f-condicao", "f-updated-since", "f-updated-before",
+];
+
+const SICAR_PORTAL_URL = "https://consulta.car.gov.br/";
+const SICAR_WFS_BASE_URL = "https://geoserver.car.gov.br/geoserver/sicar/wfs";
+const SOURCE_COOP_URL = "https://source.coop/tristangruppwri/cadastral";
+const DATASET_MAX_DATE = "2026-07-01";
+const AUTO_POLYGON_ZOOM = 9;
+const MAX_MAP_POLYGONS = 600;
+const BRAZIL_BOUNDS = [[-33.8, -73.9], [5.3, -34.8]];
+
+let map, canvasRenderer, clusterLayer, geoLayer, highlightLayer, cleanTiles, satTiles;
+let charts = {};
+let lastItems = [];
+let lastClusters = [];
+let stateClustersMap = {};
+let moveEndTimer = null;
+let suppressMoveEnd = false;
+let suppressResetTimer = null;
+let pendingImmediateViewportLoad = false;
+let pendingFlyFallbackTimer = null;
+let activeMapFetchController = null;
+let appliedMapResult = null;
+let pendingViewportFilters = null;
+
+let lastDossierJson = null;
+let lastDossierCodes = [];
+let creditLoaded = false;
+let intelligenceCache = null;
+let aboutCoreLoaded = false;
+let colombiaLoaded = false;
+let dpgMap = null;
+let dpgParcelsLayer = null;
+let loadedRulesList = [];
+let currentInspCode = "";
+
+const fmtInt = (n) => Number(n || 0).toLocaleString("pt-BR");
+const fmtNum = (n, d = 1) =>
+  Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtCompact = (n) => {
+  const v = Number(n || 0);
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2).replace(".", ",")}M`;
+  if (v >= 1_000) return `${Math.round(v / 1_000)}k`;
+  return fmtInt(v);
+};
+const fmtBytes = (b) => {
+  if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+  if (b >= 1024) return `${(b / 1024).toFixed(1).replace(".", ",")} KB`;
+  return `${b} B`;
+};
 
 function fmtAxisTick(v) {
   const n = Number(v || 0);
@@ -41,18 +134,34 @@ function fmtAxisTick(v) {
   if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
   return fmtInt(n);
 }
-const FILTER_FIELD_IDS = [
-  "f-uf",
-  "f-status",
-  "f-esg",
-  "f-overlap",
-  "f-municipio",
-  "f-max-mf",
-  "f-iru-small",
-  "f-condicao",
-  "f-updated-since",
-  "f-updated-before",
-];
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function clusterBarColor(c, idx) {
+  const name = String(c.name || "").toLowerCase();
+  if (name.includes("risco") || Number(c.avg_overlap_pct || 0) >= 40) return "#B91C1C";
+  if (name.includes("cancelad") || name.includes("inativ")) return "#64748B";
+  if (name.includes("fila")) return "#B45309";
+  if (name.includes("prontid")) return "#166534";
+  if (name.includes("médias") || name.includes("grandes")) return "#475569";
+  return CLUSTER_COLORS[idx % CLUSTER_COLORS.length];
+}
+
+function shortStageLabel(stage) {
+  const s = String(stage || "").trim();
+  const low = s.toLowerCase();
+  if (low === "aguardando analise") return "Aguardando análise";
+  if (low.includes("aguardando atendimento")) return "Aguardando notificação";
+  if (low.includes("com ativos ambientais")) return "Conforme (c/ ativos)";
+  if (low.includes("em conformidade")) return "Conforme Lei 12.651/2012";
+  if (low.includes("regularizacao ambiental")) return "Aguardando regularização";
+  if (low.includes("cancelado por decisao")) return "Cancelado (decisão adm.)";
+  return s.length > 34 ? `${s.slice(0, 33)}…` : s;
+}
 
 function updateActiveFilterBadge() {
   const badge = document.getElementById("active-filter-count");
@@ -63,13 +172,8 @@ function updateActiveFilterBadge() {
     if (el && String(el.value || "").trim() !== "") count += 1;
   });
   badge.textContent = count === 1 ? "1 ativo" : `${count} ativos`;
-  badge.classList.toggle("has-active", count > 0);
+  if (badge.classList) badge.classList.toggle("has-active", count > 0);
 }
-
-const SICAR_PORTAL_URL = "https://consulta.car.gov.br/";
-const SICAR_WFS_BASE_URL = "https://geoserver.car.gov.br/geoserver/sicar/wfs";
-const SOURCE_COOP_URL = "https://source.coop/tristangruppwri/cadastral";
-const DATASET_MAX_DATE = "2026-07-01";
 
 function formatIsoDate(dateObj) {
   const y = dateObj.getUTCFullYear();
@@ -108,8 +212,9 @@ function applyDatePreset(preset) {
   document.querySelectorAll(".date-pill").forEach((b) => {
     b.classList.toggle("active", b.dataset.datePreset === preset);
   });
-  document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-  document.getElementById("nl-banner").classList.add("hidden");
+  document.querySelectorAll(".example-btn").forEach((c) => c.classList.remove("active"));
+  const banner = document.getElementById("nl-banner");
+  if (banner) banner.classList.add("hidden");
   updateActiveFilterBadge();
   runMapSearch(false);
 }
@@ -143,135 +248,122 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
-// 4 imóveis REAIS nas 27 UFs cobrindo as 4 Normas + Bônus Verde ≤ 4 MF + Camada 7 OpenASV-SINAFLOR
-const DIVERSE_BANK_SAMPLE = [
-  "DF-5300108-0F88030695E54BA9BBB63E722493CB10", // Brasília/DF · 14,39 ha · 2,88 MF · Limpo 7 camadas · Bônus Verde ≤ 4 MF
-  "MT-5104807-5F213999E3384BFFAC2B3DE7D65367CD", // Jaciara/MT · 269,52 ha · 4,49 MF · PRODES ≥ 2019 + ASV Federal publicada (SINAFLOR)
-  "GO-5201504-DF117DDF7C1548D995E50FBE6A35BABC", // Aporé/GO · 492,76 ha · 12,32 MF · Limpo + Gatilho CMN 5.267 (>300 ha)
-  "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE", // Altamira/PA · 717,34 ha · 9,56 MF · Embargo IBAMA + PRODES pós-2020 + >300 ha
-];
-
-const PERSONA_PRESETS = {
-  agricultor: {
-    code: "DF-5300108-0F88030695E54BA9BBB63E722493CB10",
-  },
-  cooperativa: {
-    codes: [
-      "MT-5104807-5F213999E3384BFFAC2B3DE7D65367CD", // CMN 5.303 + ASV Federal publicada (OpenASV-SINAFLOR neutra)
-      "DF-5300108-0F88030695E54BA9BBB63E722493CB10", // Bônus Verde ≤ 4 MF limpo
-      "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE", // Embargo IBAMA + PRODES pós-2020
-    ],
-    highlightTraces: false,
-  },
-  eudr: {
-    codes: [
-      "GO-5201504-DF117DDF7C1548D995E50FBE6A35BABC", // Apto triagem EUDR + TRACES NT OK + CMN 5.267 (>300 ha)
-      "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE", // Impedimento PRODES pós-2020 (comparação EUDR)
-    ],
-    highlightTraces: true,
-  },
-};
-
-function setActivePersonaButton(personaId) {
-  document.querySelectorAll(".persona-btn").forEach((btn) => {
-    const active = btn.dataset.persona === personaId;
-    btn.classList.toggle("active", active);
-    if (btn.setAttribute) btn.setAttribute("aria-pressed", active ? "true" : "false");
-  });
+/* ============================================================================
+   CONSOLIDATED HUMAN VERDICT LOGIC (7 FEDERAL BASES -> 1 CLEAR SIGNAL)
+   ============================================================================ */
+function isMaterialHit(metric) {
+  if (!metric || metric.status !== "intersecao") return false;
+  return Number(metric.area_ha || 0) >= 0.5 || Number(metric.pct || 0) >= 1.0;
 }
 
-async function activatePersona(personaId) {
-  setActivePersonaButton(personaId);
-  const exportBar = document.getElementById("dossier-export-bar");
-  if (exportBar && exportBar.classList) exportBar.classList.remove("is-highlighted");
+function isBorderSliver(metric) {
+  if (!metric || metric.status !== "intersecao") return false;
+  return !isMaterialHit(metric);
+}
 
-  if (personaId === "agricultor") {
-    const code = PERSONA_PRESETS.agricultor.code;
-    document.getElementById("f-uf").value = "DF";
-    document.getElementById("f-max-mf").value = "4";
-    updateActiveFilterBadge();
-    window.focusProperty(code);
-    return;
-  }
+function computeHumanVerdict(v2, ruleEval, statusImovel, legacyGrade) {
+  const sem = ruleEval?.semaphore_4_normas || {};
+  const themes = v2?.themes || {};
+  const asvStatus = v2?.asv_reconciliation_status || sem.cmn_5303_2026?.openasv_status || "nao_avaliado";
 
-  if (personaId === "cooperativa" || personaId === "eudr") {
-    const preset = PERSONA_PRESETS[personaId];
-    creditLoaded = true;
-    switchView("credit");
-    const codesEl = document.getElementById("esg-codes");
-    if (codesEl) codesEl.value = preset.codes.join("\n");
-    await runDossierBatch();
-    if (preset.highlightTraces && exportBar && exportBar.classList) {
-      exportBar.classList.add("is-highlighted");
+  if (v2 && v2.matched) {
+    const hardKeys = ["ibama_embargo", "funai_ti", "icmbio_uc", "quilombola", "cnfp_b"];
+    const hasHardMaterial = hardKeys.some((k) => isMaterialHit(themes[k]));
+    const hasHardSliver = hardKeys.some((k) => isBorderSliver(themes[k]));
+    const hasProdesMaterial = isMaterialHit(themes.prodes_2019) || isMaterialHit(themes.prodes_2021);
+    const hasProdesSliver = isBorderSliver(themes.prodes_2019) || isBorderSliver(themes.prodes_2021);
+    const hasFederalAsv = asvStatus === "asv_federal_publicada" || asvStatus === "sobreposicao_parcial_revisao_humana";
+    const badCarStatus = statusImovel === "CA" || statusImovel === "SU";
+
+    if (hasHardMaterial || badCarStatus || (hasProdesMaterial && !hasFederalAsv)) {
+      return {
+        level: "block",
+        icon: "✕",
+        title: "Impedimento encontrado",
+        summary: "Sobreposição relevante com embargo ambiental, área protegida ou desmatamento recente.",
+        pillText: "Impedimento",
+      };
     }
-    return;
+
+    if (hasProdesMaterial && hasFederalAsv) {
+      return {
+        level: "warn",
+        icon: "!",
+        title: "Requer conferência",
+        summary: "Há alerta ou borda para revisar; verifique a autorização ou os detalhes abaixo.",
+        pillText: "Conferência",
+      };
+    }
+
+    if (
+      hasHardSliver ||
+      hasProdesSliver ||
+      statusImovel === "PE" ||
+      sem.cmn_5193_2024?.semaphore === "amarelo" ||
+      sem.cmn_5303_2026?.semaphore === "amarelo" ||
+      sem.eudr_2025_2650?.semaphore === "amarelo"
+    ) {
+      return {
+        level: "warn",
+        icon: "!",
+        title: "Requer conferência",
+        summary: "Há alerta ou borda para revisar; verifique a autorização ou os detalhes abaixo.",
+        pillText: "Conferência",
+      };
+    }
+
+    return {
+      level: "ok",
+      icon: "✓",
+      title: "Apto na pré-triagem",
+      summary: "Nenhum embargo, área protegida ou desmatamento recente encontrado nas 7 bases federais.",
+      pillText: "Apto",
+    };
   }
 
-  if (personaId === "colombia") {
-    switchView("dpg");
+  if (legacyGrade === "D" || statusImovel === "CA" || statusImovel === "SU") {
+    return {
+      level: "block",
+      icon: "✕",
+      title: "Impedimento encontrado",
+      summary: "Situação cadastral restritiva ou sobreposição relevante no CAR.",
+      pillText: "Impedimento",
+    };
   }
+  if (legacyGrade === "C" || statusImovel === "PE") {
+    return {
+      level: "warn",
+      icon: "!",
+      title: "Requer conferência",
+      summary: "Há pendência cadastral para revisar nos detalhes abaixo.",
+      pillText: "Conferência",
+    };
+  }
+  return {
+    level: "ok",
+    icon: "✓",
+    title: "Apto na pré-triagem",
+    summary: "Sem impedimento identificado na consulta disponível.",
+    pillText: "Apto",
+  };
 }
 
-const V2_LAYER_LABELS = {
-  ibama_embargo: "IBAMA · Embargos",
-  funai_ti: "FUNAI · Terras Indígenas",
-  icmbio_uc: "ICMBio · Unidades de Conservação",
-  quilombola: "INCRA · Territórios Quilombolas",
-  cnfp_b: "SFB · Floresta Pública Tipo B",
-  prodes_2019: "INPE · PRODES ≥ 2019 (CMN 5.303)",
-  prodes_2021: "INPE · PRODES ≥ 2021 (EUDR)",
-  openasv_sinaflor: "Camada 7 · OpenASV-SINAFLOR (Neutra)",
-};
+function buildEnquadramentoLabel(areaHa, mFiscal, tipoImovel, sem) {
+  if (sem?.bonus_verde_af?.eligible) {
+    return "Elegível ao Bônus Verde (≤ 4 MF)";
+  }
+  if (Number(areaHa || 0) > 300 || sem?.cmn_5267_2025_hooks?.continuous_monitoring_required) {
+    return "Acima de 300 ha · monitoramento";
+  }
+  if (Number(mFiscal || 0) > 0 && Number(mFiscal || 0) <= 4 && tipoImovel === "IRU") {
+    return "Pequeno imóvel rural (≤ 4 MF)";
+  }
+  return TIPO_LABELS[tipoImovel] || tipoImovel || "Imóvel Rural";
+}
 
-const ASV_RECON_LABELS = {
-  nao_aplicavel: "Não aplicável (sem PRODES ≥ 2019)",
-  asv_federal_publicada: "ASV federal publicada localizada no SINAFLOR (revisão documental)",
-  sobreposicao_parcial_revisao_humana: "Sobreposição parcial PRODES × ASV federal (revisão humana)",
-  sem_poligono_federal_conferencia_estadual: "Sem polígono federal no SINAFLOR (conferir ASV estadual / OEMA)",
-  nao_avaliado: "Não avaliado",
-};
-
-const NORM_STATUS_SHORT = {
-  sem_impedimento_material_triagem: "Conforme triagem",
-  impedimento_material: "Impedimento material",
-  alerta_borda_revisao: "Alerta de borda",
-  dados_insuficientes: "Dados insuficientes",
-  monitoramento_continuo_obrigatorio: "Monitoramento >300 ha",
-  dispensado_ate_300_ha: "≤ 300 ha (sem gatilho)",
-  monitoramento_nao_obrigatorio_faixa: "≤ 300 ha (sem gatilho)",
-  conforme_triagem_prodes: "Sem PRODES ≥ 2019",
-  revisao_documental_asv_localizada: "ASV localizada (revisão)",
-  impedimento_escalonado_prodes: "PRODES ≥ 2019 (escalonado)",
-  apto_triagem_eudr: "Apto triagem EUDR",
-  elegivel_pre_triagem_eudr: "Apto triagem EUDR",
-  revisao_geometria_traces_nt: "Revisar geometria TRACES",
-  impedimento_desmatamento_pos_2020: "PRODES pós-2020",
-  elegivel_triagem_nivel_1: "Elegível Nível 1 (≤ 4 MF)",
-  elegivel_triagem_nivel_1_com_alerta_borda: "Elegível c/ alerta borda",
-  fora_recorte_agricultura_familiar: "Acima de 4 MF / fora",
-  nao_elegivel_triagem_nivel_1: "Não elegível (pendência)",
-  nao_elegivel_porte_ou_tipo: "Acima de 4 MF / tipo",
-  nao_elegivel_impedimento_material: "Com impedimento",
-  nao_elegivel_dados_insuficientes: "Dados insuficientes",
-};
-
-let lastDossierJson = null;
-let lastDossierCodes = [];
-let dpgLoaded = false;
-let dpgMap = null;
-let dpgParcelsLayer = null;
-let loadedRulesList = [];
-
-const UF_NAMES = {
-  AC: "Acre (Amazônia)", AL: "Alagoas", AM: "Amazonas (Amazônia)", AP: "Amapá (Amazônia)",
-  BA: "Bahia", CE: "Ceará", DF: "Distrito Federal (Cerrado)", ES: "Espírito Santo",
-  GO: "Goiás", MA: "Maranhão", MG: "Minas Gerais", MS: "Mato Grosso do Sul",
-  MT: "Mato Grosso", PA: "Pará (Amazônia)", PB: "Paraíba", PE: "Pernambuco",
-  PI: "Piauí", PR: "Paraná", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
-  RO: "Rondônia (Amazônia)", RR: "Roraima (Amazônia)", RS: "Rio Grande do Sul",
-  SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins",
-};
-
+/* ============================================================================
+   NATIONAL METADATA & VIEW ROUTING
+   ============================================================================ */
 async function initNationalMetadata() {
   try {
     const [tel, tl] = await Promise.all([
@@ -281,56 +373,29 @@ async function initNationalMetadata() {
     const ufs = tel.ufs_loaded || [];
     const total = tl.kpis?.total_imoveis || 0;
     const scaleEl = document.getElementById("brand-scale");
-    if (scaleEl) scaleEl.textContent = `${fmtInt(total)} registros no snapshot · ${ufs.length} UFs`;
+    if (scaleEl && ufs.length) {
+      scaleEl.textContent = `CAR Brasil · ${ufs.length} UFs`;
+    }
     const cTitle = document.getElementById("credit-scale-title");
-    if (cTitle) cTitle.textContent = `Panorama de ${fmtInt(total)} registros no snapshot (${ufs.length} UFs)`;
+    if (cTitle && total > 0) {
+      cTitle.textContent = `Distribuição cadastral histórica (${fmtInt(total)} imóveis)`;
+    }
 
     const fUf = document.getElementById("f-uf");
     const tlUf = document.getElementById("tl-uf");
     const optsHtml = ufs
       .map((u) => `<option value="${u}">${u} — ${UF_NAMES[u] || u}</option>`)
       .join("");
-    const selectedUf = fUf.value;
-    fUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
-    tlUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
-    fUf.value = ufs.includes(selectedUf) ? selectedUf : "";
+    if (fUf) {
+      const selectedUf = fUf.value;
+      fUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
+      fUf.value = ufs.includes(selectedUf) ? selectedUf : "";
+    }
+    if (tlUf) {
+      tlUf.innerHTML = `<option value="">Brasil inteiro (${ufs.length} UFs)</option>${optsHtml}`;
+    }
   } catch (_) {}
 }
-let map, canvasRenderer, clusterLayer, geoLayer, highlightLayer, cleanTiles, satTiles;
-let charts = {};
-let lastItems = [];
-let lastClusters = [];
-let stateClustersMap = {};
-let moveEndTimer = null;
-let suppressMoveEnd = false;
-let suppressResetTimer = null;
-let pendingImmediateViewportLoad = false;
-let pendingFlyFallbackTimer = null;
-let activeMapFetchController = null;
-let appliedMapResult = null;
-let pendingViewportFilters = null;
-
-const AUTO_POLYGON_ZOOM = 9;
-const MAX_MAP_POLYGONS = 600;
-const BRAZIL_BOUNDS = [
-  [-33.8, -73.9],
-  [5.3, -34.8],
-];
-
-const fmtInt = (n) => Number(n || 0).toLocaleString("pt-BR");
-const fmtNum = (n, d = 1) =>
-  Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtCompact = (n) => {
-  const v = Number(n || 0);
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2).replace(".", ",")}M`;
-  if (v >= 1_000) return `${Math.round(v / 1_000)}k`;
-  return fmtInt(v);
-};
-const fmtBytes = (b) => {
-  if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
-  if (b >= 1024) return `${(b / 1024).toFixed(1).replace(".", ",")} KB`;
-  return `${b} B`;
-};
 
 function suppressNextMoveEnd() {
   suppressMoveEnd = true;
@@ -345,22 +410,30 @@ function setLegendTip(text) {
   if (el) el.textContent = text;
 }
 
-function switchView(viewId) {
+function switchView(viewId, options = {}) {
   document.querySelectorAll(".nav-pill").forEach((b) => {
     const active = b.dataset.view === viewId;
     b.classList.toggle("active", active);
-    b.setAttribute("aria-selected", active ? "true" : "false");
+    if (b.setAttribute) b.setAttribute("aria-selected", active ? "true" : "false");
   });
+  const aboutBtn = document.getElementById("nav-about-btn");
+  if (aboutBtn && aboutBtn.classList) {
+    aboutBtn.classList.toggle("active", viewId === "about");
+  }
   document.querySelectorAll(".view").forEach((v) => {
     v.classList.toggle("active", v.id === `view-${viewId}`);
   });
-  if (viewId === "map" && map) setTimeout(() => map.invalidateSize(), 80);
+  if (viewId === "map" && map && typeof map.invalidateSize === "function") {
+    setTimeout(() => map.invalidateSize(), 80);
+  }
   if (viewId === "credit") loadCreditView();
   if (viewId === "bottlenecks") loadBottlenecksView();
-  if (viewId === "speed") loadSpeedView();
-  if (viewId === "dpg") loadDpgView();
+  if (viewId === "about") loadAboutView(options);
 }
 
+/* ============================================================================
+   MAP INITIALIZATION & CLUSTERS
+   ============================================================================ */
 function initMap() {
   canvasRenderer = L.canvas({ padding: 0.5 });
   map = L.map("map", {
@@ -372,14 +445,14 @@ function initMap() {
 
   cleanTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
-    attribution: "&copy; OpenStreetMap | Dados Reais CAR",
+    attribution: "&copy; OpenStreetMap | CAR Brasil",
   }).addTo(map);
 
   satTiles = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {
       maxZoom: 18,
-      attribution: "Satélite &copy; Esri | Dados Reais CAR",
+      attribution: "Satélite &copy; Esri | CAR Brasil",
     }
   );
 
@@ -418,13 +491,12 @@ function fitBrazilView() {
   if (!map) return;
   suppressNextMoveEnd();
   if (window.innerWidth >= 1200) {
-    // Centraliza o Brasil inteiro em zoom 5 compensando o painel flutuante à esquerda
     map.setView([-14.6, -56.5], 5, { animate: true });
-  } else {
-    const padLeft = window.innerWidth > 960 ? 415 : 20;
+  } else if (typeof map.fitBounds === "function") {
+    const padLeft = window.innerWidth > 960 ? 390 : 18;
     map.fitBounds(BRAZIL_BOUNDS, {
-      paddingTopLeft: [padLeft, 28],
-      paddingBottomRight: [24, 28],
+      paddingTopLeft: [padLeft, 24],
+      paddingBottomRight: [24, 24],
       maxZoom: 5,
       animate: true,
     });
@@ -452,7 +524,7 @@ function renderNationalClusters(clusters) {
 
   clusters.forEach((c) => {
     const ratio = Math.sqrt(Number(c.total_imoveis || 0) / maxCount);
-    const size = Math.round(36 + ratio * 26); // 36px .. 62px
+    const size = Math.round(36 + ratio * 26);
     const { bg, glow } = clusterColorsFor(c, mode);
     const isLarge = size >= 52 ? "is-large" : "";
 
@@ -474,8 +546,8 @@ function renderNationalClusters(clusters) {
     marker.bindTooltip(
       `<strong>${UF_NAMES[c.uf] || c.uf} (${c.uf})</strong><br/>
        <strong>${fmtInt(c.total_imoveis)}</strong> imóveis · ${fmtNum(c.area_total_ha / 1e6, 1)}M ha<br/>
-       Média da pontuação legada: <strong>${fmtNum(c.avg_esg_score, 1)}</strong> · Sobreposição: ${fmtNum(c.overlap_pct, 1)}%<br/>
-       <span style="color:#86efac">Clique para dar zoom e ver polígonos reais →</span>`,
+       Sobreposição média no CAR: ${fmtNum(c.overlap_pct, 1)}%<br/>
+       <span style="color:#86efac">Clique para aproximar →</span>`,
       {
         direction: "top",
         offset: [0, -Math.round(size / 2) - 4],
@@ -487,7 +559,7 @@ function renderNationalClusters(clusters) {
     marker.addTo(clusterLayer);
   });
 
-  setLegendTip("Clique em um estado ou dê zoom (≥ 9)");
+  setLegendTip("Clique em um estado para aproximar");
 }
 
 function beginMapRequest() {
@@ -508,10 +580,14 @@ function rememberMapResult(filters, params, items, sample = false) {
   document.querySelectorAll("[data-export]").forEach((btn) => {
     btn.disabled = items.length === 0;
   });
-  document.getElementById("export-scope").textContent = items.length
-    ? sample ? `Baixar a amostra da visão geral (${fmtInt(items.length)}):`
-      : `Baixar o último recorte exibido (${fmtInt(items.length)}):`
-    : "Não há registros para baixar.";
+  const scopeEl = document.getElementById("export-scope");
+  if (scopeEl) {
+    scopeEl.textContent = items.length
+      ? sample
+        ? `Exportar amostra (${fmtInt(items.length)}):`
+        : `Exportar recorte (${fmtInt(items.length)}):`
+      : "Sem registros para exportar.";
+  }
 }
 
 function bindExportButtons() {
@@ -540,7 +616,9 @@ async function loadNationalClusters({ fitBrazil = false, filters = getFilterPara
     if (!clustersResp.ok || !sampleResp.ok) throw new Error("Falha na visão geral.");
     [data, sample] = await Promise.all([clustersResp.json(), sampleResp.json()]);
   } catch (_) {
-    if (!controller.signal.aborted) metricsEl.textContent = "Não foi possível atualizar a visão geral.";
+    if (!controller.signal.aborted && metricsEl) {
+      metricsEl.textContent = "Não foi possível carregar o mapa agora.";
+    }
     return;
   }
   if (controller.signal.aborted) return;
@@ -551,14 +629,16 @@ async function loadNationalClusters({ fitBrazil = false, filters = getFilterPara
     lastClusters.forEach((c) => { stateClustersMap[c.uf] = c; });
   }
   lastItems = [];
-  updateNavTelemetry(data.telemetry);
   renderNationalClusters(lastClusters);
   if (fitBrazil) fitBrazilView();
 
-  metricsEl.innerHTML = `
-    <strong>${fmtInt(data.total_imoveis)} registros em ${data.total_ufs} UFs</strong> (visão geral do snapshot)<br/>
-    Clique em uma bolha ou dê zoom (≥ 9) para ver polígonos
-  `;
+  if (metricsEl) {
+    const total = Number(data.total_imoveis || 0);
+    const totalLabel = total >= 1_000_000
+      ? `${(total / 1_000_000).toFixed(2).replace(".", ",")} milhões de imóveis`
+      : `${fmtInt(total)} imóveis`;
+    metricsEl.innerHTML = `<strong>${totalLabel}</strong> · ${data.total_ufs} estados · clique em um estado para aproximar`;
+  }
   const items = sample.items || [];
   renderTable(items, sample.total_matched);
   rememberMapResult(filters, sampleParams, items, true);
@@ -576,20 +656,22 @@ function zoomIntoState(ufCode) {
   const c = stateClustersMap[ufCode];
   const filters = getFilterParams();
 
-  if (c && map) {
+  if (c && map && typeof map.flyTo === "function") {
     const metricsEl = document.getElementById("map-metrics");
-    metricsEl.textContent = `Voando para ${UF_NAMES[ufCode] || ufCode} (${fmtInt(c.total_imoveis)} imóveis)...`;
+    if (metricsEl) {
+      metricsEl.textContent = `Aproximando em ${UF_NAMES[ufCode] || ufCode} (${fmtInt(c.total_imoveis)} imóveis)...`;
+    }
     beginMapRequest();
     pendingImmediateViewportLoad = true;
     pendingViewportFilters = filters;
     const targetZoom = ufCode === "AM" ? 9 : 10;
-    map.flyTo([c.centroid_lat, c.centroid_lon], targetZoom, { duration: 0.85 });
+    map.flyTo([c.centroid_lat, c.centroid_lon], targetZoom, { duration: 0.75 });
     pendingFlyFallbackTimer = setTimeout(() => {
       if (pendingImmediateViewportLoad) {
         pendingImmediateViewportLoad = false;
         runMapSearch(true, { filters });
       }
-    }, 1200);
+    }, 1150);
   } else {
     runMapSearch(false, { fitBounds: true, allowClusters: false });
   }
@@ -622,9 +704,10 @@ function getFilterParams() {
     updated_before: "f-updated-before",
   };
   Object.entries(fields).forEach(([k, id]) => {
-    const v = document.getElementById(id).value.trim();
-    if (v === "") return;
     const field = document.getElementById(id);
+    if (!field) return;
+    const v = String(field.value || "").trim();
+    if (v === "") return;
     const code = k === "municipio" && field.dataset.municipioLabel === v ? field.dataset.codMunicipioIbge : "";
     if (code) params.set("cod_municipio_ibge", code);
     else params.set(k, v);
@@ -639,14 +722,6 @@ function setViewportBbox(params) {
       "bbox",
       `${b.getWest().toFixed(5)},${b.getSouth().toFixed(5)},${b.getEast().toFixed(5)},${b.getNorth().toFixed(5)}`
     );
-  }
-}
-
-function updateNavTelemetry(tel) {
-  if (!tel) return;
-  if (tel.latency_ms != null) {
-    const lat = Number(tel.latency_ms);
-    document.getElementById("nav-speed").textContent = lat < 0.1 ? "< 0,1 ms" : `${fmtNum(lat, 1)} ms`;
   }
 }
 
@@ -666,9 +741,11 @@ async function runMapSearch(useMapBbox = false, options = {}) {
   params.set("limit", String(MAX_MAP_POLYGONS));
 
   const metricsEl = document.getElementById("map-metrics");
-  metricsEl.textContent = useMapBbox
-    ? "Carregando polígonos reais da área visível..."
-    : "Consultando imóveis reais...";
+  if (metricsEl) {
+    metricsEl.textContent = useMapBbox
+      ? "Carregando imóveis na área visível..."
+      : "Buscando imóveis...";
+  }
 
   let data;
   try {
@@ -679,24 +756,21 @@ async function runMapSearch(useMapBbox = false, options = {}) {
     data = await resp.json();
   } catch (_) {
     if (controller.signal.aborted) return;
-    metricsEl.textContent = "Não foi possível carregar os polígonos agora.";
+    if (metricsEl) metricsEl.textContent = "Não foi possível carregar os imóveis agora.";
     return;
   }
 
   if (controller.signal.aborted) return;
   lastItems = data.items || [];
-  updateNavTelemetry(data.telemetry);
 
-  const tel = data.telemetry || {};
-  const scopeLabel = useMapBbox ? "registros no recorte do mapa" : "registros encontrados";
-  const moreHint =
-    data.total_matched > data.returned
-      ? ` (exibindo ${fmtInt(data.returned)} — aproxime para detalhar)`
-      : ` (exibindo todos os ${fmtInt(data.returned)} polígonos)`;
-  metricsEl.innerHTML = `
-    <strong>${fmtInt(data.total_matched)} ${scopeLabel}</strong>${moreHint}<br/>
-    Motor: <strong>${fmtNum(tel.latency_ms, 1)} ms</strong> · corpo dos dados estimado: <strong>${fmtBytes(tel.bytes_served)}</strong>
-  `;
+  if (metricsEl) {
+    const scopeLabel = useMapBbox ? "imóveis nesta área do mapa" : "imóveis encontrados";
+    const moreHint =
+      data.total_matched > data.returned
+        ? ` · mostrando ${fmtInt(data.returned)} (aproxime para ver mais)`
+        : "";
+    metricsEl.innerHTML = `<strong>${fmtInt(data.total_matched)} ${scopeLabel}</strong>${moreHint}`;
+  }
 
   renderPolygons(lastItems, { fitBounds });
   renderTable(lastItems, data.total_matched);
@@ -718,7 +792,7 @@ function renderPolygons(items, { fitBounds = true } = {}) {
     });
     layer.on("click", () => openInspector(item.cod_imovel));
     layer.bindTooltip(
-      `<strong>${item.municipio} (${item.uf})</strong><br/>Nota de triagem: ${item.esg_grade} · ${STATUS_LABELS[item.status_imovel] || item.status_imovel}<br/>${fmtNum(item.area, 1)} ha · Sobreposição: ${fmtNum(item.overlap_pct, 1)}%`,
+      `<strong>${escapeHtml(item.municipio)} · ${escapeHtml(item.uf)}</strong><br/>${STATUS_LABELS[item.status_imovel] || escapeHtml(item.status_imovel)} · ${fmtNum(item.area, 1)} ha<br/>Clique para verificar situação ambiental`,
       { sticky: true }
     );
     layer.addTo(geoLayer);
@@ -729,17 +803,17 @@ function renderPolygons(items, { fitBounds = true } = {}) {
     }
   });
 
-  setLegendTip("Arraste ou dê zoom · clique em qualquer propriedade");
+  setLegendTip("Clique em qualquer imóvel no mapa");
 
   if (fitBounds && bounds.length > 0) {
     let all = bounds[0];
     for (let i = 1; i < bounds.length; i++) all = all.extend(bounds[i]);
     if (all.isValid()) {
       suppressNextMoveEnd();
-      const padLeft = window.innerWidth > 960 ? 430 : 24;
+      const padLeft = window.innerWidth > 960 ? 395 : 24;
       map.fitBounds(all, {
-        paddingTopLeft: [padLeft, 70],
-        paddingBottomRight: [40, 70],
+        paddingTopLeft: [padLeft, 64],
+        paddingBottomRight: [36, 64],
         maxZoom: 13,
       });
     }
@@ -748,78 +822,38 @@ function renderPolygons(items, { fitBounds = true } = {}) {
 
 function renderTable(items, total) {
   const tableItems = items.slice(0, 45);
-  document.getElementById("table-count").textContent = `Tabela: ${tableItems.length} de ${fmtInt(total)} registros — clique em uma linha para abrir no mapa`;
-  document.getElementById("results-tbody").innerHTML = tableItems
+  const countEl = document.getElementById("table-count");
+  if (countEl) {
+    countEl.textContent = `Mostrando ${tableItems.length} de ${fmtInt(total)} imóveis — clique em uma linha para abrir os detalhes`;
+  }
+  const tbody = document.getElementById("results-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = tableItems
     .map(
       (i) => `
-      <tr onclick="focusProperty('${i.cod_imovel}')">
-        <td><strong>${i.municipio} (${i.uf})</strong><br/><span class="mono muted-sm">${i.cod_imovel}</span></td>
-        <td><span class="pill pill-${i.status_imovel}">${STATUS_LABELS[i.status_imovel] || i.status_imovel}</span></td>
-        <td>${i.condicao || "—"}</td>
+      <tr onclick="focusProperty('${escapeHtml(i.cod_imovel)}')">
+        <td><strong>${escapeHtml(i.municipio)} · ${escapeHtml(i.uf)}</strong><br/><span class="mono muted-sm">${escapeHtml(i.cod_imovel)}</span></td>
+        <td><span class="pill pill-${escapeHtml(i.status_imovel)}">${STATUS_LABELS[i.status_imovel] || escapeHtml(i.status_imovel)}</span></td>
+        <td>${escapeHtml(shortStageLabel(i.condicao) || "—")}</td>
         <td class="num">${fmtNum(i.area, 1)}</td>
         <td class="num">${i.overlap_pct > 0 ? `<strong style="color:#B91C1C">${fmtNum(i.overlap_pct, 1)}%</strong>` : `<span style="color:#166534">0%</span>`}</td>
         <td class="num">${i.iso19157_score}/100</td>
-        <td><span class="pill pill-${i.esg_grade}">Nota ${i.esg_grade}</span></td>
+        <td><span class="pill pill-${escapeHtml(i.esg_grade)}">Nota ${escapeHtml(i.esg_grade)}</span></td>
       </tr>`
     )
     .join("");
 }
 
-const ASSESSMENT_THEMES = {
-  ibama_embargo: "IBAMA · embargos poligonais",
-  funai_ti: "FUNAI · terras indígenas poligonais",
-  icmbio_uc: "ICMBio · unidades de conservação federais",
-  overlap_iru_iru: "CAR · IRU × IRU",
-  overlap_iru_ast_pct: "CAR · IRU × assentamentos e territórios tradicionais",
-};
-const ASSESSMENT_STATES = {
-  intersecao: "Interseção detectada",
-  sem_intersecao: "Sem interseção no recorte consultado",
-  nao_avaliado: "Não avaliado",
-};
-const ASSESSMENT_SCREENING = {
-  revisao_sugerida: "Revisão sugerida",
-  dados_insuficientes: "Dados insuficientes",
-  consulta_indicativa: "Consulta indicativa",
-};
-
-function assessmentText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (c) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
-  ));
-}
-
-function renderAssessment(assessment, compact = false) {
-  const provenance = assessment?.provenance;
-  const matched = assessment?.matched && provenance;
-  const summary = ASSESSMENT_SCREENING[assessment?.pre_triagem_status] || "Dados insuficientes";
-  const rows = Object.entries(ASSESSMENT_THEMES).map(([key, label]) => {
-    const metric = assessment?.themes?.[key];
-    const coverage = metric?.coverage === "coberto" ? "recorte coberto" : "sem cobertura";
-    const status = ASSESSMENT_STATES[metric?.status] || "Não avaliado";
-    const measured = metric?.status === "intersecao" && metric?.area_ha != null
-      ? ` · ${fmtNum(metric.area_ha, 4)} ha · ${fmtNum(metric.pct, 4)}% · ${fmtInt(metric.count)} feições` : "";
-    const source = provenance?.sources?.[key];
-    const layer = source?.layer ? `<br><small>${assessmentText(source.layer)} · ${assessmentText(source.retrieved_at_utc || "coleta não registrada")}</small>` : "";
-    return `<li><strong>${label}:</strong> ${status} (${coverage})${measured}${layer}</li>`;
-  }).join("");
-  const scope = matched
-    ? `Recorte offline de ${assessmentText(provenance.uf)} · bbox (lon/lat) ${assessmentText(provenance.bbox_crs84.join(", "))} · processado em ${assessmentText(provenance.generated_at_utc)} · área em ${assessmentText(provenance.area_crs)} · SHA-256 ${assessmentText(provenance.assessment_sha256.slice(0, 12))}…`
-    : "Não avaliado: sidecar não configurado ou sem registro aplicável ao imóvel neste recorte.";
-  return `<details class="assessment-summary" ${compact ? "" : "open"}>
-    <summary>Cruzamentos da Fase 2 · ${summary}</summary>
-    <p class="muted-sm">${scope}</p><ul>${rows}</ul>
-    <p class="muted-sm">Resultado cartográfico do recorte, não nacional. Não atesta regularidade nem elegibilidade a crédito.</p>
-  </details>`;
-}
-
+/* ============================================================================
+   INSPECTOR — HUMAN VERDICT FIRST, ZERO SCROLL FOR PRIMARY ACTION
+   ============================================================================ */
 function semChipHtml(title, normObj, extraClass = "") {
   if (!normObj) return "";
   const sem = normObj.semaphore || "neutro";
   const st = NORM_STATUS_SHORT[normObj.status] || normObj.status || "—";
-  return `<div class="sem-chip sem-${assessmentText(sem)} ${extraClass}">
-    <span class="sem-chip-name">${assessmentText(title)}</span>
-    <span class="sem-chip-val">${assessmentText(st)}</span>
+  return `<div class="sem-chip sem-${escapeHtml(sem)} ${extraClass}">
+    <span class="sem-chip-name">${escapeHtml(title)}</span>
+    <span class="sem-chip-val">${escapeHtml(st)}</span>
   </div>`;
 }
 
@@ -836,56 +870,149 @@ function renderFiveNormGrid(sem, compactInspector = false) {
   </div>`;
 }
 
-function renderAssessmentV2Block(v2, ruleEval, codImovel) {
-  const matched = Boolean(v2 && v2.matched);
-  const sem = ruleEval?.semaphore_4_normas;
-  const htmlUrl = `/api/v1/dossier/${encodeURIComponent(codImovel)}/html`;
+function summarizeCombinedThemes(themes, keys) {
+  let maxArea = 0;
+  let maxPct = 0;
+  let anyInter = false;
+  let anyMaterial = false;
+  let anyCovered = false;
+  const hitParts = [];
 
-  let layersHtml = "";
-  if (matched) {
-    const rows = Object.entries(V2_LAYER_LABELS).map(([key, label]) => {
-      const m = v2.themes?.[key];
-      const st = m?.status || "nao_avaliado";
-      let metricHtml = `<span class="v2-layer-metric neutral">Não avaliado</span>`;
-      if (st === "sem_intersecao") {
-        metricHtml = `<span class="v2-layer-metric clean">0 ha (0%)</span>`;
-      } else if (st === "intersecao") {
-        const isAsv = key === "openasv_sinaflor";
-        const mCls = isAsv ? "neutral" : "hit";
-        metricHtml = `<span class="v2-layer-metric ${mCls}">${fmtNum(m.area_ha, 2)} ha · ${fmtNum(m.pct, 1)}%</span>`;
-      }
-      return `<div class="v2-layer-row"><span class="v2-layer-name">${label}</span>${metricHtml}</div>`;
-    }).join("");
-    const asvKey = v2.asv_reconciliation_status || "nao_avaliado";
-    const asvLabel = ASV_RECON_LABELS[asvKey] || asvKey;
-    layersHtml = `
-      <div class="insp-c1v2-block">
-        <div class="insp-section-head">
-          <span class="insp-section-title">Cruzamento Nacional · 7 Camadas Federais</span>
-          <span class="insp-section-sub mono">EPSG:6933 · 27 UFs</span>
-        </div>
-        <div class="v2-layer-list">${rows}</div>
-        <div class="asv-neutral-box">
-          <strong>Reconciliação Neutra OpenASV-SINAFLOR:</strong> ${assessmentText(asvLabel)}
-        </div>
-      </div>`;
+  keys.forEach(({ key, label }) => {
+    const m = themes?.[key];
+    if (!m) return;
+    if (m.coverage === "coberto") anyCovered = true;
+    if (m.status === "intersecao") {
+      anyInter = true;
+      if (isMaterialHit(m)) anyMaterial = true;
+      const a = Number(m.area_ha || 0);
+      const p = Number(m.pct || 0);
+      if (a > maxArea) maxArea = a;
+      if (p > maxPct) maxPct = p;
+      hitParts.push(`${label ? `${label}: ` : ""}${fmtNum(a, 1)} ha (${fmtNum(p, 1)}%)`);
+    }
+  });
+
+  if (!anyCovered && !anyInter) {
+    return { state: "neutral", icon: "–", detail: "Não avaliado nesta base", detailCls: "" };
+  }
+  if (!anyInter) {
+    return { state: "ok", icon: "✓", detail: "Nenhuma sobreposição encontrada", detailCls: "" };
+  }
+  if (anyMaterial) {
+    return {
+      state: "hit",
+      icon: "✕",
+      detail: hitParts.join(" · "),
+      detailCls: "is-hit",
+    };
+  }
+  return {
+    state: "warn",
+    icon: "!",
+    detail: `Alerta de borda (< 0,5 ha / < 1%): ${hitParts.join(" · ")}`,
+    detailCls: "is-warn",
+  };
+}
+
+function renderHumanChecklist(v2) {
+  if (!v2 || !v2.matched) {
+    return `<div class="insp-checklist-block">
+      <div class="insp-block-title">Checagem ambiental</div>
+      <div class="asv-neutral-box">Cruzamento completo das 7 bases federais indisponível para este recorte.</div>
+    </div>`;
   }
 
-  return `
-    ${sem ? `
-      <div class="insp-c1v2-block">
-        <div class="insp-section-head">
-          <span class="insp-section-title">Semáforo Normativo (5 Normas)</span>
-          <span class="insp-section-sub mono">YAML SHA-256</span>
+  const t = v2.themes || {};
+  const embargo = summarizeCombinedThemes(t, [{ key: "ibama_embargo", label: "" }]);
+  const tiQuilombo = summarizeCombinedThemes(t, [
+    { key: "funai_ti", label: "Terra Indígena" },
+    { key: "quilombola", label: "Quilombola" },
+  ]);
+  const ucCnfp = summarizeCombinedThemes(t, [
+    { key: "icmbio_uc", label: "UC Federal" },
+    { key: "cnfp_b", label: "Floresta Pública" },
+  ]);
+
+  const prodes19 = t.prodes_2019;
+  const prodes21 = t.prodes_2021;
+  const asvStatus = v2.asv_reconciliation_status || "nao_avaliado";
+  const hasFederalAsv = asvStatus === "asv_federal_publicada" || asvStatus === "sobreposicao_parcial_revisao_humana";
+  let prodesRow;
+  if (prodes19?.status === "intersecao" || prodes21?.status === "intersecao") {
+    const mainProdes = (prodes21?.status === "intersecao" ? prodes21 : prodes19);
+    const mat = isMaterialHit(prodes19) || isMaterialHit(prodes21);
+    const areaTxt = `${fmtNum(mainProdes.area_ha, 1)} ha (${fmtNum(mainProdes.pct, 1)}%)`;
+    if (mat && !hasFederalAsv) {
+      prodesRow = { state: "hit", icon: "✕", detail: `Alerta detectado: ${areaTxt}`, detailCls: "is-hit" };
+    } else {
+      prodesRow = {
+        state: "warn",
+        icon: "!",
+        detail: hasFederalAsv ? `Alerta de ${areaTxt} com autorização federal para conferir` : `Alerta de borda: ${areaTxt}`,
+        detailCls: "is-warn",
+      };
+    }
+  } else {
+    prodesRow = { state: "ok", icon: "✓", detail: "Sem alertas recentes (PRODES)", detailCls: "" };
+  }
+
+  const rows = [
+    { name: "Embargos do IBAMA", ...embargo },
+    { name: "Terras Indígenas e Quilombolas", ...tiQuilombo },
+    { name: "Unidades de Conservação e Florestas Públicas", ...ucCnfp },
+    { name: "Desmatamento recente (PRODES)", ...prodesRow },
+  ];
+
+  const showAsv = prodes19?.status === "intersecao" || prodes21?.status === "intersecao" || t.openasv_sinaflor?.status === "intersecao";
+  if (showAsv) {
+    const asvArea = t.openasv_sinaflor?.status === "intersecao"
+      ? ` (${fmtNum(t.openasv_sinaflor.area_ha, 1)} ha)`
+      : "";
+    rows.push({
+      name: "Autorização de supressão (SINAFLOR)",
+      state: hasFederalAsv ? "warn" : "neutral",
+      icon: hasFederalAsv ? "!" : "i",
+      detail: `${ASV_RECON_LABELS[asvStatus] || asvStatus}${asvArea}`,
+      detailCls: hasFederalAsv ? "is-warn" : "",
+    });
+  }
+
+  return `<div class="insp-checklist-block">
+    <div class="insp-block-title">Verificação nas 7 bases federais</div>
+    <div class="check-list">
+      ${rows.map((r) => `
+        <div class="check-row">
+          <span class="check-mark ${r.state}" aria-hidden="true">${r.icon}</span>
+          <div class="check-copy">
+            <div class="check-name">${escapeHtml(r.name)}</div>
+            <div class="check-detail ${r.detailCls}">${escapeHtml(r.detail)}</div>
+          </div>
         </div>
-        ${renderFiveNormGrid(sem, true)}
-        <div class="insp-dossier-actions">
-          <a class="insp-action-btn" href="${htmlUrl}" target="_blank" rel="noopener noreferrer">Abrir Dossiê PDF/HTML</a>
-          <button type="button" class="insp-action-btn secondary" id="btn-insp-traces-nt">Baixar GeoJSON TRACES NT</button>
-        </div>
-      </div>` : ""}
-    ${layersHtml}
-  `;
+      `).join("")}
+    </div>
+  </div>`;
+}
+
+function renderNextStepsBlock(verdict, ruleEval) {
+  const routes = ruleEval?.unlocking_routes || [];
+  if (verdict.level === "ok" && !routes.length) return "";
+  if (verdict.level === "ok") {
+    // Only operational monitoring trigger (e.g. >300 ha), keep concise
+    const ops = routes.filter((r) => r.rule_id === "CMN_5267_2025_HOOKS");
+    if (!ops.length) return "";
+    return `<div class="next-steps-box">
+      <h4>Observação operacional</h4>
+      <ul><li>Imóvel acima de 300 ha: o crédito rural exige monitoramento contínuo de safra (CMN 5.267).</li></ul>
+    </div>`;
+  }
+  const items = routes.length
+    ? routes.slice(0, 3).map((r) => `<li>${escapeHtml(r.action)}</li>`).join("")
+    : `<li>Baixe o dossiê completo e confira a documentação oficial no órgão ambiental estadual ou federal.</li>`;
+  return `<div class="next-steps-box">
+    <h4>O que fazer agora</h4>
+    <ul>${items}</ul>
+  </div>`;
 }
 
 async function downloadTracesNtForCodes(codes, filename = "traces_nt_eudr.geojson") {
@@ -896,7 +1023,7 @@ async function downloadTracesNtForCodes(codes, filename = "traces_nt_eudr.geojso
     body: JSON.stringify({ codes }),
   });
   if (!resp.ok) {
-    alert("Não foi possível gerar o GeoJSON TRACES NT para este recorte.");
+    alert("Não foi possível exportar o arquivo GeoJSON EUDR para este imóvel.");
     return;
   }
   const blob = await resp.blob();
@@ -916,296 +1043,239 @@ function triggerBlobDownload(blob, filename) {
 
 async function openInspector(cod, flyTo = false) {
   const resp = await fetch(`/api/v1/imoveis/${encodeURIComponent(cod)}`);
-  if (!resp.ok) return;
+  if (!resp.ok) return false;
   const d = await resp.json();
+  currentInspCode = d.cod_imovel;
 
-  document.getElementById("insp-title").textContent = `${d.municipio} (${d.uf})`;
-  document.getElementById("insp-code").textContent = d.cod_imovel;
+  const titleEl = document.getElementById("insp-title");
+  const codeEl = document.getElementById("insp-code");
+  if (titleEl) titleEl.textContent = `${d.municipio} · ${d.uf}`;
+  if (codeEl) codeEl.textContent = d.cod_imovel;
 
-  const verdict = SCREENING_LABELS[d.esg_grade] || "Sem classificação";
+  const sem = d.rule_evaluation?.semaphore_4_normas;
+  const verdict = computeHumanVerdict(d.assessment_v2, d.rule_evaluation, d.status_imovel, d.esg_grade);
+  const enquadramento = buildEnquadramentoLabel(d.area, d.m_fiscal, d.tipo_imovel, sem);
+  const overlapText = d.overlap_pct == null
+    ? "Não avaliado"
+    : Number(d.overlap_pct) === 0
+      ? "Sem sobreposição"
+      : `${fmtNum(d.overlap_pct, 1)}% (${d.overlap_count} viz.)`;
+  const htmlUrl = `/api/v1/dossier/${encodeURIComponent(d.cod_imovel)}/html`;
+  const ruleSha = sem?.cmn_5193_2024?.sha256 ? `${sem.cmn_5193_2024.sha256.slice(0, 16)}…` : "—";
 
-  document.getElementById("insp-body").innerHTML = `
-    <div class="insp-grade-banner grade-${d.esg_grade}">
-      <div>
-        <div class="insp-grade-eyebrow">${d.score_scope === "heuristica_legada" ? "Nota cadastral histórica" : "Sem nota cadastral"}</div>
-        <div class="insp-grade-verdict">${verdict}</div>
-      </div>
-      <div class="insp-grade-badge" aria-label="Nota cadastral">${d.score_scope === "heuristica_legada" ? d.esg_grade : "—"}</div>
-    </div>
-
-    <div class="insp-geoid-bar">
-      <span class="insp-field-label">Identificador do polígono (sem CPF)</span>
-      <strong class="mono insp-geoid-val">${d.geoid}</strong>
-    </div>
-
-    <div class="insp-kv-grid">
-      <div class="insp-kv"><span>Situação no CAR</span><strong>${STATUS_LABELS[d.status_imovel] || d.status_imovel}</strong></div>
-      <div class="insp-kv"><span>Tipo de Imóvel</span><strong>${TIPO_LABELS[d.tipo_imovel] || d.tipo_imovel}</strong></div>
-      <div class="insp-kv"><span>Área Declarada</span><strong class="mono">${fmtNum(d.area, 1)} ha</strong></div>
-      <div class="insp-kv"><span>Módulos Fiscais</span><strong class="mono">${fmtNum(d.m_fiscal, 2)} MF</strong></div>
-      <div class="insp-kv"><span>Sobreposição da base CAR</span><strong class="mono" >${d.overlap_pct == null ? "Não avaliado" : `${fmtNum(d.overlap_pct, 1)}% (${d.overlap_count} viz.)`}</strong></div>
-      <div class="insp-kv"><span>Qualidade cadastral (heurística)</span><strong class="mono">${d.iso19157_score}/100</strong></div>
-    </div>
-
-    ${renderAssessmentV2Block(d.assessment_v2, d.rule_evaluation, d.cod_imovel)}
-
-    <div class="insp-notes">
-      <div class="insp-note-row">
-        <span class="insp-field-label">Condição no snapshot</span>
-        <strong>${d.condicao || "—"}</strong>
-      </div>
-      <div class="insp-note-row">
-        <span class="insp-field-label">Critérios da triagem</span>
-        <p>${d.esg_reason}</p>
-      </div>
-      <div class="insp-note-row">
-        <span class="insp-field-label">Perfil territorial</span>
-        <strong>${d.cluster_name}</strong>
-      </div>
-    </div>
-
-    ${d.assessment?.matched ? renderAssessment(d.assessment, true) : ""}
-
-    <section class="insp-provenance" aria-label="Fonte cadastral e rastreabilidade">
-      <div class="insp-prov-head">
-        <span class="insp-prov-title">Fonte cadastral &amp; rastreabilidade</span>
-      </div>
-      <div class="insp-prov-split">
-        <div class="insp-prov-row">
-          <span class="prov-badge prov-official">Fonte declarada: SICAR (snapshot)</span>
-          <p>Código CAR, área, situação, etapa e polígono.</p>
-        </div>
-        <div class="insp-prov-row">
-          <span class="prov-badge prov-derived">Análise Claraterra</span>
-          <p>GeoID, cruzamento 7 camadas federais (EPSG:6933) e motor declarativo YAML.</p>
+  const bodyEl = document.getElementById("insp-body");
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div class="verdict-card verdict-${verdict.level}">
+        <div class="verdict-icon" aria-hidden="true">${verdict.icon}</div>
+        <div>
+          <div class="verdict-title">${escapeHtml(verdict.title)}</div>
+          <p class="verdict-desc">${escapeHtml(verdict.summary)}</p>
         </div>
       </div>
-      <div class="insp-prov-actions">
-        <button type="button" id="btn-copy-car" class="btn-copy-car">
-          <span>Copiar código CAR</span>
-        </button>
-        <div class="insp-prov-links">
-          <a class="prov-link" href="${SICAR_PORTAL_URL}" target="_blank" rel="noopener noreferrer" title="Abra o portal oficial do CAR e cole o código copiado">
-            <span>Abrir no Portal Oficial do CAR</span>
-            <span class="prov-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="prov-link" href="${buildSicarWfsUrl(d.uf, d.cod_imovel)}" target="_blank" rel="noopener noreferrer" title="Consultar feição GeoJSON filtrada no GeoServer oficial do SICAR">
-            <span>Ver feição no GeoServer Oficial (SICAR WFS)</span>
-            <span class="prov-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="prov-link prov-link-muted" href="${SOURCE_COOP_URL}" target="_blank" rel="noopener noreferrer" title="Dataset público em GeoParquet espelhado pelo WRI na Source Cooperative">
-            <span>Base espelho Cloud-Native (Source.coop / WRI)</span>
-            <span class="prov-arrow" aria-hidden="true">↗</span>
-          </a>
+
+      <div class="insp-primary-actions">
+        <a class="insp-action-btn" href="${htmlUrl}" target="_blank" rel="noopener noreferrer">Baixar dossiê completo (PDF/HTML)</a>
+        <button type="button" class="insp-action-btn secondary" id="btn-insp-traces-nt">Exportar área (EUDR)</button>
+      </div>
+
+      <div class="insp-kv-grid">
+        <div class="insp-kv">
+          <span>Situação no CAR</span>
+          <strong>${escapeHtml(STATUS_LABELS[d.status_imovel] || d.status_imovel)}</strong>
+        </div>
+        <div class="insp-kv">
+          <span>Área</span>
+          <strong class="mono">${fmtNum(d.area, 1)} ha · ${fmtNum(d.m_fiscal, 2)} MF</strong>
+        </div>
+        <div class="insp-kv">
+          <span>Sobreposição no CAR</span>
+          <strong>${escapeHtml(overlapText)}</strong>
+        </div>
+        <div class="insp-kv">
+          <span>Enquadramento</span>
+          <strong>${escapeHtml(enquadramento)}</strong>
         </div>
       </div>
-    </section>
-  `;
+
+      ${renderHumanChecklist(d.assessment_v2)}
+
+      ${renderNextStepsBlock(verdict, d.rule_evaluation)}
+
+      <details class="tech-details">
+        <summary>
+          <span>Detalhes técnicos, normas e fontes oficiais</span>
+          <span class="filter-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="tech-details-body">
+          ${sem ? renderFiveNormGrid(sem, true) : ""}
+
+          <div class="tech-meta-list">
+            <div><strong>Nota cadastral histórica:</strong> Nota ${escapeHtml(d.esg_grade || "—")} (${escapeHtml(d.esg_reason || "heurística cadastral")})</div>
+            <div><strong>GeoID:</strong> <code>${escapeHtml(d.geoid)}</code></div>
+            <div><strong>Qualidade geométrica:</strong> <span class="mono">${d.iso19157_score}/100</span> · <strong>Projeção de área:</strong> <span class="mono">EPSG:6933</span></div>
+            <div><strong>YAML SHA-256 (CMN 5.193):</strong> <code>${escapeHtml(ruleSha)}</code></div>
+            <div><strong>Etapa no CAR:</strong> ${escapeHtml(d.condicao || "—")}</div>
+            <div><strong>Privacidade:</strong> resposta pública sem CPF nem dados pessoais do titular.</div>
+          </div>
+
+          <div class="insp-prov-links">
+            <a class="prov-link" href="${SICAR_PORTAL_URL}" target="_blank" rel="noopener noreferrer">
+              <span>Consultar no Portal Oficial do CAR</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="prov-link" href="${buildSicarWfsUrl(d.uf, d.cod_imovel)}" target="_blank" rel="noopener noreferrer">
+              <span>Feição no GeoServer Oficial (SICAR WFS)</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="prov-link" href="${SOURCE_COOP_URL}" target="_blank" rel="noopener noreferrer">
+              <span>Base aberta GeoParquet (Source.coop / WRI)</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </details>
+    `;
+  }
 
   const inspTracesBtn = document.getElementById("btn-insp-traces-nt");
   if (inspTracesBtn) {
     inspTracesBtn.addEventListener("click", () =>
-      downloadTracesNtForCodes([d.cod_imovel], `traces_nt_${d.cod_imovel}.geojson`)
+      downloadTracesNtForCodes([d.cod_imovel], `area_eudr_${d.cod_imovel}.geojson`)
     );
   }
 
-  const copyBtn = document.getElementById("btn-copy-car");
-  if (copyBtn) {
-    let resetTimer = null;
-    copyBtn.addEventListener("click", async () => {
-      const ok = await copyTextToClipboard(d.cod_imovel);
-      if (!ok) return;
-      copyBtn.classList.add("copied");
-      copyBtn.innerHTML = `<span>✓ Copiado!</span>`;
-      if (resetTimer) clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
-        copyBtn.classList.remove("copied");
-        copyBtn.innerHTML = `<span>Copiar código CAR</span>`;
-      }, 2000);
-    });
-  }
+  const inspEl = document.getElementById("inspector");
+  if (inspEl) inspEl.classList.remove("hidden");
 
-  document.getElementById("inspector").classList.remove("hidden");
-
-  if (d.geometry) {
+  if (d.geometry && highlightLayer) {
     highlightLayer.clearLayers();
-    const col = ESG_COLORS[d.esg_grade] || "#166534";
+    const col = verdict.level === "block" ? "#B91C1C" : verdict.level === "warn" ? "#B45309" : "#166534";
     const layer = L.geoJSON(d.geometry, {
       renderer: canvasRenderer,
-      style: { color: "#111D18", weight: 3, fillColor: col, fillOpacity: 0.48 },
+      style: { color: "#111D18", weight: 3, fillColor: col, fillOpacity: 0.45 },
     }).addTo(highlightLayer);
-    if (flyTo) {
+    if (flyTo && map) {
       clusterLayer.clearLayers();
       pendingImmediateViewportLoad = true;
       try {
+        const padLeft = window.innerWidth > 960 ? 390 : 24;
+        const padRight = window.innerWidth > 960 ? 420 : 24;
         map.fitBounds(layer.getBounds(), {
-          paddingTopLeft: [420, 80],
-          paddingBottomRight: [400, 80],
+          paddingTopLeft: [padLeft, 70],
+          paddingBottomRight: [padRight, 70],
           maxZoom: 14,
         });
       } catch (_) {}
     }
   }
+  return true;
 }
 
 window.focusProperty = function (cod) {
   switchView("map");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  setTimeout(() => openInspector(cod, true), 120);
+  if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior: "smooth" });
+  setTimeout(() => openInspector(cod, true), 100);
 };
 
-async function runNaturalQuery(question) {
+/* ============================================================================
+   UNIFIED SEARCH (DIRECT CAR CODE OR NATURAL LANGUAGE)
+   ============================================================================ */
+async function runUnifiedSearch(query) {
+  const trimmed = String(query || "").trim();
+  if (!trimmed) return;
+
+  document.querySelectorAll(".example-btn").forEach((b) => {
+    const code = EXAMPLE_PROPERTIES[b.dataset.example];
+    b.classList.toggle("active", Boolean(code && code.toUpperCase() === trimmed.toUpperCase()));
+  });
+
   const banner = document.getElementById("nl-banner");
   const ansEl = document.getElementById("nl-answer-text");
   const sqlWrap = document.getElementById("nl-sql-wrap");
-  banner.classList.remove("hidden");
-  ansEl.textContent = "Interpretando sua pergunta...";
 
-  const resp = await fetch("/api/v1/nl-query", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
-  const data = await resp.json();
-  ansEl.innerHTML = `${data.answer.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")} <span class="mono" style="opacity:0.75">(${fmtNum(data.latency_ms, 1)} ms)</span>`;
+  if (CAR_CODE_REGEX.test(trimmed)) {
+    const normalized = trimmed.toUpperCase();
+    if (banner) {
+      banner.classList.remove("hidden");
+      banner.classList.remove("is-error");
+    }
+    if (sqlWrap) sqlWrap.classList.add("hidden");
+    if (ansEl) ansEl.textContent = `Abrindo imóvel ${normalized}...`;
 
-  if (data.sql) {
-    sqlWrap.classList.remove("hidden");
-    document.getElementById("nl-sql-code").textContent = data.sql;
-  } else {
-    sqlWrap.classList.add("hidden");
+    const found = await openInspector(normalized, true);
+    if (found) {
+      if (banner) banner.classList.add("hidden");
+    } else {
+      if (banner) banner.classList.add("is-error");
+      if (ansEl) ansEl.textContent = `Código ${normalized} não encontrado nesta base. Confira o código ou busque pelo município.`;
+    }
+    return;
   }
 
-  if (data.map_filters && Object.keys(data.map_filters).length > 0) {
-    const f = data.map_filters;
-    document.getElementById("f-uf").value = f.uf || "";
-    document.getElementById("f-status").value = f.status_imovel || "";
-    document.getElementById("f-esg").value = f.esg_grade || "";
-    const municipioField = document.getElementById("f-municipio");
-    municipioField.value = f.municipio || String(f.cod_municipio_ibge || "");
-    municipioField.dataset.municipioLabel = municipioField.value;
-    municipioField.dataset.codMunicipioIbge = String(f.cod_municipio_ibge || "");
-    document.getElementById("f-max-mf").value = f.max_mf ?? "";
-    document.getElementById("f-iru-small").value = f.iru_ate_4_mf ? "true" : "";
-    document.getElementById("f-condicao").value = "";
-    document.getElementById("f-overlap").value =
-      f.has_overlap === true ? "true" : f.has_overlap === false ? "false" : "";
-    document.getElementById("f-updated-since").value = f.updated_since || "";
-    document.getElementById("f-updated-before").value = f.updated_before || "";
-    document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
-    updateActiveFilterBadge();
-    runMapSearch(false);
+  if (banner) {
+    banner.classList.remove("hidden");
+    banner.classList.remove("is-error");
+  }
+  if (ansEl) ansEl.textContent = "Interpretando sua busca...";
+
+  try {
+    const resp = await fetch("/api/v1/nl-query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: trimmed }),
+    });
+    const data = await resp.json();
+    if (ansEl) {
+      ansEl.innerHTML = `${String(data.answer || "").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}`;
+    }
+
+    if (data.sql && sqlWrap) {
+      sqlWrap.classList.remove("hidden");
+      const sqlEl = document.getElementById("nl-sql-code");
+      if (sqlEl) sqlEl.textContent = data.sql;
+    } else if (sqlWrap) {
+      sqlWrap.classList.add("hidden");
+    }
+
+    if (data.map_filters && Object.keys(data.map_filters).length > 0) {
+      const f = data.map_filters;
+      document.getElementById("f-uf").value = f.uf || "";
+      document.getElementById("f-status").value = f.status_imovel || "";
+      document.getElementById("f-esg").value = f.esg_grade || "";
+      const municipioField = document.getElementById("f-municipio");
+      municipioField.value = f.municipio || String(f.cod_municipio_ibge || "");
+      municipioField.dataset.municipioLabel = municipioField.value;
+      municipioField.dataset.codMunicipioIbge = String(f.cod_municipio_ibge || "");
+      document.getElementById("f-max-mf").value = f.max_mf ?? "";
+      document.getElementById("f-iru-small").value = f.iru_ate_4_mf ? "true" : "";
+      document.getElementById("f-condicao").value = "";
+      document.getElementById("f-overlap").value =
+        f.has_overlap === true ? "true" : f.has_overlap === false ? "false" : "";
+      document.getElementById("f-updated-since").value = f.updated_since || "";
+      document.getElementById("f-updated-before").value = f.updated_before || "";
+      document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
+      updateActiveFilterBadge();
+      runMapSearch(false);
+    }
+  } catch (_) {
+    if (banner) banner.classList.add("is-error");
+    if (ansEl) ansEl.textContent = "Não foi possível completar a busca agora. Tente novamente ou use os filtros avançados.";
   }
 }
 
-function applyScenario(key) {
-  document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.scenario === key));
-  document.getElementById("nl-banner").classList.add("hidden");
-  FILTER_FIELD_IDS.forEach(
-    (id) => { const field = document.getElementById(id); field.value = ""; delete field.dataset.codMunicipioIbge; }
-  );
-  document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
-
-  if (key === "amapa-overlap") {
-    document.getElementById("f-uf").value = "AP";
-    document.getElementById("f-status").value = "AT";
-    document.getElementById("f-max-mf").value = "4";
-    document.getElementById("f-overlap").value = "true";
-    document.getElementById("f-colorby").value = "overlap";
-  } else if (key === "df-ready") {
-    document.getElementById("f-uf").value = "DF";
-    document.getElementById("f-esg").value = "A";
-    document.getElementById("f-overlap").value = "false";
-    document.getElementById("f-colorby").value = "esg_grade";
-  } else if (key === "family-queue") {
-    document.getElementById("f-uf").value = "DF";
-    document.getElementById("f-iru-small").value = "true";
-    document.getElementById("f-condicao").value = "aguardando an";
-    document.getElementById("f-colorby").value = "esg_grade";
-  } else if (key === "canceled") {
-    document.getElementById("f-status").value = "CA";
-    document.getElementById("f-colorby").value = "status_imovel";
-  }
-  updateActiveFilterBadge();
-  runMapSearch(false);
-}
-
-// VIEW 2: DOSSIÊ 1-CLIQUE & PRÉ-TRIAGEM
-let creditLoaded = false;
-async function loadCreditView() {
+/* ============================================================================
+   VIEW 2: ANALISAR CARTEIRA (SINGLE COLUMN)
+   ============================================================================ */
+function loadCreditView() {
   if (!creditLoaded) {
-    document.getElementById("esg-codes").value = DIVERSE_BANK_SAMPLE.join("\n");
+    const codesEl = document.getElementById("esg-codes");
+    if (codesEl && !codesEl.value.trim()) {
+      codesEl.value = DIVERSE_BANK_SAMPLE.join("\n");
+    }
     creditLoaded = true;
     runDossierBatch();
   }
-  const resp = await fetch("/api/v1/intelligence");
-  const d = await resp.json();
-
-  if (charts.esg) charts.esg.destroy();
-  charts.esg = new Chart(document.getElementById("chart-esg"), {
-    type: "doughnut",
-    data: {
-      labels: d.esg_distribution.map((e) => `Nota ${e.grade} (${fmtInt(e.count)})`),
-      datasets: [
-        {
-          data: d.esg_distribution.map((e) => e.count),
-          backgroundColor: d.esg_distribution.map((e) => ESG_COLORS[e.grade] || "#475569"),
-          borderWidth: 2,
-          borderColor: "#ffffff",
-          hoverOffset: 4,
-        },
-      ],
-    },
-    options: {
-      cutout: "66%",
-      plugins: {
-        legend: {
-          position: "bottom",
-          labels: {
-            boxWidth: 10,
-            boxHeight: 10,
-            usePointStyle: true,
-            pointStyle: "circle",
-            padding: 14,
-            color: "#3C4D45",
-            font: { family: "DM Sans", size: 12, weight: 600 },
-          },
-        },
-      },
-    },
-  });
-
-  const totalC = d.clusters.reduce((s, c) => s + c.count, 0) || 1;
-  document.getElementById("cluster-bars").innerHTML = d.clusters
-    .map((c, idx) => {
-      const pct = ((c.count / totalC) * 100).toFixed(1);
-      const col = clusterBarColor(c, idx);
-      return `
-        <div class="cluster-row">
-          <div class="cluster-head">
-            <span>${c.name}</span>
-            <span class="mono">${fmtInt(c.count)} (${pct.replace(".", ",")}%)</span>
-          </div>
-          <div class="cluster-track"><div class="cluster-fill" style="width:${pct}%;background:${col}"></div></div>
-          <div class="cluster-meta">Área média ${fmtNum(c.avg_area_ha, 1)} ha · Sobreposição ${fmtNum(c.avg_overlap_pct, 1)}% · Qualidade ${fmtNum(c.avg_iso19157, 1)}/100</div>
-        </div>`;
-    })
-    .join("");
-
-  document.getElementById("overlaps-tbody").innerHTML = d.top_overlaps
-    .slice(0, 10)
-    .map(
-      (o) => `
-      <tr onclick="focusProperty('${o.cod_imovel}')">
-        <td><strong>${o.municipio} (${o.uf})</strong><br/><span class="mono muted-sm">${o.cod_imovel}</span></td>
-        <td class="mono muted-sm">${o.geoid}</td>
-        <td class="num">${fmtNum(o.area, 1)}</td>
-        <td class="num">${o.overlap_count}</td>
-        <td class="num"><strong style="color:#b91c1c">${fmtNum(o.overlap_pct, 1)}%</strong></td>
-        <td><span class="pill pill-${o.esg_grade}">Nota ${o.esg_grade}</span></td>
-      </tr>`
-    )
-    .join("");
 }
 
 function parseCodesInput(raw) {
@@ -1223,8 +1293,47 @@ function parseCodesInput(raw) {
   ).slice(0, 200);
 }
 
+function batchEntryVerdict(entry) {
+  const p = entry.property || {};
+  const sem = entry.semaphore_4_normas || {};
+  const asvStatus = entry.asv_reconciliation_status || sem.cmn_5303_2026?.openasv_status || "nao_avaliado";
+  const hasFederalAsv = asvStatus === "asv_federal_publicada" || asvStatus === "sobreposicao_parcial_revisao_humana";
+  const cmn5193Mat = sem.cmn_5193_2024?.material_impediments || [];
+  const hardImpediments = cmn5193Mat.filter((k) => k !== "prodes_2019" && k !== "prodes_2021");
+  const hasProdesMat = cmn5193Mat.includes("prodes_2019") || sem.eudr_2025_2650?.semaphore === "vermelho";
+
+  if (hardImpediments.length > 0 || p.status_imovel === "CA" || p.status_imovel === "SU" || (hasProdesMat && !hasFederalAsv)) {
+    return {
+      level: "block",
+      sevCls: "sev-vermelho",
+      pillCls: "pill-block",
+      pillText: "Impedimento encontrado",
+      desc: "Sobreposição relevante com embargo, área protegida ou desmatamento recente.",
+    };
+  }
+  if ((hasProdesMat && hasFederalAsv) || sem.cmn_5193_2024?.semaphore === "amarelo" || sem.cmn_5303_2026?.semaphore === "amarelo" || p.status_imovel === "PE") {
+    return {
+      level: "warn",
+      sevCls: "sev-amarelo",
+      pillCls: "pill-warn",
+      pillText: "Requer conferência",
+      desc: hasFederalAsv
+        ? "Alerta de desmatamento com autorização federal (SINAFLOR) para conferência documental."
+        : "Alerta de borda ou pendência cadastral para revisar.",
+    };
+  }
+  return {
+    level: "ok",
+    sevCls: "sev-verde",
+    pillCls: "pill-ok",
+    pillText: "Apto na pré-triagem",
+    desc: "Nenhum embargo, área protegida ou desmatamento recente nas 7 bases federais.",
+  };
+}
+
 async function runDossierBatch() {
-  const raw = document.getElementById("esg-codes").value.trim();
+  const codesEl = document.getElementById("esg-codes");
+  const raw = codesEl ? codesEl.value.trim() : "";
   const codes = parseCodesInput(raw);
   if (!codes.length) return;
 
@@ -1234,8 +1343,7 @@ async function runDossierBatch() {
   const exportBar = document.getElementById("dossier-export-bar");
   const outEl = document.getElementById("esg-result");
 
-  badgeEl.textContent = `Gerando dossiê para ${codes.length} imóveis...`;
-  const t0 = performance.now();
+  if (badgeEl) badgeEl.textContent = `Analisando ${codes.length} imóveis...`;
 
   try {
     const resp = await fetch("/api/v1/dossier", {
@@ -1245,95 +1353,96 @@ async function runDossierBatch() {
     });
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({}));
-      badgeEl.textContent = "Falha ao gerar dossiê";
-      exportBar.classList.add("hidden");
-      outEl.innerHTML = `<div class="list-row">${assessmentText(err.detail || "Nenhum imóvel encontrado para os códigos informados.")}</div>`;
+      if (badgeEl) badgeEl.textContent = "";
+      if (exportBar) exportBar.classList.add("hidden");
+      if (outEl) {
+        outEl.innerHTML = `<div class="list-row">${escapeHtml(err.detail || "Nenhum imóvel encontrado para os códigos informados.")}</div>`;
+      }
       return;
     }
     const dossier = await resp.json();
-    const dtMs = performance.now() - t0;
     lastDossierJson = dossier;
-    lastDossierCodes = (dossier.items || []).map((it) => it.property?.cod_imovel).filter(Boolean);
+    const items = dossier.items || [];
+    lastDossierCodes = items.map((it) => it.property?.cod_imovel).filter(Boolean);
 
-    badgeEl.textContent = `${dossier.summary.total_properties} imóveis · ${fmtNum(dtMs, 0)} ms · 7 camadas · sem CPF`;
-    document.getElementById("dossier-sha256").textContent = dossier.dossier_sha256;
-    exportBar.classList.remove("hidden");
+    let countOk = 0;
+    let countWarn = 0;
+    let countBlock = 0;
 
-    outEl.innerHTML = (dossier.items || [])
+    const cardsHtml = items
       .map((entry) => {
         const p = entry.property || {};
         const sem = entry.semaphore_4_normas || {};
         const bv = sem.bonus_verde_af || {};
-        const hasRed = ["cmn_5193_2024", "cmn_5303_2026", "eudr_2025_2650"].some(
-          (k) => sem[k]?.semaphore === "vermelho"
-        );
-        const hasAmber = ["cmn_5193_2024", "cmn_5267_2025_hooks", "cmn_5303_2026", "eudr_2025_2650"].some(
-          (k) => sem[k]?.semaphore === "amarelo"
-        );
-        const sevCls = hasRed ? "sev-vermelho" : hasAmber ? "sev-amarelo" : "sev-verde";
+        const v = batchEntryVerdict(entry);
+        if (v.level === "ok") countOk += 1;
+        else if (v.level === "warn") countWarn += 1;
+        else countBlock += 1;
+
         const asvKey = entry.asv_reconciliation_status || sem.cmn_5303_2026?.openasv_status || "nao_avaliado";
         const asvLabel = ASV_RECON_LABELS[asvKey] || asvKey;
 
         const bvRibbon = bv.eligible
           ? `<div class="bonus-verde-ribbon">
-              <span>Modo Bônus Verde (≤ 4 MF → Triagem Nível 1 p/ Serpro AB+S)</span>
-              <small>Não substitui validação fundiária/APP-RL 5 m</small>
+              <span>Elegível ao Bônus Verde (≤ 4 MF)</span>
+              <small>Triagem inicial · não substitui análise estadual</small>
             </div>`
           : "";
 
         const routes = entry.unlocking_routes || [];
-        const routesHtml = routes.length
-          ? `<div class="unlock-box">
-              <div class="unlock-box-title">Rotas de Destravamento &amp; Próxima Ação</div>
-              <ul class="unlock-list">
-                ${routes
-                  .map(
-                    (r) =>
-                      `<li><strong>${assessmentText(r.rule_id)}:</strong> ${assessmentText(r.action)}</li>`
-                  )
-                  .join("")}
-              </ul>
+        const showRoutes = v.level !== "ok" && routes.length > 0;
+        const routesHtml = showRoutes
+          ? `<div class="next-steps-box">
+              <h4>O que fazer agora</h4>
+              <ul>${routes.slice(0, 2).map((r) => `<li>${escapeHtml(r.action)}</li>`).join("")}</ul>
             </div>`
-          : `<div class="unlock-box">
-              <div class="unlock-box-title">Situação da Triagem</div>
-              <div class="muted-sm">Sem impedimentos materiais nas 7 camadas federais (EPSG:6933) nesta data de referência (${assessmentText(refDate)}).</div>
-            </div>`;
+          : "";
 
         const htmlUrl = `/api/v1/dossier/${encodeURIComponent(p.cod_imovel)}/html?reference_date=${encodeURIComponent(refDate)}`;
 
         return `
-          <article class="dossier-card ${sevCls}">
+          <article class="dossier-card ${v.sevCls}">
             <div class="esg-item-top">
               <div>
-                <div class="esg-item-loc">${assessmentText(p.municipio)} (${assessmentText(p.uf)}) · <span class="mono">${fmtNum(p.area_ha, 2)} ha · ${fmtNum(p.m_fiscal, 2)} MF</span></div>
-                <div class="esg-item-verdict mono" style="font-size:12.6px">${assessmentText(p.cod_imovel)}</div>
+                <div class="esg-item-loc">${escapeHtml(p.municipio)} · ${escapeHtml(p.uf)} <span class="mono muted-sm">(${fmtNum(p.area_ha, 1)} ha · ${fmtNum(p.m_fiscal, 2)} MF)</span></div>
+                <div class="esg-item-verdict mono">${escapeHtml(p.cod_imovel)}</div>
               </div>
-              <span class="pill pill-${assessmentText(p.status_imovel)}">${STATUS_LABELS[p.status_imovel] || assessmentText(p.status_imovel)} · ${assessmentText(p.tipo_imovel)}</span>
+              <span class="pill ${v.pillCls}">${escapeHtml(v.pillText)}</span>
             </div>
 
+            <p class="esg-item-reason">${escapeHtml(v.desc)}</p>
             ${bvRibbon}
-            ${renderFiveNormGrid(sem, false)}
-
-            <div class="asv-neutral-box">
-              <strong>Camada 7 · OpenASV-SINAFLOR (Neutra):</strong> ${assessmentText(asvLabel)}
-              ${entry.traces_nt_status?.ready ? ` · <span class="mono">TRACES NT: ${assessmentText(entry.traces_nt_status.geometry_type)} OK</span>` : ""}
-            </div>
-
+            ${asvKey !== "nao_aplicavel" && asvKey !== "nao_avaliado" ? `<div class="asv-neutral-box"><strong>SINAFLOR:</strong> ${escapeHtml(asvLabel)}</div>` : ""}
             ${routesHtml}
 
+            <details class="norm-disclosure">
+              <summary>Ver detalhamento por norma (CMN 5.193, 5.267, 5.303, EUDR)</summary>
+              <div>${renderFiveNormGrid(sem, false)}</div>
+            </details>
+
             <div class="esg-item-foot">
-              <div class="esg-item-meta mono">GeoID: ${assessmentText(p.geoid)}</div>
+              <div class="esg-item-meta">${STATUS_LABELS[p.status_imovel] || escapeHtml(p.status_imovel)} · ${TIPO_LABELS[p.tipo_imovel] || escapeHtml(p.tipo_imovel)}</div>
               <div class="esg-item-actions">
-                <a class="btn-map-jump" href="${htmlUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ver Dossiê HTML/PDF</a>
-                <button type="button" class="btn-map-jump" onclick="downloadTracesNtForCodes(['${p.cod_imovel}'], 'traces_nt_${p.cod_imovel}.geojson')">TRACES NT</button>
-                <button type="button" class="btn-map-jump" onclick="focusProperty('${p.cod_imovel}')">Ver no mapa →</button>
+                <a class="btn-map-jump" href="${htmlUrl}" target="_blank" rel="noopener noreferrer">Dossiê PDF/HTML</a>
+                <button type="button" class="btn-map-jump" onclick="downloadTracesNtForCodes(['${escapeHtml(p.cod_imovel)}'], 'area_eudr_${escapeHtml(p.cod_imovel)}.geojson')">Exportar área</button>
+                <button type="button" class="btn-map-jump" onclick="focusProperty('${escapeHtml(p.cod_imovel)}')">Ver no mapa →</button>
               </div>
             </div>
           </article>`;
       })
       .join("");
+
+    const summaryEl = document.getElementById("dossier-summary-text");
+    if (summaryEl) {
+      summaryEl.textContent = `${items.length} imóveis analisados · ${countOk} aptos · ${countWarn} em conferência · ${countBlock} com impedimento`;
+    }
+    const shaEl = document.getElementById("dossier-sha256");
+    if (shaEl) shaEl.textContent = dossier.dossier_sha256;
+    if (exportBar) exportBar.classList.remove("hidden");
+    if (badgeEl) badgeEl.textContent = "";
+    if (outEl) outEl.innerHTML = cardsHtml;
   } catch (_) {
-    badgeEl.textContent = "Erro de comunicação ao gerar dossiê";
+    if (badgeEl) badgeEl.textContent = "Não foi possível analisar a carteira agora. Tente novamente.";
   }
 }
 
@@ -1353,7 +1462,8 @@ async function runEsgBatch() {
     body: JSON.stringify({ codes }),
   });
   const d = await resp.json();
-  document.getElementById("esg-latency-badge").textContent = `${d.found} imóveis · ${fmtNum(d.telemetry.latency_ms, 1)} ms · sem campo de CPF`;
+  const badgeEl = document.getElementById("esg-latency-badge");
+  if (badgeEl) badgeEl.textContent = `Triagem cadastral legada: ${d.found} imóveis consultados.`;
 
   const byCode = Object.fromEntries(d.results.map((r) => [r.cod_imovel, r]));
   const ordered = codes.map((c) => byCode[c]).filter(Boolean);
@@ -1362,20 +1472,19 @@ async function runEsgBatch() {
   document.getElementById("esg-result").innerHTML = items
     .map(
       (r) => `
-      <article class="esg-item g-${r.esg_grade}">
+      <article class="esg-item g-${escapeHtml(r.esg_grade)}">
         <div class="esg-item-top">
           <div>
-            <div class="esg-item-loc">${r.municipio} (${r.uf}) · <span class="mono">${fmtNum(r.area, 1)} ha</span></div>
-            <div class="esg-item-verdict">${SCREENING_LABELS[r.esg_grade] || "Sem classificação"}</div>
+            <div class="esg-item-loc">${escapeHtml(r.municipio)} · ${escapeHtml(r.uf)} <span class="mono muted-sm">(${fmtNum(r.area, 1)} ha)</span></div>
+            <div class="esg-item-verdict">${escapeHtml(SCREENING_LABELS[r.esg_grade] || "Sem classificação")}</div>
           </div>
-          <span class="pill pill-${r.esg_grade}">${r.score_scope === "heuristica_legada" ? `Nota histórica ${r.esg_grade} · ${r.esg_score}/100` : "Sem nota cadastral"}</span>
+          <span class="pill pill-${escapeHtml(r.esg_grade)}">Nota ${escapeHtml(r.esg_grade)}</span>
         </div>
-        <p class="esg-item-reason">${r.esg_reason}</p>
-        ${renderAssessment(r.assessment, true)}
+        <p class="esg-item-reason">${escapeHtml(r.esg_reason)}</p>
         <div class="esg-item-foot">
-          <div class="esg-item-meta mono">GeoID: ${r.geoid} · Sobreposição da base CAR: <strong>${r.overlap_pct == null ? "Não avaliado" : fmtNum(r.overlap_pct, 1) + "%"}</strong></div>
+          <div class="esg-item-meta mono">GeoID: ${escapeHtml(r.geoid)}</div>
           <div class="esg-item-actions">
-            <button type="button" class="btn-map-jump" onclick="focusProperty('${r.cod_imovel}')">Ver no mapa →</button>
+            <button type="button" class="btn-map-jump" onclick="focusProperty('${escapeHtml(r.cod_imovel)}')">Ver no mapa →</button>
           </div>
         </div>
       </article>`
@@ -1383,144 +1492,229 @@ async function runEsgBatch() {
     .join("");
 }
 
-// VIEW 3: GARGALOS DO CAR
-async function loadBottlenecksView() {
-  const uf = document.getElementById("tl-uf").value;
-  const resp = await fetch(`/api/v1/timeline${uf ? `?uf=${uf}` : ""}`);
-  const d = await resp.json();
-  const k = d.kpis;
-
-  document.getElementById("tl-kpis").innerHTML = `
-    <div class="metric-card"><div class="m-lbl">Imóveis monitorados</div><div class="m-val">${fmtInt(k.total_imoveis)}</div><div class="m-sub">${fmtNum(k.area_total_ha, 0)} hectares reais</div></div>
-    <div class="metric-card accent-green"><div class="m-lbl">IRU · 0 &lt; MF ≤ 4</div><div class="m-val">${fmtNum(k.iru_ate_4_mf_pct, 1)}%</div><div class="m-sub">${fmtInt(k.iru_ate_4_mf)} de ${fmtInt(k.total_iru)} registros IRU</div></div>
-    <div class="metric-card"><div class="m-lbl">Parados esperando análise</div><div class="m-val">${fmtInt(k.awaiting_analysis)}</div><div class="m-sub">Pela condição informada no CAR</div></div>
-    <div class="metric-card accent-crimson"><div class="m-lbl">Com sobreposição de terras</div><div class="m-val">${fmtInt(k.with_overlap)}</div><div class="m-sub">${fmtInt(k.critical_overlap)} conflitos críticos (≥ 25%)</div></div>
-  `;
-
-  if (charts.timeline) charts.timeline.destroy();
-  charts.timeline = new Chart(document.getElementById("chart-timeline"), {
-    type: "line",
-    data: {
-      labels: d.timeline.years,
-      datasets: [
-        {
-          label: "Novos cadastros",
-          data: d.timeline.created,
-          borderColor: "#475569",
-          backgroundColor: "rgba(71, 85, 105, 0.08)",
-          borderWidth: 2,
-          pointRadius: 2.5,
-          pointHoverRadius: 4,
-          pointBackgroundColor: "#475569",
-          fill: true,
-          tension: 0.3,
-        },
-        {
-          label: "Atualizações",
-          data: d.timeline.updated,
-          borderColor: "#166534",
-          backgroundColor: "rgba(22, 101, 52, 0.07)",
-          borderWidth: 2.2,
-          pointRadius: 2.5,
-          pointHoverRadius: 4,
-          pointBackgroundColor: "#166534",
-          fill: false,
-          tension: 0.3,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: {
-          position: "bottom",
-          labels: {
-            usePointStyle: true,
-            pointStyle: "circle",
-            boxWidth: 8,
-            padding: 16,
-            color: "#3C4D45",
-            font: { family: "DM Sans", size: 12, weight: 600 },
+/* ============================================================================
+   VIEW 3: PANORAMA DO CAR (WITH LOADING SKELETON + NATIONAL CHARTS)
+   ============================================================================ */
+function renderIntelligenceSection(d) {
+  if (!d) return;
+  const esgCanvas = document.getElementById("chart-esg");
+  if (esgCanvas && typeof Chart !== "undefined") {
+    if (charts.esg) charts.esg.destroy();
+    charts.esg = new Chart(esgCanvas, {
+      type: "doughnut",
+      data: {
+        labels: d.esg_distribution.map((e) => `Nota ${e.grade} (${fmtInt(e.count)})`),
+        datasets: [
+          {
+            data: d.esg_distribution.map((e) => e.count),
+            backgroundColor: d.esg_distribution.map((e) => ESG_COLORS[e.grade] || "#475569"),
+            borderWidth: 2,
+            borderColor: "#ffffff",
+            hoverOffset: 4,
+          },
+        ],
+      },
+      options: {
+        cutout: "66%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              boxWidth: 10,
+              boxHeight: 10,
+              usePointStyle: true,
+              pointStyle: "circle",
+              padding: 14,
+              color: "#3C4D45",
+              font: { family: "DM Sans", size: 12, weight: 600 },
+            },
           },
         },
       },
-      scales: {
-        x: {
-          grid: { display: false },
-          border: { color: "#E0E5E1" },
-          ticks: { color: "#64756D", font: { family: "JetBrains Mono", size: 11 } },
-        },
-        y: {
-          grid: { color: "#E8EDE9" },
-          border: { display: false },
-          ticks: {
-            color: "#64756D",
-            font: { family: "JetBrains Mono", size: 11 },
-            callback: (v) => fmtAxisTick(v),
-          },
-        },
-      },
-    },
-  });
+    });
+  }
 
-  if (charts.funnel) charts.funnel.destroy();
-  const topF = d.lifecycle_funnel.slice(0, 6);
-  charts.funnel = new Chart(document.getElementById("chart-funnel"), {
-    type: "bar",
-    data: {
-      labels: topF.map((f) => shortStageLabel(f.stage)),
-      datasets: [
-        {
-          label: "Imóveis",
-          data: topF.map((f) => f.count),
-          backgroundColor: topF.map((_, idx) => FUNNEL_PALETTE[idx % FUNNEL_PALETTE.length]),
-          borderRadius: 4,
-          barThickness: 18,
-        },
-      ],
-    },
-    options: {
-      indexAxis: "y",
-      responsive: true,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: {
-          grid: { color: "#E8EDE9" },
-          border: { display: false },
-          ticks: {
-            color: "#64756D",
-            font: { family: "JetBrains Mono", size: 11 },
-            maxRotation: 0,
-            callback: (v) => fmtAxisTick(v),
-          },
-        },
-        y: {
-          grid: { display: false },
-          border: { color: "#E0E5E1" },
-          ticks: { color: "#3C4D45", font: { family: "DM Sans", size: 11.5, weight: 600 } },
-        },
-      },
-    },
-  });
+  const clusterEl = document.getElementById("cluster-bars");
+  if (clusterEl && Array.isArray(d.clusters)) {
+    const totalC = d.clusters.reduce((s, c) => s + c.count, 0) || 1;
+    clusterEl.innerHTML = d.clusters
+      .map((c, idx) => {
+        const pct = ((c.count / totalC) * 100).toFixed(1);
+        const col = clusterBarColor(c, idx);
+        return `
+          <div class="cluster-row">
+            <div class="cluster-head">
+              <span>${escapeHtml(c.name)}</span>
+              <span class="mono">${fmtInt(c.count)} (${pct.replace(".", ",")}%)</span>
+            </div>
+            <div class="cluster-track"><div class="cluster-fill" style="width:${pct}%;background:${col}"></div></div>
+            <div class="cluster-meta">Área média ${fmtNum(c.avg_area_ha, 1)} ha · Sobreposição ${fmtNum(c.avg_overlap_pct, 1)}% · Qualidade ${fmtNum(c.avg_iso19157, 1)}/100</div>
+          </div>`;
+      })
+      .join("");
+  }
 
-  document.getElementById("tl-size-tbody").innerHTML = d.bottlenecks_by_size
-    .map(
-      (r) => `<tr><td><strong>${r.porte}</strong></td><td class="num">${fmtInt(r.total)}</td><td class="num">${fmtInt(r.aguardando_analise)}</td><td class="num">${fmtInt(r.com_sobreposicao)}</td><td class="num">${fmtNum(r.anos_sem_atualizacao, 1)} anos</td></tr>`
-    )
-    .join("");
-
-  document.getElementById("tl-muni-tbody").innerHTML = d.top_municipios
-    .slice(0, 10)
-    .map(
-      (r) => `<tr><td><strong>${r.municipio}</strong> (${r.uf})</td><td class="num">${fmtInt(r.total)}</td><td class="num">${fmtInt(r.aguardando)}</td><td class="num">${fmtInt(r.sobreposicoes)}</td><td class="num">${r.avg_iso19157}/100</td></tr>`
-    )
-    .join("");
+  const overlapsEl = document.getElementById("overlaps-tbody");
+  if (overlapsEl && Array.isArray(d.top_overlaps)) {
+    overlapsEl.innerHTML = d.top_overlaps
+      .slice(0, 10)
+      .map(
+        (o) => `
+        <tr onclick="focusProperty('${escapeHtml(o.cod_imovel)}')">
+          <td><strong>${escapeHtml(o.municipio)} · ${escapeHtml(o.uf)}</strong><br/><span class="mono muted-sm">${escapeHtml(o.cod_imovel)}</span></td>
+          <td class="mono muted-sm">${escapeHtml(o.geoid)}</td>
+          <td class="num">${fmtNum(o.area, 1)}</td>
+          <td class="num">${o.overlap_count}</td>
+          <td class="num"><strong style="color:#b91c1c">${fmtNum(o.overlap_pct, 1)}%</strong></td>
+          <td><span class="pill pill-${escapeHtml(o.esg_grade)}">Nota ${escapeHtml(o.esg_grade)}</span></td>
+        </tr>`
+      )
+      .join("");
+  }
 }
 
-// VIEW 4: VELOCIDADE & GUIA
+async function loadBottlenecksView() {
+  const loadingEl = document.getElementById("tl-loading");
+  const contentEl = document.getElementById("tl-content");
+  if (loadingEl) loadingEl.classList.remove("hidden");
+  if (contentEl) contentEl.classList.add("hidden");
+
+  const ufEl = document.getElementById("tl-uf");
+  const uf = ufEl ? ufEl.value : "";
+
+  try {
+    const timelinePromise = fetch(`/api/v1/timeline${uf ? `?uf=${encodeURIComponent(uf)}` : ""}`).then((r) => r.json());
+    const intelPromise = intelligenceCache
+      ? Promise.resolve(intelligenceCache)
+      : fetch("/api/v1/intelligence").then((r) => r.json()).then((res) => { intelligenceCache = res; return res; });
+
+    const [d, intel] = await Promise.all([timelinePromise, intelPromise]);
+
+    if (loadingEl) loadingEl.classList.add("hidden");
+    if (contentEl) contentEl.classList.remove("hidden");
+
+    const k = d.kpis;
+    document.getElementById("tl-kpis").innerHTML = `
+      <div class="metric-card"><div class="m-lbl">Imóveis cadastrados</div><div class="m-val">${fmtInt(k.total_imoveis)}</div><div class="m-sub">${fmtNum(k.area_total_ha, 0)} hectares declarados</div></div>
+      <div class="metric-card accent-green"><div class="m-lbl">Pequenos imóveis (≤ 4 MF)</div><div class="m-val">${fmtNum(k.iru_ate_4_mf_pct, 1)}%</div><div class="m-sub">${fmtInt(k.iru_ate_4_mf)} de ${fmtInt(k.total_iru)} imóveis rurais</div></div>
+      <div class="metric-card"><div class="m-lbl">Aguardando análise</div><div class="m-val">${fmtInt(k.awaiting_analysis)}</div><div class="m-sub">Na fila estadual do CAR</div></div>
+      <div class="metric-card accent-crimson"><div class="m-lbl">Com sobreposição</div><div class="m-val">${fmtInt(k.with_overlap)}</div><div class="m-sub">${fmtInt(k.critical_overlap)} sobreposições críticas (≥ 25%)</div></div>
+    `;
+
+    if (charts.timeline) charts.timeline.destroy();
+    charts.timeline = new Chart(document.getElementById("chart-timeline"), {
+      type: "line",
+      data: {
+        labels: d.timeline.years,
+        datasets: [
+          {
+            label: "Novos cadastros",
+            data: d.timeline.created,
+            borderColor: "#475569",
+            backgroundColor: "rgba(71, 85, 105, 0.08)",
+            borderWidth: 2,
+            pointRadius: 2.5,
+            pointBackgroundColor: "#475569",
+            fill: true,
+            tension: 0.3,
+          },
+          {
+            label: "Atualizações",
+            data: d.timeline.updated,
+            borderColor: "#166534",
+            backgroundColor: "rgba(22, 101, 52, 0.07)",
+            borderWidth: 2.2,
+            pointRadius: 2.5,
+            pointBackgroundColor: "#166534",
+            fill: false,
+            tension: 0.3,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 8, padding: 16, color: "#3C4D45", font: { family: "DM Sans", size: 12, weight: 600 } },
+          },
+        },
+        scales: {
+          x: { grid: { display: false }, border: { color: "#E0E5E1" }, ticks: { color: "#64756D", font: { family: "JetBrains Mono", size: 11 } } },
+          y: { grid: { color: "#E8EDE9" }, border: { display: false }, ticks: { color: "#64756D", font: { family: "JetBrains Mono", size: 11 }, callback: (v) => fmtAxisTick(v) } },
+        },
+      },
+    });
+
+    if (charts.funnel) charts.funnel.destroy();
+    const topF = d.lifecycle_funnel.slice(0, 6);
+    charts.funnel = new Chart(document.getElementById("chart-funnel"), {
+      type: "bar",
+      data: {
+        labels: topF.map((f) => shortStageLabel(f.stage)),
+        datasets: [
+          {
+            label: "Imóveis",
+            data: topF.map((f) => f.count),
+            backgroundColor: topF.map((_, idx) => FUNNEL_PALETTE[idx % FUNNEL_PALETTE.length]),
+            borderRadius: 4,
+            barThickness: 18,
+          },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: "#E8EDE9" }, border: { display: false }, ticks: { color: "#64756D", font: { family: "JetBrains Mono", size: 11 }, maxRotation: 0, callback: (v) => fmtAxisTick(v) } },
+          y: { grid: { display: false }, border: { color: "#E0E5E1" }, ticks: { color: "#3C4D45", font: { family: "DM Sans", size: 11.5, weight: 600 } } },
+        },
+      },
+    });
+
+    document.getElementById("tl-size-tbody").innerHTML = d.bottlenecks_by_size
+      .map(
+        (r) => `<tr><td><strong>${escapeHtml(r.porte)}</strong></td><td class="num">${fmtInt(r.total)}</td><td class="num">${fmtInt(r.aguardando_analise)}</td><td class="num">${fmtInt(r.com_sobreposicao)}</td><td class="num">${fmtNum(r.anos_sem_atualizacao, 1)} anos</td></tr>`
+      )
+      .join("");
+
+    document.getElementById("tl-muni-tbody").innerHTML = d.top_municipios
+      .slice(0, 10)
+      .map(
+        (r) => `<tr><td><strong>${escapeHtml(r.municipio)}</strong> (${escapeHtml(r.uf)})</td><td class="num">${fmtInt(r.total)}</td><td class="num">${fmtInt(r.aguardando)}</td><td class="num">${fmtInt(r.sobreposicoes)}</td><td class="num">${r.avg_iso19157}/100</td></tr>`
+      )
+      .join("");
+
+    renderIntelligenceSection(intel);
+  } catch (_) {
+    if (loadingEl) {
+      loadingEl.innerHTML = `<div class="list-row">Não foi possível carregar o panorama nacional agora. Tente novamente.</div>`;
+    }
+  }
+}
+
+/* ============================================================================
+   VIEW 4: SOBRE E DADOS ABERTOS (METHODOLOGY, CLI, COLOMBIA DPG, BENCHMARKS)
+   ============================================================================ */
+function selectRuleTab(idx) {
+  const rule = loadedRulesList[idx];
+  if (!rule) return;
+  document.querySelectorAll(".rule-tab-btn").forEach((b, i) => {
+    const active = i === idx;
+    b.classList.toggle("active", active);
+    if (b.setAttribute) b.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  const bar = document.getElementById("rule-meta-bar");
+  const viewer = document.getElementById("rule-yaml-viewer");
+  if (bar) bar.textContent = `${rule.rule_id} · v${rule.version} · Jurisdição: ${rule.jurisdiction} · Corte: ${rule.cutoff_date} · SHA-256: ${rule.sha256}`;
+  if (viewer) viewer.textContent = rule.yaml_content;
+}
+
 function renderLocalBenchmark(report) {
   const cards = document.getElementById("bench-cards");
   const meta = document.getElementById("bench-meta");
+  if (!cards || !meta) return;
   if (report?.schema_version !== 2 || report.kind !== "local_same_snapshot" ||
       report.status !== "measured" || !report.concurrency?.verified_equal) {
     cards.innerHTML = "";
@@ -1529,115 +1723,48 @@ function renderLocalBenchmark(report) {
   }
   const scenarioNames = {
     analytical_mg: "Recorte analítico · MG",
-    spatial_mt: report.assessment_bundle ? "Ponto em polígono + sidecar · recorte MT" : "Ponto em polígono · MT",
+    spatial_mt: report.assessment_bundle ? "Ponto em polígono + sidecar · MT" : "Ponto em polígono · MT",
     batch_50: "Lote cadastral · 50 imóveis / 3 UFs",
   };
   meta.textContent =
-    `Medição local de ${new Date(report.generated_at).toLocaleString("pt-BR")} · revisão ${report.revision.git_head.slice(0, 12)} · ${fmtInt(report.runtime.repeats)} repetições · resultados conferidos contra SQL direto.`;
+    `Medição local de ${new Date(report.generated_at).toLocaleString("pt-BR")} · revisão ${report.revision.git_head.slice(0, 12)} · ${fmtInt(report.runtime.repeats)} repetições · conferido contra SQL direto.`;
   cards.innerHTML = report.scenarios
     .filter((x) => Object.hasOwn(scenarioNames, x.id) && x.verified_equal)
     .map((x) => `
       <article class="bench-card">
         <h4>${scenarioNames[x.id]}</h4>
-        <p><strong>${fmtInt(x.returned)}</strong> registros · ${fmtBytes(x.canonical_json_bytes)} de JSON normalizado</p>
+        <p style="margin:0"><strong>${fmtInt(x.returned)}</strong> registros · ${fmtBytes(x.canonical_json_bytes)}</p>
         <div class="bench-bar-row"><div class="bar-lbl"><span>SQL direto (mediana)</span><span class="mono">${fmtNum(x.direct_sql.median_ms, 2)} ms</span></div></div>
-        <div class="bench-bar-row"><div class="bar-lbl"><span>Claraterra sem cache de resultado (mediana)</span><span class="mono">${fmtNum(x.engine_cold.median_ms, 2)} ms</span></div></div>
-        <p class="muted-sm">Parquet CAR local: ${fmtBytes(x.local_input_file_bytes)} em disco.</p>
-        ${report.assessment_bundle && ["spatial_mt", "batch_50"].includes(x.id)
-          ? `<p class="muted-sm">Sidecar offline: ${fmtInt(x.id === "spatial_mt" ? report.assessment_bundle.spatial_rows_matched : report.assessment_bundle.batch_rows_matched)} correspondências no recorte MT. Não mede ETL nem cobertura nacional.</p>`
-          : ""}
+        <div class="bench-bar-row"><div class="bar-lbl"><span>Claraterra sem cache (mediana)</span><span class="mono">${fmtNum(x.engine_cold.median_ms, 2)} ms</span></div></div>
       </article>`)
-    .join("");
-  const { distinct_queries, workers, phases } = report.concurrency;
-  const phaseNames = {
-    direct_sql_first: "SQL direto, primeira onda",
-    direct_sql_repeat: "SQL direto, repetição sem cache de resultados",
-    engine_cold: "Motor, cache de resultados vazio",
-    engine_warm: "Motor, mesmos filtros com cache aquecido",
-  };
-  cards.insertAdjacentHTML("beforeend", `
-    <article class="bench-card">
-      <h4>${fmtInt(distinct_queries)} filtros distintos · ${fmtInt(workers)} clientes em voo</h4>
-      ${Object.entries(phaseNames).map(([key, label]) => {
-        const phase = phases[key];
-        const cache = phase.cache_hits == null ? "" : ` · ${fmtInt(phase.cache_hits)}/${fmtInt(phase.request.samples)} acertos`;
-        return `<p><strong>${label}</strong><br>
-          ${fmtNum(phase.wave_wall.median_ms, 2)} ms por onda (mediana) ·
-          ${fmtNum(phase.request.p95_ms, 2)} ms por consulta (p95)${cache}</p>`;
-      }).join("")}
-      <p class="muted-sm">“Frio” refere-se ao cache de resultados do motor, não à memória do sistema operacional.</p>
-    </article>`);
-}
-
-async function loadSpeedView() {
-  const bench = fetch("/api/v1/benchmarks", { cache: "no-store" })
-    .then((r) => r.ok ? r.json() : null)
-    .then(renderLocalBenchmark)
-    .catch(() => renderLocalBenchmark(null));
-  let d;
-  try {
-    const resp = await fetch("/api/v1/knowledge");
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    d = await resp.json();
-  } catch {
-    document.getElementById("guides-box").textContent = "Guias indisponíveis no momento.";
-    await bench;
-    return;
-  }
-
-  document.getElementById("dict-list").innerHTML = d.data_dictionary
-    .slice(0, 8)
-    .map((f) => `<div class="list-row"><code>${f.field}</code> — ${f.description}<div class="muted-sm" style="margin-top:3px">Privacidade: ${f.lgpd}</div></div>`)
-    .join("");
-
-  document.getElementById("guides-box").innerHTML = d.quick_guides
-    .map((g) => `<div class="list-row"><strong>${g.title}</strong><pre>${g.snippet}</pre></div>`)
-    .join("");
-
-  document.getElementById("faq-box").innerHTML = d.faq
-    .map((f, idx) => `<details ${idx === 0 ? "open" : ""}><summary>${f.q}</summary><p>${f.a}</p></details>`)
     .join("");
 }
 
 async function runLiveBenchmarkNow() {
   const el = document.getElementById("live-bench-result");
   const button = document.getElementById("btn-live-bench");
+  if (!el || !button) return;
   el.classList.remove("hidden");
-  el.textContent = "Medindo o recorte analítico de MG...";
+  el.textContent = "Medindo consulta real em MG...";
   button.disabled = true;
   const started = performance.now();
   try {
     const response = await fetch(
       "/api/v1/imoveis?uf=MG&cod_municipio_ibge=3101607&status_imovel=AT&max_mf=4&limit=100",
-      { cache: "no-store" },
+      { cache: "no-store" }
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const body = await response.arrayBuffer();
     const { returned, telemetry } = JSON.parse(new TextDecoder().decode(body));
     if (!(returned > 0)) throw new Error("Recorte vazio");
     const elapsed = performance.now() - started;
-    const cache = telemetry?.cache_hit === true ? "acerto"
-      : telemetry?.cache_hit === false ? "não encontrado" : "não informado";
-    el.textContent = `MG: ${fmtInt(returned)} registros em ${fmtNum(elapsed, 1)} ms no navegador · ${fmtBytes(body.byteLength)} no corpo recebido após descompressão · cache de resultado: ${cache}.`;
+    const cache = telemetry?.cache_hit === true ? "cache aquecido" : "consulta direta";
+    el.textContent = `MG: ${fmtInt(returned)} imóveis retornados em ${fmtNum(elapsed, 1)} ms (${fmtBytes(body.byteLength)}, ${cache}).`;
   } catch {
-    el.textContent = "Não foi possível medir o recorte de MG nesta instalação.";
+    el.textContent = "Não foi possível medir a consulta de MG nesta instalação.";
   } finally {
     button.disabled = false;
   }
-}
-
-// VIEW 5: DPG GLOBAL (COLÔMBIA · UN DPGA)
-function selectRuleTab(idx) {
-  const rule = loadedRulesList[idx];
-  if (!rule) return;
-  document.querySelectorAll(".rule-tab-btn").forEach((b, i) => {
-    const active = i === idx;
-    b.classList.toggle("active", active);
-    b.setAttribute("aria-selected", active ? "true" : "false");
-  });
-  document.getElementById("rule-meta-bar").textContent =
-    `${rule.rule_id} · v${rule.version} · Jurisdição: ${rule.jurisdiction} · Corte: ${rule.cutoff_date} · SHA-256: ${rule.sha256}`;
-  document.getElementById("rule-yaml-viewer").textContent = rule.yaml_content;
 }
 
 async function loadColombiaParcels(deptoOverride = null) {
@@ -1645,7 +1772,7 @@ async function loadColombiaParcels(deptoOverride = null) {
   const depto = deptoOverride !== null ? deptoOverride : (selectEl ? selectEl.value : "Amazonas");
   const metaEl = document.getElementById("dpg-map-meta");
   const latEl = document.getElementById("dpg-query-latency");
-  if (metaEl) metaEl.textContent = `Consultando parcelas reais da Colômbia (${depto || "todos"}) via DuckDB Spatial...`;
+  if (metaEl) metaEl.textContent = `Consultando parcelas da Colômbia (${depto || "todos"}) via DuckDB Spatial...`;
 
   const params = new URLSearchParams({ limit: "120", simplify: "true" });
   if (depto) params.set("departamento", depto);
@@ -1659,7 +1786,7 @@ async function loadColombiaParcels(deptoOverride = null) {
       const opts = [
         `<option value="">Todos os departamentos (top 120 por área)</option>`,
         ...data.departamentos.map(
-          (d) => `<option value="${assessmentText(d.departamento)}">${assessmentText(d.departamento)} (${fmtInt(d.count)} UAFs)</option>`
+          (d) => `<option value="${escapeHtml(d.departamento)}">${escapeHtml(d.departamento)} (${fmtInt(d.count)} UAFs)</option>`
         ),
       ];
       selectEl.innerHTML = opts.join("");
@@ -1667,7 +1794,7 @@ async function loadColombiaParcels(deptoOverride = null) {
     }
 
     if (metaEl) {
-      metaEl.textContent = `Exibindo ${fmtInt(data.returned)} de ${fmtInt(data.total_matched)} UAFs (ANT Colômbia) cruzadas em tempo real contra RUNAP (1.941 parques) e Resguardos Indígenas (989) · 0 linhas alteradas no motor.`;
+      metaEl.textContent = `Exibindo ${fmtInt(data.returned)} de ${fmtInt(data.total_matched)} UAFs (ANT Colômbia) cruzadas ao vivo contra RUNAP e Resguardos Indígenas.`;
     }
     if (latEl) latEl.textContent = `DuckDB Spatial: ${fmtNum(data.latency_ms, 1)} ms`;
 
@@ -1690,8 +1817,8 @@ async function loadColombiaParcels(deptoOverride = null) {
         style: { color, weight: 1.6, fillColor: color, fillOpacity: 0.34 },
       });
       layer.bindTooltip(
-        `<strong>${assessmentText(item.municipio)} (${assessmentText(item.departamento)})</strong><br/>
-         <span class="mono">${assessmentText(item.parcel_id)}</span> · ${fmtNum(item.area_ha, 1)} ha<br/>
+        `<strong>${escapeHtml(item.municipio)} (${escapeHtml(item.departamento)})</strong><br/>
+         <span class="mono">${escapeHtml(item.parcel_id)}</span> · ${fmtNum(item.area_ha, 1)} ha<br/>
          RUNAP: <strong>${item.runap_hits}</strong> · Resguardos Indígenas: <strong>${item.indigenous_hits}</strong>`,
         { sticky: true }
       );
@@ -1714,131 +1841,239 @@ async function loadColombiaParcels(deptoOverride = null) {
   }
 }
 
-async function loadDpgView() {
+async function ensureColombiaLoaded() {
   if (dpgMap) setTimeout(() => dpgMap.invalidateSize(), 90);
-  if (dpgLoaded) return;
-  dpgLoaded = true;
+  if (colombiaLoaded) return;
+  colombiaLoaded = true;
 
   try {
-    const [dpgResp, rulesResp] = await Promise.all([
-      fetch("/api/v1/dpg/international"),
-      fetch("/api/v1/rules"),
-    ]);
+    const dpgResp = await fetch("/api/v1/dpg/international");
     const dpg = await dpgResp.json();
-    const rulesData = await rulesResp.json();
-
     const br = dpg.brazil_comparison || {};
     const co = dpg.colombia_demo || {};
     const coCounts = co.dataset_counts || {};
     const coScreen = co.eudr_screening_summary || {};
     const coSec = ((co.latency_benchmarks_ms?.full_national_crossing_ms || 4152.61) / 1000).toFixed(2).replace(".", ",");
 
-    document.getElementById("dpg-compare-grid").innerHTML = `
-      <article class="dpg-country-card">
-        <div class="dpg-country-head">
-          <div>
-            <span class="kicker-sm">Implementação Nacional · Brasil</span>
-            <h3>Brasil — SICAR × 7 Camadas Federais</h3>
+    const compareEl = document.getElementById("dpg-compare-grid");
+    if (compareEl) {
+      compareEl.innerHTML = `
+        <article class="dpg-country-card">
+          <div class="dpg-country-head">
+            <div>
+              <span class="kicker-sm">Brasil</span>
+              <h3>SICAR × 7 bases federais</h3>
+            </div>
+            <span class="pill pill-AT mono">EPSG:6933</span>
           </div>
-          <span class="pill pill-AT mono">BR · EPSG:6933</span>
-        </div>
-        <p class="card-desc" style="margin:0">
-          Sidecar nacional particionado por UF com DuckDB Pool Zero-Dict (RAM &lt; 1,5 GiB) e 5 pacotes YAML (CMN 5.193, 5.267, 5.303, EUDR e Bônus Verde).
-        </p>
-        <div class="dpg-stats-row">
-          <div class="dpg-stat-item"><span>Imóveis CAR</span><strong>${fmtInt(br.total_imoveis || 8453552)}</strong></div>
-          <div class="dpg-stat-item"><span>Cobertura</span><strong>${br.ufs_count || 27} UFs</strong></div>
-          <div class="dpg-stat-item"><span>Camadas Federais</span><strong>${br.federal_layers_count || 7} bases</strong></div>
-        </div>
-      </article>
-      <article class="dpg-country-card is-colombia">
-        <div class="dpg-country-head">
-          <div>
-            <span class="kicker-sm">Prova Internacional UN DPGA · Colômbia</span>
-            <h3>Colômbia — ANT UAF × RUNAP × Resguardos</h3>
+          <div class="dpg-stats-row">
+            <div class="dpg-stat-item"><span>Imóveis CAR</span><strong>${fmtInt(br.total_imoveis || 8453552)}</strong></div>
+            <div class="dpg-stat-item"><span>Cobertura</span><strong>${br.ufs_count || 27} UFs</strong></div>
+            <div class="dpg-stat-item"><span>Bases federais</span><strong>${br.federal_layers_count || 7}</strong></div>
           </div>
-          <span class="pill pill-PE mono">CO · ${coSec} s total</span>
-        </div>
-        <p class="card-desc" style="margin:0">
-          Mesmo motor GeoParquet 1.1 + DuckDB Spatial sem 1 linha de código alterada: apenas <code>international_eudr_demo.yaml</code> + bases abertas da ANT e PNN (CC BY-SA 4.0).
-        </p>
-        <div class="dpg-stats-row">
-          <div class="dpg-stat-item"><span>UAFs Analisadas</span><strong>${fmtInt(coCounts.parcels_analyzed)}</strong></div>
-          <div class="dpg-stat-item"><span>Área Coberta</span><strong>${fmtNum((coCounts.parcels_total_area_ha || 0) / 1e6, 2)}M ha</strong></div>
-          <div class="dpg-stat-item"><span>Elegíveis EUDR</span><strong>${fmtNum(coScreen.elegivel_pct, 1)}%</strong></div>
-        </div>
-      </article>
-    `;
+        </article>
+        <article class="dpg-country-card is-colombia">
+          <div class="dpg-country-head">
+            <div>
+              <span class="kicker-sm">Colômbia · UN DPGA</span>
+              <h3>ANT UAF × RUNAP × Resguardos</h3>
+            </div>
+            <span class="pill pill-PE mono">${coSec} s total</span>
+          </div>
+          <div class="dpg-stats-row">
+            <div class="dpg-stat-item"><span>UAFs analisadas</span><strong>${fmtInt(coCounts.parcels_analyzed)}</strong></div>
+            <div class="dpg-stat-item"><span>Área coberta</span><strong>${fmtNum((coCounts.parcels_total_area_ha || 0) / 1e6, 2)}M ha</strong></div>
+            <div class="dpg-stat-item"><span>Elegíveis EUDR</span><strong>${fmtNum(coScreen.elegivel_pct, 1)}%</strong></div>
+          </div>
+        </article>
+      `;
+    }
 
-    loadedRulesList = rulesData.rules || [];
-    document.getElementById("rules-count-badge").textContent = `${loadedRulesList.length} arquivos YAML`;
-    const tabsEl = document.getElementById("rules-tabs");
-    tabsEl.innerHTML = loadedRulesList
-      .map(
-        (r, i) =>
-          `<button type="button" class="rule-tab-btn" role="tab" data-rule-idx="${i}">${assessmentText(r.filename)}</button>`
-      )
-      .join("");
-    tabsEl.querySelectorAll(".rule-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => selectRuleTab(Number(btn.dataset.ruleIdx)));
-    });
-    const coIdx = loadedRulesList.findIndex((r) => r.filename === "international_eudr_demo.yaml");
-    selectRuleTab(coIdx >= 0 ? coIdx : 0);
-
-    document.getElementById("dpga-indicators-list").innerHTML = (dpg.dpga_indicators || [])
-      .map(
-        (ind) => `
-        <div class="dpga-item">
-          <div class="dpga-item-head">
-            <span class="dpga-item-title">${assessmentText(ind.id)}. ${assessmentText(ind.title)}</span>
-            <span class="pill pill-AT">${assessmentText(ind.status)}</span>
-          </div>
-          <p>${assessmentText(ind.evidence)}</p>
-        </div>`
-      )
-      .join("");
+    const dpgaEl = document.getElementById("dpga-indicators-list");
+    if (dpgaEl) {
+      dpgaEl.innerHTML = (dpg.dpga_indicators || [])
+        .map(
+          (ind) => `
+          <div class="dpga-item">
+            <div class="dpga-item-head">
+              <span class="dpga-item-title">${escapeHtml(ind.id)}. ${escapeHtml(ind.title)}</span>
+              <span class="pill pill-AT">${escapeHtml(ind.status)}</span>
+            </div>
+            <p>${escapeHtml(ind.evidence)}</p>
+          </div>`
+        )
+        .join("");
+    }
 
     await loadColombiaParcels("Amazonas");
   } catch (_) {}
 }
 
+async function loadAboutView(options = {}) {
+  if (!aboutCoreLoaded) {
+    aboutCoreLoaded = true;
+    try {
+      const [rulesData, knowledgeData, benchData] = await Promise.all([
+        fetch("/api/v1/rules").then((r) => (r.ok ? r.json() : { rules: [] })),
+        fetch("/api/v1/knowledge").then((r) => (r.ok ? r.json() : null)),
+        fetch("/api/v1/benchmarks", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+
+      loadedRulesList = rulesData.rules || [];
+      const countBadge = document.getElementById("rules-count-badge");
+      if (countBadge) countBadge.textContent = `${loadedRulesList.length} arquivos YAML`;
+      const tabsEl = document.getElementById("rules-tabs");
+      if (tabsEl) {
+        tabsEl.innerHTML = loadedRulesList
+          .map(
+            (r, i) =>
+              `<button type="button" class="rule-tab-btn" role="tab" data-rule-idx="${i}">${escapeHtml(r.filename)}</button>`
+          )
+          .join("");
+        tabsEl.querySelectorAll(".rule-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => selectRuleTab(Number(btn.dataset.ruleIdx)));
+        });
+        selectRuleTab(0);
+      }
+
+      if (knowledgeData) {
+        const dictEl = document.getElementById("dict-list");
+        if (dictEl) {
+          dictEl.innerHTML = (knowledgeData.data_dictionary || [])
+            .slice(0, 8)
+            .map((f) => `<div class="list-row"><code>${escapeHtml(f.field)}</code> — ${escapeHtml(f.description)}<div class="muted-sm" style="margin-top:3px">Privacidade: ${escapeHtml(f.lgpd)}</div></div>`)
+            .join("");
+        }
+        const guidesEl = document.getElementById("guides-box");
+        if (guidesEl) {
+          guidesEl.innerHTML = (knowledgeData.quick_guides || [])
+            .map((g) => `<div class="list-row"><strong>${escapeHtml(g.title)}</strong><pre>${escapeHtml(g.snippet)}</pre></div>`)
+            .join("");
+        }
+        const faqEl = document.getElementById("faq-box");
+        if (faqEl) {
+          faqEl.innerHTML = (knowledgeData.faq || [])
+            .map((f, idx) => `<details ${idx === 0 ? "open" : ""}><summary>${escapeHtml(f.q)}</summary><p>${escapeHtml(f.a)}</p></details>`)
+            .join("");
+        }
+      }
+
+      renderLocalBenchmark(benchData);
+    } catch (_) {}
+  }
+
+  if (options.section === "colombia") {
+    const colDetails = document.getElementById("about-colombia");
+    if (colDetails) {
+      colDetails.open = true;
+      await ensureColombiaLoaded();
+      if (typeof colDetails.scrollIntoView === "function") {
+        colDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+}
+
+/* ============================================================================
+   DOM READY & EVENT BINDING (COMPATIBLE WITH tests/web_export_dom.cjs)
+   ============================================================================ */
 window.addEventListener("DOMContentLoaded", () => {
   initMap();
 
   document.querySelectorAll(".nav-pill").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  const navAboutBtn = document.getElementById("nav-about-btn");
+  if (navAboutBtn) navAboutBtn.addEventListener("click", () => switchView("about"));
+
+  const brandHome = document.getElementById("brand-home");
+  if (brandHome) {
+    brandHome.addEventListener("click", (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      switchView("map");
+    });
+  }
+
+  const footerAbout = document.getElementById("footer-about-link");
+  if (footerAbout) {
+    footerAbout.addEventListener("click", () => {
+      switchView("about");
+      if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  const footerColombia = document.getElementById("footer-colombia-link");
+  if (footerColombia) {
+    footerColombia.addEventListener("click", () => switchView("about", { section: "colombia" }));
+  }
+
+  const aboutColombia = document.getElementById("about-colombia");
+  if (aboutColombia) {
+    aboutColombia.addEventListener("toggle", () => {
+      if (aboutColombia.open) ensureColombiaLoaded();
+    });
+  }
+
+  // Basemap toggle
+  const baseClean = document.getElementById("base-clean");
+  const baseSat = document.getElementById("base-sat");
+  if (baseClean) {
+    baseClean.addEventListener("click", () => {
+      baseClean.classList.add("active");
+      if (baseSat) baseSat.classList.remove("active");
+      if (map.hasLayer && map.hasLayer(satTiles)) map.removeLayer(satTiles);
+      cleanTiles.addTo(map);
+    });
+  }
+  if (baseSat) {
+    baseSat.addEventListener("click", () => {
+      baseSat.classList.add("active");
+      if (baseClean) baseClean.classList.remove("active");
+      if (map.hasLayer && map.hasLayer(cleanTiles)) map.removeLayer(cleanTiles);
+      satTiles.addTo(map);
+    });
+  }
+
+  // Unified search (CAR code or natural language)
+  const nlForm = document.getElementById("nl-form");
+  if (nlForm) {
+    nlForm.addEventListener("submit", (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const q = document.getElementById("nl-input").value.trim();
+      if (q) runUnifiedSearch(q);
+    });
+  }
+
+  // 3 discreet real-property examples (open directly on map + Inspector)
+  document.querySelectorAll(".example-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setActivePersonaButton(null);
-      switchView(btn.dataset.view);
+      const code = EXAMPLE_PROPERTIES[btn.dataset.example];
+      if (!code) return;
+      document.querySelectorAll(".example-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      const nlBanner = document.getElementById("nl-banner");
+      if (nlBanner) nlBanner.classList.add("hidden");
+      openInspector(code, true);
     });
   });
 
-  document.querySelectorAll(".persona-btn").forEach((btn) => {
-    btn.addEventListener("click", () => activatePersona(btn.dataset.persona));
-  });
-
-  // Basemap toggle (Mapa limpo vs Satélite real)
-  document.getElementById("base-clean").addEventListener("click", () => {
-    document.getElementById("base-clean").classList.add("active");
-    document.getElementById("base-sat").classList.remove("active");
-    if (map.hasLayer(satTiles)) map.removeLayer(satTiles);
-    cleanTiles.addTo(map);
-  });
-  document.getElementById("base-sat").addEventListener("click", () => {
-    document.getElementById("base-sat").classList.add("active");
-    document.getElementById("base-clean").classList.remove("active");
-    if (map.hasLayer(cleanTiles)) map.removeLayer(cleanTiles);
-    satTiles.addTo(map);
-  });
-
-  document.getElementById("nl-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const q = document.getElementById("nl-input").value.trim();
-    if (q) runNaturalQuery(q);
-  });
-
-  document.querySelectorAll(".chip").forEach((c) => {
-    c.addEventListener("click", () => applyScenario(c.dataset.scenario));
-  });
+  // Inspector header copy button
+  const headCopyBtn = document.getElementById("btn-copy-car-head");
+  if (headCopyBtn) {
+    let resetTimer = null;
+    headCopyBtn.addEventListener("click", async () => {
+      if (!currentInspCode) return;
+      const ok = await copyTextToClipboard(currentInspCode);
+      if (!ok) return;
+      headCopyBtn.classList.add("copied");
+      headCopyBtn.textContent = "✓ Copiado";
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        headCopyBtn.classList.remove("copied");
+        headCopyBtn.textContent = "Copiar";
+      }, 1800);
+    });
+  }
 
   document.getElementById("btn-apply").addEventListener("click", () => {
     const uf = document.getElementById("f-uf").value.trim();
@@ -1853,13 +2088,16 @@ window.addEventListener("DOMContentLoaded", () => {
     runMapSearch(true, { fitBounds: false, allowClusters: false })
   );
   document.getElementById("btn-reset").addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    document.querySelectorAll(".example-btn").forEach((c) => c.classList.remove("active"));
     document.querySelectorAll(".date-pill").forEach((b) => b.classList.remove("active"));
     document.getElementById("nl-banner").classList.add("hidden");
     document.getElementById("nl-input").value = "";
-    FILTER_FIELD_IDS.forEach(
-      (id) => { const field = document.getElementById(id); field.value = ""; delete field.dataset.codMunicipioIbge; }
-    );
+    FILTER_FIELD_IDS.forEach((id) => {
+      const field = document.getElementById(id);
+      if (!field) return;
+      field.value = "";
+      delete field.dataset.codMunicipioIbge;
+    });
     updateActiveFilterBadge();
     highlightLayer.clearLayers();
     document.getElementById("inspector").classList.add("hidden");
@@ -1874,6 +2112,7 @@ window.addEventListener("DOMContentLoaded", () => {
       delete document.getElementById("f-municipio").dataset.codMunicipioIbge;
       updateActiveFilterBadge();
       highlightLayer.clearLayers();
+      document.getElementById("inspector").classList.add("hidden");
       loadNationalClusters({ fitBrazil: true });
     });
   }
@@ -1884,7 +2123,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("f-uf").addEventListener("change", (e) => {
     delete document.getElementById("f-municipio").dataset.codMunicipioIbge;
     const val = e.target.value.trim();
-    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    document.querySelectorAll(".example-btn").forEach((c) => c.classList.remove("active"));
     updateActiveFilterBadge();
     if (val === "") {
       loadNationalClusters({ fitBrazil: true });
@@ -1912,7 +2151,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
   document.getElementById("f-colorby").addEventListener("change", () => {
-    if (clusterLayer && clusterLayer.getLayers().length > 0 && lastClusters.length > 0) {
+    if (clusterLayer && typeof clusterLayer.getLayers === "function" && clusterLayer.getLayers().length > 0 && lastClusters.length > 0) {
       renderNationalClusters(lastClusters);
     } else {
       renderPolygons(lastItems, { fitBounds: false });
@@ -1925,18 +2164,18 @@ window.addEventListener("DOMContentLoaded", () => {
 
   bindExportButtons();
 
-  document.getElementById("btn-esg-check").addEventListener("click", runEsgBatch);
+  // Batch portfolio controls
+  const btnEsgCheck = document.getElementById("btn-esg-check");
+  if (btnEsgCheck) btnEsgCheck.addEventListener("click", runEsgBatch);
   const btnDossierRun = document.getElementById("btn-dossier-run");
   if (btnDossierRun) btnDossierRun.addEventListener("click", runDossierBatch);
-
-  document.getElementById("btn-esg-diverse").addEventListener("click", () => {
-    document.getElementById("esg-codes").value = DIVERSE_BANK_SAMPLE.join("\n");
-    runDossierBatch();
-  });
-  document.getElementById("btn-run-diverse-demo").addEventListener("click", () => {
-    document.getElementById("esg-codes").value = DIVERSE_BANK_SAMPLE.join("\n");
-    runDossierBatch();
-  });
+  const btnEsgDiverse = document.getElementById("btn-esg-diverse");
+  if (btnEsgDiverse) {
+    btnEsgDiverse.addEventListener("click", () => {
+      document.getElementById("esg-codes").value = DIVERSE_BANK_SAMPLE.join("\n");
+      runDossierBatch();
+    });
+  }
 
   const csvInput = document.getElementById("dossier-csv-input");
   if (csvInput) {
@@ -1949,7 +2188,7 @@ window.addEventListener("DOMContentLoaded", () => {
         const parsed = parseCodesInput(text);
         document.getElementById("esg-codes").value = parsed.join("\n");
         const stEl = document.getElementById("csv-upload-status");
-        if (stEl) stEl.textContent = `${file.name}: ${parsed.length} códigos lidos no navegador`;
+        if (stEl) stEl.textContent = `${file.name}: ${parsed.length} códigos carregados`;
       };
       reader.readAsText(file, "utf-8");
     });
@@ -1968,30 +2207,32 @@ window.addEventListener("DOMContentLoaded", () => {
   if (btnDlTraces) {
     btnDlTraces.addEventListener("click", () => {
       if (!lastDossierCodes.length) return;
-      downloadTracesNtForCodes(lastDossierCodes, "traces_nt_carteira_eudr.geojson");
+      downloadTracesNtForCodes(lastDossierCodes, "areas_carteira_eudr.geojson");
     });
   }
 
-  const btnCopyCli = document.getElementById("btn-copy-cli");
-  if (btnCopyCli) {
-    btnCopyCli.addEventListener("click", async () => {
-      const cmd = "python -m sicar_datahub.cli.claraterra_local --input carteira.csv --mte-csv lista_suja.csv --output-dir ./dossie_local";
-      const ok = await copyTextToClipboard(cmd);
+  const cliCmd = "python -m sicar_datahub.cli.claraterra_local --input carteira.csv --mte-csv lista_suja.csv --output-dir ./dossie_local";
+  ["btn-copy-cli", "btn-copy-cli-about"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      const ok = await copyTextToClipboard(cliCmd);
       if (!ok) return;
-      btnCopyCli.textContent = "✓ Comando copiado (0 bytes enviados)";
-      setTimeout(() => { btnCopyCli.textContent = "Copiar comando offline"; }, 2200);
+      btn.textContent = "✓ Comando copiado";
+      setTimeout(() => { btn.textContent = "Copiar comando offline"; }, 2000);
     });
-  }
+  });
 
   const dpgDeptoSelect = document.getElementById("dpg-depto-select");
   if (dpgDeptoSelect) dpgDeptoSelect.addEventListener("change", () => loadColombiaParcels());
   const btnDpgReload = document.getElementById("btn-dpg-reload");
   if (btnDpgReload) btnDpgReload.addEventListener("click", () => loadColombiaParcels());
 
-  document.getElementById("tl-uf").addEventListener("change", loadBottlenecksView);
-  document.getElementById("btn-live-bench").addEventListener("click", runLiveBenchmarkNow);
+  const tlUf = document.getElementById("tl-uf");
+  if (tlUf) tlUf.addEventListener("change", loadBottlenecksView);
+  const btnLiveBench = document.getElementById("btn-live-bench");
+  if (btnLiveBench) btnLiveBench.addEventListener("click", runLiveBenchmarkNow);
 
-  // Carrega metadados nacionais (27 UFs) e abre na visão nacional com bolhas proporcionais
   updateActiveFilterBadge();
   initNationalMetadata().then(() => {
     if (!activeMapFetchController) loadNationalClusters({ fitBrazil: true });

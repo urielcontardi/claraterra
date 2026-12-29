@@ -3,144 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Claraterra — Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)</title>
-  <meta name="description" content="Claraterra: acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)." />
+  <title>Claraterra — Consulta ambiental de imóveis rurais (CAR Brasil)</title>
+  <meta name="description" content="Verifique a situação ambiental de qualquer imóvel rural no CAR contra 7 bases federais e gere dossiês auditáveis para crédito rural e exportação." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111D18'/%3E%3Cpath d='M16 5.5L26 11.2V20.8L16 26.5L6 20.8V11.2L16 5.5Z' fill='none' stroke='%23A7D7B8' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9.5 19.5C12.2 15.6 19.8 15.6 22.5 19.5' fill='none' stroke='%23A7D7B8' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='12.2' r='2.4' fill='%23A7D7B8'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=claraterra2" />
+  <link rel="stylesheet" href="/static/styles.css?v=claraterra3" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <!-- TOP NAVIGATION RAIL (COMPACT, EDITORIAL, HIGH-CONTRAST) -->
+  <!-- COMPACT TOP HEADER (3 TASK TABS + 1 SECONDARY LINK) -->
   <header class="navbar" role="banner">
-    <div class="nav-brand">
+    <a class="nav-brand" href="#consultar" id="brand-home">
       <div class="brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
           <path d="M12 2.5L20.5 7.3V16.7L12 21.5L3.5 16.7V7.3L12 2.5Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>
           <path d="M6.5 15.2C8.9 11.8 15.1 11.8 17.5 15.2" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
           <circle cx="12" cy="8.8" r="2" fill="currentColor"/>
         </svg>
       </div>
-      <div>
+      <div class="brand-text">
         <span class="brand-name">Claraterra</span>
-        <span class="brand-sub" id="brand-scale">Carregando base nacional do CAR...</span>
+        <span class="brand-sub" id="brand-scale">CAR Brasil · 27 UFs</span>
       </div>
-    </div>
+    </a>
 
-    <nav class="nav-pills" role="tablist" aria-label="Áreas da plataforma">
-      <button class="nav-pill active" data-view="map" role="tab" aria-selected="true">Mapa &amp; Busca</button>
-      <button class="nav-pill" data-view="credit" role="tab" aria-selected="false">Dossiê &amp; Pré-Triagem</button>
-      <button class="nav-pill" data-view="bottlenecks" role="tab" aria-selected="false">Gargalos do CAR</button>
-      <button class="nav-pill" data-view="speed" role="tab" aria-selected="false">Velocidade &amp; Guia</button>
-      <button class="nav-pill" data-view="dpg" role="tab" aria-selected="false">DPG Global (Colômbia)</button>
+    <nav class="nav-pills" role="tablist" aria-label="Navegação principal">
+      <button type="button" class="nav-pill active" data-view="map" role="tab" aria-selected="true">Consultar imóvel</button>
+      <button type="button" class="nav-pill" data-view="credit" role="tab" aria-selected="false">Analisar carteira</button>
+      <button type="button" class="nav-pill" data-view="bottlenecks" role="tab" aria-selected="false">Panorama do CAR</button>
     </nav>
 
     <div class="nav-meta">
-      <div class="telemetry-chip" title="Tempo da última consulta no motor: não inclui a rede nem a renderização">
-        <span class="pulse-dot"></span>
-        <span class="mono" id="nav-speed">—</span>
-      </div>
-      <a class="nav-link" href="/docs" target="_blank" rel="noopener">API</a>
-      <a class="nav-link" href="/ogc" target="_blank" rel="noopener">API geográfica</a>
+      <button type="button" class="nav-secondary-link" data-view="about" id="nav-about-btn">Sobre e dados abertos</button>
     </div>
   </header>
 
-  <!-- 1-CLICK PERSONA SHORTCUT BAR (ABOVE THE FOLD FOR NON-TECHNICAL EVALUATORS) -->
-  <section class="persona-strip" aria-label="Testar em 1 clique por perfil">
-    <div class="persona-strip-inner">
-      <div class="persona-strip-lead">
-        <span class="persona-kicker">Testar em 1 clique</span>
-        <span class="persona-hint">Escolha um perfil · sem precisar de código CAR</span>
-      </div>
-      <div class="persona-grid" role="group" aria-label="Perfis de demonstração em 1 clique">
-        <button type="button" class="persona-btn" data-persona="agricultor" aria-pressed="false">
-          <span class="persona-ico" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 21V11"/>
-              <path d="M12 11C12 6.8 15.2 4 19.5 4c0 4.5-2.8 7-7.5 7Z"/>
-              <path d="M12 14C12 10.4 9.2 8 5 8c0 3.8 2.6 6 7 6Z"/>
-            </svg>
-          </span>
-          <span class="persona-copy">
-            <span class="persona-title">Agricultor Familiar</span>
-            <span class="persona-meta mono">≤ 4 MF · Bônus Verde DF</span>
-          </span>
-          <span class="persona-arrow" aria-hidden="true">→</span>
-        </button>
-
-        <button type="button" class="persona-btn" data-persona="cooperativa" aria-pressed="false">
-          <span class="persona-ico" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3l8 4v5c0 5-3.4 8.2-8 9.5C7.4 20.2 4 17 4 12V7l8-4Z"/>
-              <path d="M9 12.2l2 2 4.2-4.2"/>
-            </svg>
-          </span>
-          <span class="persona-copy">
-            <span class="persona-title">Cooperativa de Crédito</span>
-            <span class="persona-meta mono">CMN 5.303 + OpenASV · SHA-256</span>
-          </span>
-          <span class="persona-arrow" aria-hidden="true">→</span>
-        </button>
-
-        <button type="button" class="persona-btn" data-persona="eudr" aria-pressed="false">
-          <span class="persona-ico" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"/>
-              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/>
-            </svg>
-          </span>
-          <span class="persona-copy">
-            <span class="persona-title">Exportador EUDR</span>
-            <span class="persona-meta mono">Café/Soja UE · TRACES NT</span>
-          </span>
-          <span class="persona-arrow" aria-hidden="true">→</span>
-        </button>
-
-        <button type="button" class="persona-btn" data-persona="colombia" aria-pressed="false">
-          <span class="persona-ico" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 7l5-2 6 2 5-2v12l-5 2-6-2-5 2V7Z"/>
-              <path d="M9 5v12M15 7v12"/>
-            </svg>
-          </span>
-          <span class="persona-copy">
-            <span class="persona-title">Colômbia · DPG Global</span>
-            <span class="persona-meta mono">UN DPGA · 9.260 UAFs</span>
-          </span>
-          <span class="persona-arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIEW 1: FULL-BLEED MAP & NATURAL LANGUAGE EXPLORER -->
+  <!-- VIEW 1: CONSULTAR IMÓVEL (MAPA FULL-BLEED + CARTÃO COMPACTO) -->
   <section id="view-map" class="view active" role="tabpanel">
     <div class="map-stage">
-      <div id="map" class="map-canvas" aria-label="Mapa interativo de imóveis rurais do CAR"></div>
-
-      <!-- FLOATING LEFT COMMAND PANEL -->
-      <aside class="floating-panel" aria-label="Busca e filtros do mapa">
+      <!-- FLOATING LEFT CARD (FIRST ON MOBILE ABOVE THE FOLD) -->
+      <aside class="floating-panel" aria-label="Busca e filtros de imóveis rurais">
         <div class="panel-intro">
-          <h1>Consulte o CAR sem baixar um estado inteiro.</h1>
-          <p>Pesquise em português ou filtre os registros do snapshot cadastral.</p>
+          <h1>Verifique a situação ambiental de qualquer imóvel rural</h1>
+          <p>Busque por código CAR, município ou clique em um estado no mapa.</p>
         </div>
 
-        <!-- UNIFIED NATURAL LANGUAGE SEARCH -->
-        <form id="nl-form" class="search-bar">
-          <svg class="search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/>
-            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <form id="nl-form" class="search-bar" role="search">
+          <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.1"/>
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
           </svg>
-          <input id="nl-input" type="text" placeholder="Ex.: pequenas fazendas no AP com sobreposição" autocomplete="off" />
+          <input id="nl-input" type="text" placeholder="Código CAR ou ex.: fazendas em Brasília" autocomplete="off" aria-label="Buscar por código CAR ou município" />
           <button type="submit" class="btn-ask">Buscar</button>
         </form>
 
-        <!-- NL ANSWER BANNER (APPEARS ON QUERY) -->
-        <div id="nl-banner" class="nl-banner hidden">
+        <div id="nl-banner" class="nl-banner hidden" role="status">
           <div id="nl-answer-text"></div>
           <details class="sql-disclosure" id="nl-sql-wrap">
             <summary>Ver consulta técnica auditável</summary>
@@ -148,27 +69,31 @@
           </details>
         </div>
 
-        <!-- CURATED REAL-WORLD SCENARIOS -->
-        <div class="section-label">Exemplos reais em 1 clique</div>
-        <div class="scenario-chips">
-          <button class="chip" data-scenario="amapa-overlap">
-            <span class="chip-dot crimson"></span>Sobreposições na Amazônia
-          </button>
-          <button class="chip" data-scenario="df-ready">
-            <span class="chip-dot emerald"></span>Pré-triagem nota A (DF)
-          </button>
-          <button class="chip" data-scenario="family-queue">
-            <span class="chip-dot amber"></span>IRU até 4 MF na fila (DF)
-          </button>
-          <button class="chip" data-scenario="canceled">
-            <span class="chip-dot slate"></span>Cadastros cancelados
-          </button>
+        <div class="examples-block">
+          <div class="section-label">Testar com um imóvel real</div>
+          <div class="example-list" role="group" aria-label="Exemplos reais de imóveis">
+            <button type="button" class="example-btn" data-example="df-regular">
+              <span class="chip-dot emerald" aria-hidden="true"></span>
+              <span>Imóvel regular (DF)</span>
+              <span class="example-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="example-btn" data-example="mt-alerta-asv">
+              <span class="chip-dot amber" aria-hidden="true"></span>
+              <span>Com alerta e autorização (MT)</span>
+              <span class="example-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="example-btn" data-example="pa-embargo">
+              <span class="chip-dot crimson" aria-hidden="true"></span>
+              <span>Com embargo ambiental (PA)</span>
+              <span class="example-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
 
-        <!-- COMPACT FILTERS (CLOSED BY DEFAULT SO MAP BREATHES) -->
+        <!-- ADVANCED FILTERS (CLOSED BY DEFAULT) -->
         <details class="filter-group" id="filter-group">
           <summary>
-            <span class="filter-summary-title">Filtros do recorte</span>
+            <span class="filter-summary-title">Filtros avançados</span>
             <span class="filter-summary-right">
               <span id="active-filter-count" class="filter-count-badge mono" aria-live="polite">0 ativos</span>
               <span class="filter-chevron" aria-hidden="true">▾</span>
@@ -180,7 +105,7 @@
                 <option value="">Brasil inteiro (27 UFs)</option>
               </select>
             </label>
-            <label>Situação
+            <label>Situação no CAR
               <select id="f-status">
                 <option value="">Todas</option>
                 <option value="AT">Ativo</option>
@@ -237,72 +162,79 @@
             </div>
           </div>
           <div class="filter-actions">
-            <button id="btn-apply" class="btn-primary">Aplicar no mapa</button>
-            <button id="btn-bbox" class="btn-subtle" title="Aplicar os filtros do formulário à caixa visível do mapa">Área visível</button>
-            <button id="btn-reset" class="btn-ghost">Limpar</button>
+            <button type="button" id="btn-apply" class="btn-primary">Aplicar no mapa</button>
+            <button type="button" id="btn-bbox" class="btn-subtle" title="Aplicar os filtros à área visível do mapa">Área visível</button>
+            <button type="button" id="btn-reset" class="btn-ghost">Limpar</button>
           </div>
         </details>
 
-        <!-- LIVE PERFORMANCE & EXPORT BAR -->
-        <div class="live-telemetry-card" id="map-metrics">
-          Carregando polígonos reais do CAR...
+        <!-- SUBTLE LIGHT STATUS LINE -->
+        <div class="status-line" id="map-metrics" aria-live="polite">
+          8,45 milhões de imóveis · 27 estados · clique em um estado para aproximar
         </div>
 
+        <!-- DISCREET EXPORT BAR -->
         <div class="export-strip">
-          <span id="export-scope" aria-live="polite">Aguardando resultado para baixar.</span>
+          <span id="export-scope" aria-live="polite">Aguardando recorte para exportar.</span>
           <div class="export-links">
-            <button class="mini-btn" data-export="csv" disabled>CSV</button>
-            <button class="mini-btn" data-export="geojson" disabled>GeoJSON</button>
-            <button class="mini-btn" data-export="geoparquet" disabled>GeoParquet</button>
+            <button type="button" class="mini-btn" data-export="csv" disabled>CSV</button>
+            <button type="button" class="mini-btn" data-export="geojson" disabled>GeoJSON</button>
+            <button type="button" class="mini-btn" data-export="geoparquet" disabled>GeoParquet</button>
           </div>
         </div>
       </aside>
 
-      <!-- TOP-RIGHT MAP CONTROLS (SATELLITE / COLOR MODE / LEGEND) -->
-      <div class="map-floating-controls">
-        <button type="button" class="btn-national-reset" id="btn-brazil-view" title="Voltar para visão nacional das 27 UFs">
-          Brasil · 27 UFs
-        </button>
-        <div class="segmented" role="group" aria-label="Tipo de mapa">
-          <button class="seg-btn active" id="base-clean">Mapa</button>
-          <button class="seg-btn" id="base-sat">Satélite</button>
-        </div>
-        <select id="f-colorby" class="floating-select" aria-label="Colorir polígonos por">
-          <option value="esg_grade">Cor: pré-triagem (A–D)</option>
-          <option value="overlap">Cor: Sobreposição de Terras</option>
-          <option value="status_imovel">Cor: Situação no CAR</option>
-          <option value="cluster">Cor: Perfil Territorial</option>
-        </select>
-      </div>
+      <!-- INTERACTIVE MAP CONTAINER (BELOW SEARCH ON MOBILE) -->
+      <div class="map-canvas-wrap">
+        <div id="map" class="map-canvas" aria-label="Mapa interativo de imóveis rurais do CAR"></div>
 
-      <!-- BOTTOM-CENTER COMPACT LEGEND -->
-      <div class="map-legend-pill">
-        <span><i class="dot-a"></i> Nota A</span>
-        <span><i class="dot-b"></i> Nota B</span>
-        <span><i class="dot-c"></i> Nota C</span>
-        <span><i class="dot-d"></i> Nota D</span>
-        <span class="legend-tip" id="legend-tip">Clique em um estado ou dê zoom (≥ 9)</span>
-      </div>
-
-      <!-- RIGHT SLIDE-IN INSPECTOR DRAWER -->
-      <aside id="inspector" class="inspector-drawer hidden" aria-label="Detalhes do imóvel selecionado">
-        <div class="insp-header">
-          <div>
-            <span class="insp-privacy">Resposta sem campo de CPF</span>
-            <h2 id="insp-title">—</h2>
-            <div class="mono insp-code" id="insp-code">—</div>
+        <!-- TOP-RIGHT MAP CONTROLS -->
+        <div class="map-floating-controls">
+          <button type="button" class="btn-national-reset" id="btn-brazil-view" title="Voltar para o mapa completo do Brasil">
+            Ver Brasil
+          </button>
+          <div class="segmented" role="group" aria-label="Tipo de mapa">
+            <button type="button" class="seg-btn active" id="base-clean">Mapa</button>
+            <button type="button" class="seg-btn" id="base-sat">Satélite</button>
           </div>
-          <button id="btn-close-insp" class="icon-close" aria-label="Fechar painel">✕</button>
+          <select id="f-colorby" class="floating-select" aria-label="Colorir mapa por">
+            <option value="esg_grade">Cor: Situação geral</option>
+            <option value="overlap">Cor: Sobreposição</option>
+            <option value="status_imovel">Cor: Situação no CAR</option>
+            <option value="cluster">Cor: Perfil do imóvel</option>
+          </select>
+        </div>
+
+        <!-- BOTTOM-CENTER CLEAN LEGEND -->
+        <div class="map-legend-pill">
+          <span><i class="dot-a"></i> Regular</span>
+          <span><i class="dot-c"></i> Atenção</span>
+          <span><i class="dot-d"></i> Impedimento</span>
+          <span class="legend-tip" id="legend-tip">Clique em um estado para aproximar</span>
+        </div>
+      </div>
+
+      <!-- RIGHT SLIDE-IN PROPERTY INSPECTOR (VERDICT FIRST) -->
+      <aside id="inspector" class="inspector-drawer hidden" aria-label="Situação ambiental do imóvel selecionado">
+        <div class="insp-header">
+          <div class="insp-header-main">
+            <h2 id="insp-title">—</h2>
+            <div class="insp-code-row">
+              <span class="mono insp-code" id="insp-code">—</span>
+              <button type="button" id="btn-copy-car-head" class="insp-copy-pill">Copiar</button>
+            </div>
+          </div>
+          <button type="button" id="btn-close-insp" class="icon-close" aria-label="Fechar painel">✕</button>
         </div>
         <div id="insp-body" class="insp-body"></div>
       </aside>
     </div>
 
-    <!-- CLEAN RESULTS STRIP BELOW MAP -->
+    <!-- CLEAN RESULTS TABLE BELOW MAP -->
     <div class="page-wrap compact-top">
       <div class="section-header-row">
         <div>
-          <h2 class="sec-title">Propriedades neste recorte</h2>
+          <h2 class="sec-title">Imóveis neste recorte</h2>
           <p class="sec-sub" id="table-count">Carregando...</p>
         </div>
       </div>
@@ -311,13 +243,13 @@
           <table class="clean-table">
             <thead>
               <tr>
-                <th>Localização &amp; Código CAR</th>
+                <th>Município &amp; Código CAR</th>
                 <th>Situação</th>
-                <th>Etapa da Análise</th>
+                <th>Etapa da análise</th>
                 <th class="num">Área (ha)</th>
                 <th class="num">Sobreposição</th>
                 <th class="num">Qualidade</th>
-                <th>Pré-triagem</th>
+                <th>Nota histórica</th>
               </tr>
             </thead>
             <tbody id="results-tbody"></tbody>
@@ -327,328 +259,377 @@
     </div>
   </section>
 
-  <!-- VIEW 2: DOSSIÊ 1-CLIQUE & PRÉ-TRIAGEM -->
+  <!-- VIEW 2: ANALISAR CARTEIRA (CLEAN SINGLE COLUMN) -->
   <section id="view-credit" class="view" role="tabpanel">
-    <div class="page-wrap">
-      <div class="view-hero">
+    <div class="page-wrap page-narrow">
+      <div class="view-hero view-hero-compact">
         <div>
-          <span class="kicker">Dossiê Auditável 1-Clique · 7 Camadas Federais (EPSG:6933) · Rule-as-Code YAML</span>
-          <h2 class="view-title">Dossiê normativo 4-Normas + Bônus Verde, com trilha SHA-256.</h2>
+          <h2 class="view-title">Analise uma carteira de imóveis em lote</h2>
           <p class="view-lead">
-            Avalie carteiras em segundos contra <strong>CMN 5.193</strong>, <strong>CMN 5.267 (&gt; 300 ha)</strong>,
-            <strong>CMN 5.303</strong> (com Camada 7 neutra OpenASV-SINAFLOR), <strong>EUDR 2025/2650 (TRACES NT)</strong>
-            e <strong>Bônus Verde ≤ 4 MF</strong>. Sem CPF na resposta pública e com opção 100% offline.
+            Cole os códigos CAR ou envie um arquivo CSV para verificar pendências ambientais e gerar o dossiê completo.
           </p>
         </div>
-        <button id="btn-run-diverse-demo" class="btn-primary btn-lg">Gerar Dossiê 1-Clique (4 casos reais)</button>
       </div>
 
-      <div class="two-col-wide">
-        <div class="surface-card">
-          <div class="card-top">
-            <h3>Gerador de Dossiê 1-Clique &amp; Carteira</h3>
-            <span class="mono muted-sm" id="esg-latency-badge">Aguardando carteira</span>
-          </div>
-          <p class="card-desc">
-            Cole até 200 códigos CAR / GeoIDs (um por linha) ou carregue um arquivo <code>.csv</code> de carteira no navegador.
-          </p>
-          <textarea id="esg-codes" class="code-area" rows="5" aria-label="Códigos CAR ou GeoIDs da carteira"></textarea>
+      <div class="surface-card">
+        <label class="field-label" for="esg-codes">Códigos CAR da carteira (até 200 por lote, um por linha)</label>
+        <textarea id="esg-codes" class="code-area" rows="5" placeholder="Cole os códigos CAR aqui, por exemplo:&#10;DF-5300108-0F88030695E54BA9BBB63E722493CB10"></textarea>
 
-          <div class="dossier-controls-bar">
+        <div class="batch-toolbar">
+          <div class="batch-toolbar-left">
+            <button type="button" id="btn-dossier-run" class="btn-primary">Analisar carteira</button>
             <label class="csv-upload-btn" for="dossier-csv-input">
-              <span>Carregar carteira (.csv)</span>
+              <span>Enviar CSV</span>
               <input id="dossier-csv-input" type="file" accept=".csv,.txt" class="sr-only" />
             </label>
-            <label class="ref-date-field">
-              <span>Data de referência</span>
-              <input id="dossier-ref-date" type="date" value="2027-06-10" />
-            </label>
-            <span id="csv-upload-status" class="muted-sm mono"></span>
+            <button type="button" id="btn-esg-diverse" class="btn-link">Preencher com 4 imóveis de exemplo</button>
           </div>
-
-          <div class="row-actions">
-            <button id="btn-dossier-run" class="btn-primary">Gerar Dossiê 1-Clique (4 Normas + Bônus Verde)</button>
-            <button id="btn-esg-diverse" class="btn-subtle">Carregar mix 27 UFs (4 casos)</button>
-            <button id="btn-esg-check" class="btn-ghost" title="Executar apenas triagem cadastral legada">Triagem legada</button>
-          </div>
-
-          <div id="dossier-export-bar" class="dossier-export-bar hidden" aria-live="polite">
-            <div class="dossier-hash-meta">
-              <span class="dossier-hash-lbl">Trilha SHA-256 verificável</span>
-              <code id="dossier-sha256" class="mono">—</code>
-            </div>
-            <div class="dossier-export-btns">
-              <button type="button" id="btn-dl-dossier-json" class="mini-btn">Baixar Dossiê JSON (SHA-256)</button>
-              <button type="button" id="btn-dl-dossier-traces" class="mini-btn mini-btn-canopy">Baixar GeoJSON TRACES NT</button>
-            </div>
-          </div>
-
-          <div id="esg-result" class="esg-results-list"></div>
+          <span id="csv-upload-status" class="muted-sm mono"></span>
         </div>
 
-        <div class="stack-col">
-          <div class="surface-card zero-egress-card">
-            <div class="card-top">
-              <div>
-                <span class="kicker-sm">Privacidade Local · Zero-Data-Egress</span>
-                <h3>Cruze CPF e Lista Suja MTE 100% offline</h3>
-              </div>
-              <span class="pill pill-AT mono">0 bytes enviados</span>
+        <details class="advanced-options">
+          <summary>Opções avançadas</summary>
+          <div class="advanced-options-body">
+            <label class="ref-date-field">
+              <span>Data de referência normativa</span>
+              <input id="dossier-ref-date" type="date" value="2027-06-10" />
+            </label>
+            <button type="button" id="btn-esg-check" class="btn-ghost">Executar triagem cadastral legada</button>
+          </div>
+        </details>
+
+        <!-- LIGHT HUMAN SUMMARY + EXPORTS -->
+        <div id="dossier-export-bar" class="dossier-summary-bar hidden" aria-live="polite">
+          <div class="dossier-summary-top">
+            <div class="dossier-summary-text" id="dossier-summary-text">—</div>
+            <div class="dossier-export-btns">
+              <button type="button" id="btn-dl-dossier-json" class="btn-subtle btn-sm">Baixar dossiê (JSON)</button>
+              <button type="button" id="btn-dl-dossier-traces" class="btn-primary btn-sm">Exportar áreas EUDR (GeoJSON)</button>
             </div>
-            <p class="card-desc">
-              Sua carteira bancária com CPF e o CSV do MTE nunca saem da máquina local. O CLI faz apenas HTTP Range GETs dos índices públicos e gera o dossiê localmente:
-            </p>
-            <pre class="cli-code-block" id="cli-claraterra-cmd">python -m sicar_datahub.cli.claraterra_local \
+          </div>
+          <details class="hash-disclosure">
+            <summary>Código de verificação de integridade (SHA-256)</summary>
+            <code id="dossier-sha256" class="mono">—</code>
+          </details>
+        </div>
+
+        <div id="esg-latency-badge" class="batch-status-line muted-sm"></div>
+        <div id="esg-result" class="esg-results-list"></div>
+      </div>
+
+      <!-- DISCREET OFFLINE ACCORDION -->
+      <details class="offline-accordion mt-20">
+        <summary>
+          <span>Precisa cruzar CPF ou Lista Suja do MTE sem enviar dados? Veja o modo 100% offline →</span>
+        </summary>
+        <div class="offline-accordion-body">
+          <p class="card-desc">
+            A interface web não recebe nem armazena CPF. Para cruzar carteiras bancárias com CPF e o CSV da Lista Suja do MTE sem transmitir dados pessoais pela rede, execute o CLI localmente:
+          </p>
+          <pre class="cli-code-block" id="cli-claraterra-cmd">python -m sicar_datahub.cli.claraterra_local \
   --input carteira.csv \
   --mte-csv lista_suja.csv \
   --output-dir ./dossie_local</pre>
-            <div class="row-actions mt-12">
-              <button type="button" id="btn-copy-cli" class="btn-subtle">Copiar comando offline</button>
-            </div>
-          </div>
-
-          <div class="surface-card">
-            <h3 id="credit-scale-title">Panorama nacional dos imóveis reais</h3>
-            <p class="card-desc">Distribuição das notas cadastrais históricas no snapshot do protótipo.</p>
-            <div class="chart-box-sm">
-              <canvas id="chart-esg"></canvas>
-            </div>
-          </div>
-
-          <div class="surface-card">
-            <h3>5 Perfis Territoriais Identificados</h3>
-            <p class="card-desc">Perfis descritivos para priorizar a revisão de cadastros.</p>
-            <div id="cluster-bars" class="cluster-list"></div>
+          <div class="row-actions mt-12">
+            <button type="button" id="btn-copy-cli" class="btn-subtle">Copiar comando offline</button>
           </div>
         </div>
-      </div>
-
-      <div class="surface-card mt-20">
-        <div class="card-top">
-          <h3>Maiores sobreposições na base cadastral</h3>
-          <span class="muted-sm">Clique em qualquer linha para abrir o polígono no mapa</span>
-        </div>
-        <div class="table-scroll">
-          <table class="clean-table">
-            <thead>
-              <tr>
-                <th>Localização &amp; Código CAR</th>
-                <th>Identificador geométrico (GeoID)</th>
-                <th class="num">Área (ha)</th>
-                <th class="num">Vizinhos</th>
-                <th class="num">Sobreposição</th>
-                <th>Nota</th>
-              </tr>
-            </thead>
-            <tbody id="overlaps-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+      </details>
     </div>
   </section>
 
-  <!-- VIEW 3: GARGALOS DO CAR (GESTOR PÚBLICO) -->
+  <!-- VIEW 3: PANORAMA DO CAR (WITH REAL LOADING SKELETON) -->
   <section id="view-bottlenecks" class="view" role="tabpanel">
     <div class="page-wrap">
       <div class="view-hero">
         <div>
-          <span class="kicker">Observabilidade para MGI, Serviço Florestal e Estados</span>
-          <h2 class="view-title">Onde a regularização ambiental trava — com dados reais.</h2>
+          <h2 class="view-title">Panorama da regularização ambiental no Brasil</h2>
           <p class="view-lead">
-            Acompanhe o ritmo de cadastros, o tempo médio parado na fila e quais municípios concentram mais sobreposições.
+            Acompanhe o ritmo de cadastros, a fila de análise estadual, os perfis territoriais e onde se concentram as sobreposições.
           </p>
         </div>
-        <select id="tl-uf" class="hero-select" aria-label="Filtrar estado no painel">
+        <select id="tl-uf" class="hero-select" aria-label="Filtrar estado no panorama">
           <option value="">Brasil inteiro (todas as 27 UFs)</option>
         </select>
       </div>
 
-      <div id="tl-kpis" class="metric-row"></div>
-
-      <div class="two-col mt-20">
-        <div class="surface-card">
-          <h3>Evolução anual: cadastros vs atualizações</h3>
-          <p class="card-desc">Mostra picos de cadastramento e o ritmo real de atualização dos imóveis ao longo dos anos.</p>
-          <canvas id="chart-timeline" height="135"></canvas>
+      <!-- LOADING SKELETON (PREVENTS BLANK SCREEN WHILE /api/v1/timeline LOADS) -->
+      <div id="tl-loading" class="panorama-skeleton hidden" role="status" aria-live="polite">
+        <div class="skeleton-status">
+          <span class="skeleton-spinner" aria-hidden="true"></span>
+          <span>Carregando panorama nacional...</span>
         </div>
-        <div class="surface-card">
-          <h3>Em que fase cada imóvel está parado hoje</h3>
-          <p class="card-desc">Volume real de propriedades por etapa de análise estadual.</p>
-          <canvas id="chart-funnel" height="135"></canvas>
+        <div class="metric-row">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+        <div class="two-col mt-20">
+          <div class="skeleton-chart"></div>
+          <div class="skeleton-chart"></div>
         </div>
       </div>
 
-      <div class="two-col mt-20">
-        <div class="surface-card">
-          <h3>Fila por tipo de cadastro e faixa de módulos fiscais</h3>
-          <div class="table-scroll mt-12">
+      <div id="tl-content">
+        <div id="tl-kpis" class="metric-row"></div>
+
+        <div class="two-col mt-20">
+          <div class="surface-card">
+            <h3>Evolução anual: cadastros vs. atualizações</h3>
+            <p class="card-desc">Mostra picos de cadastramento e o ritmo de atualização dos imóveis ao longo dos anos.</p>
+            <canvas id="chart-timeline" height="135"></canvas>
+          </div>
+          <div class="surface-card">
+            <h3>Em que etapa cada imóvel está hoje</h3>
+            <p class="card-desc">Volume de imóveis por situação da análise estadual no CAR.</p>
+            <canvas id="chart-funnel" height="135"></canvas>
+          </div>
+        </div>
+
+        <div class="two-col mt-20">
+          <div class="surface-card">
+            <h3 id="credit-scale-title">Distribuição cadastral histórica (A–D)</h3>
+            <p class="card-desc">Proporção de imóveis no snapshot nacional por faixa cadastral histórica.</p>
+            <div class="chart-box-sm">
+              <canvas id="chart-esg"></canvas>
+            </div>
+          </div>
+          <div class="surface-card">
+            <h3>5 perfis territoriais identificados</h3>
+            <p class="card-desc">Agrupamento descritivo para priorizar conferência e regularização cadastral.</p>
+            <div id="cluster-bars" class="cluster-list"></div>
+          </div>
+        </div>
+
+        <div class="two-col mt-20">
+          <div class="surface-card">
+            <h3>Fila por porte de imóvel (módulos fiscais)</h3>
+            <div class="table-scroll mt-12">
+              <table class="clean-table">
+                <thead>
+                  <tr><th>Porte</th><th class="num">Imóveis</th><th class="num">Na fila</th><th class="num">Sobreposição</th><th class="num">Sem atualização</th></tr>
+                </thead>
+                <tbody id="tl-size-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="surface-card">
+            <h3>Municípios com maior volume e fila</h3>
+            <div class="table-scroll mt-12">
+              <table class="clean-table">
+                <thead>
+                  <tr><th>Município</th><th class="num">Total</th><th class="num">Na fila</th><th class="num">Sobreposições</th><th class="num">Qualidade</th></tr>
+                </thead>
+                <tbody id="tl-muni-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card mt-20">
+          <div class="card-top">
+            <h3>Maiores sobreposições cadastrais</h3>
+            <span class="muted-sm">Clique em qualquer linha para abrir o imóvel no mapa</span>
+          </div>
+          <div class="table-scroll">
             <table class="clean-table">
               <thead>
-                <tr><th>Porte</th><th class="num">Imóveis</th><th class="num">Na fila</th><th class="num">Sobreposição</th><th class="num">Tempo sem atualização</th></tr>
+                <tr>
+                  <th>Município &amp; Código CAR</th>
+                  <th>GeoID</th>
+                  <th class="num">Área (ha)</th>
+                  <th class="num">Vizinhos</th>
+                  <th class="num">Sobreposição</th>
+                  <th>Nota</th>
+                </tr>
               </thead>
-              <tbody id="tl-size-tbody"></tbody>
+              <tbody id="overlaps-tbody"></tbody>
             </table>
           </div>
         </div>
-        <div class="surface-card">
-          <h3>Municípios com maior volume e fila</h3>
-          <div class="table-scroll mt-12">
-            <table class="clean-table">
-              <thead>
-                <tr><th>Município</th><th class="num">Total</th><th class="num">Na fila</th><th class="num">Sobreposições</th><th class="num">Qualidade</th></tr>
-              </thead>
-              <tbody id="tl-muni-tbody"></tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 4: VELOCIDADE & GUIA -->
-  <section id="view-speed" class="view" role="tabpanel">
-    <div class="page-wrap">
-      <div class="view-hero">
+  <!-- VIEW 4: SOBRE E DADOS ABERTOS (SECONDARY TRANSPARENCY PAGE) -->
+  <section id="view-about" class="view" role="tabpanel">
+    <div class="page-wrap page-medium">
+      <div class="view-hero view-hero-compact">
         <div>
-          <span class="kicker">Medições locais reproduzíveis · Código aberto GPL-3.0</span>
-          <h2 class="view-title">Velocidade da consulta e tamanho da resposta</h2>
+          <h2 class="view-title">Sobre o Claraterra e dados abertos</h2>
           <p class="view-lead">
-            O benchmark compara o motor Claraterra com SQL direto sobre os mesmos arquivos locais.
-            Nenhum tempo de download do portal foi medido.
+            Plataforma aberta (GPL-3.0) para consulta rápida ao Cadastro Ambiental Rural (CAR) e pré-triagem socioambiental auditável contra 7 bases públicas federais, sem receber ou armazenar CPF.
           </p>
         </div>
-        <button id="btn-live-bench" class="btn-primary btn-lg">⚡ Medir consulta MG no navegador</button>
+        <div class="about-quick-links">
+          <a class="btn-subtle" href="/docs" target="_blank" rel="noopener">OpenAPI</a>
+          <a class="btn-subtle" href="/ogc" target="_blank" rel="noopener">OGC API</a>
+          <a class="btn-subtle" href="https://github.com/urielcontardi/claraterra" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
       </div>
 
-      <div id="live-bench-result" class="live-bench-banner hidden" role="status"></div>
+      <div class="about-stack">
+        <!-- 1. METODOLOGIA & REGRAS ABERTAS (YAML) -->
+        <details class="about-section" id="about-methodology" open>
+          <summary>
+            <div>
+              <strong>Metodologia e regras abertas (YAML)</strong>
+              <span class="about-sec-sub">7 bases federais em EPSG:6933, postura neutra SINAFLOR e normas versionadas com SHA-256</span>
+            </div>
+            <span class="filter-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="about-section-body">
+            <p class="card-desc">
+              Cada imóvel é cruzado contra bases públicas do IBAMA, FUNAI, ICMBio, INCRA, SFB, INPE (PRODES) e SINAFLOR (OpenASV). Todas as regras normativas são declarativas e verificáveis:
+            </p>
+            <div class="card-top">
+              <span class="field-label" style="margin:0">Arquivos normativos carregados</span>
+              <span class="mono muted-sm" id="rules-count-badge">Carregando...</span>
+            </div>
+            <div id="rules-tabs" class="rules-tabs" role="tablist" aria-label="Arquivos YAML normativos"></div>
+            <div id="rule-meta-bar" class="rule-meta-bar mono"></div>
+            <pre id="rule-yaml-viewer" class="yaml-viewer">Carregando regras YAML...</pre>
 
-      <p id="bench-meta" class="card-desc"></p>
-      <div id="bench-cards" class="bench-cards"></div>
-
-      <div class="surface-card mt-20">
-        <h3>Como ler e repetir</h3>
-        <p class="card-desc">
-          Os tempos do relatório incluem consulta e serialização JSON local. O tamanho dos Parquets de entrada
-          é tamanho em disco, não volume lido nem tráfego de rede. Os bytes do JSON são do resultado normalizado,
-          não do tráfego HTTP. O recorte espacial do MT e o lote combinam os polígonos do CAR com o sidecar
-          ambiental offline do piloto no noroeste de MT (IBAMA, FUNAI e ICMBio em EPSG:6933), mantendo escopo
-          piloto restrito ao recorte e sem medir o ETL espacial.
-        </p>
-        <pre><code>uv run --locked python -m scripts.run_benchmark --repeats 3 --assessment data/raw/phase2-pilot-mt-20261219</code></pre>
-        <p><a href="/api/v1/benchmarks">Abrir relatório JSON</a> · Metodologia no repositório: <code>docs/benchmarks.md</code>.</p>
-        <h4>Integração proposta com dsp-core</h4>
-        <p class="card-desc">
-          Um piloto poderia validar a publicação do snapshot particionado em armazenamento compatível com S3 e
-          servir a API de recortes em paralelo. A medição local não valida esse caminho nem uma integração oficial.
-        </p>
-      </div>
-
-      <div class="two-col mt-20">
-        <div class="surface-card">
-          <h3>Dicionário simples dos dados</h3>
-          <p class="card-desc">O que significa cada informação e como protegemos a privacidade do produtor.</p>
-          <div id="dict-list" class="clean-list"></div>
-        </div>
-        <div class="stack-col">
-          <div class="surface-card">
-            <h3>Guias rápidos (GeoJSON, Python e API)</h3>
-            <div id="guides-box" class="clean-list"></div>
+            <details class="nested-details mt-12">
+              <summary>Dicionário simples dos campos e privacidade</summary>
+              <div id="dict-list" class="clean-list mt-12"></div>
+            </details>
           </div>
-          <div class="surface-card">
-            <h3>Perguntas frequentes</h3>
-            <div id="faq-box" class="faq-list"></div>
+        </details>
+
+        <!-- 2. USO 100% OFFLINE (CLI) -->
+        <details class="about-section" id="about-offline">
+          <summary>
+            <div>
+              <strong>Uso 100% offline (CLI) e guias de integração</strong>
+              <span class="about-sec-sub">Cruze CPF e Lista Suja do MTE na sua máquina sem enviar dados pessoais pela rede</span>
+            </div>
+            <span class="filter-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="about-section-body">
+            <p class="card-desc">
+              O comando abaixo processa sua carteira e o CSV da Lista Suja do MTE inteiramente em memória local, consultando apenas os índices públicos geoespaciais:
+            </p>
+            <pre class="cli-code-block">python -m sicar_datahub.cli.claraterra_local \
+  --input carteira.csv \
+  --mte-csv lista_suja.csv \
+  --output-dir ./dossie_local</pre>
+            <div class="row-actions mt-12">
+              <button type="button" id="btn-copy-cli-about" class="btn-subtle">Copiar comando offline</button>
+            </div>
+
+            <div class="two-col mt-20">
+              <div>
+                <h4 class="sub-heading">Guias rápidos (GeoJSON, Python e API)</h4>
+                <div id="guides-box" class="clean-list"></div>
+              </div>
+              <div>
+                <h4 class="sub-heading">Perguntas frequentes</h4>
+                <div id="faq-box" class="faq-list"></div>
+              </div>
+            </div>
           </div>
-        </div>
+        </details>
+
+        <!-- 3. PROVA INTERNACIONAL (COLÔMBIA · UN DPGA) -->
+        <details class="about-section" id="about-colombia">
+          <summary>
+            <div>
+              <strong>Prova internacional (Colômbia · UN DPGA)</strong>
+              <span class="about-sec-sub">O mesmo motor DuckDB Spatial rodando Brasil e 9.260 parcelas rurais da Colômbia ao vivo</span>
+            </div>
+            <span class="filter-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="about-section-body">
+            <p class="card-desc">
+              Apenas trocando arquivos GeoParquet 1.1 e regras declarativas YAML — sem alterar uma linha do motor — o Claraterra cruza 9.260 Unidades Agrícolas Familiares da Colômbia (ANT) contra 1.941 Parques RUNAP e 989 Resguardos Indígenas.
+            </p>
+
+            <div id="dpg-compare-grid" class="dpg-compare-grid"></div>
+
+            <div class="dpg-live-box mt-20">
+              <div class="dpg-map-head">
+                <div>
+                  <h4 class="sub-heading" style="margin:0 0 3px">Mapa ao vivo — Parcelas rurais da Colômbia (DuckDB Spatial)</h4>
+                  <p class="card-desc" id="dpg-map-meta" style="margin:0">Abra esta seção para consultar o GeoParquet da Colômbia ao vivo.</p>
+                </div>
+                <div class="dpg-map-controls">
+                  <select id="dpg-depto-select" class="hero-select" aria-label="Filtrar departamento da Colômbia">
+                    <option value="Amazonas">Amazonas (Leticia · Amazônia)</option>
+                  </select>
+                  <button type="button" id="btn-dpg-reload" class="btn-subtle">Atualizar recorte</button>
+                </div>
+              </div>
+              <div class="dpg-map-legend">
+                <span><i class="dot-a"></i> Elegível na pré-triagem EUDR (sem interseções)</span>
+                <span><i class="dot-d"></i> Sobreposição RUNAP / Resguardo Indígena</span>
+                <span class="mono muted-sm" id="dpg-query-latency">—</span>
+              </div>
+              <div id="dpg-map" class="dpg-map-canvas" aria-label="Mapa interativo das parcelas rurais da Colômbia"></div>
+            </div>
+
+            <div class="mt-20">
+              <h4 class="sub-heading">Conformidade UN DPGA (9 indicadores)</h4>
+              <div id="dpga-indicators-list" class="dpga-list"></div>
+            </div>
+          </div>
+        </details>
+
+        <!-- 4. BENCHMARKS TÉCNICOS & APIS -->
+        <details class="about-section" id="about-benchmarks">
+          <summary>
+            <div>
+              <strong>Benchmarks técnicos e APIs abertas</strong>
+              <span class="about-sec-sub">Medições reproduzíveis no mesmo snapshot local, OpenAPI e OGC API - Features</span>
+            </div>
+            <span class="filter-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="about-section-body">
+            <div class="bench-head-row">
+              <p class="card-desc" style="margin:0">
+                Compare o motor Claraterra com SQL direto sobre os mesmos arquivos locais ou meça uma consulta real em MG direto no navegador.
+              </p>
+              <button type="button" id="btn-live-bench" class="btn-primary">Medir consulta MG agora</button>
+            </div>
+
+            <div id="live-bench-result" class="live-bench-banner hidden mt-12" role="status"></div>
+            <p id="bench-meta" class="card-desc mt-12"></p>
+            <div id="bench-cards" class="bench-cards"></div>
+
+            <div class="mt-20">
+              <pre class="cli-code-block">uv run --locked python -m scripts.run_benchmark --repeats 3 --assessment data/raw/phase2-pilot-mt-20261219</pre>
+              <p class="muted-sm mt-12">
+                <a href="/api/v1/benchmarks" target="_blank" rel="noopener">Relatório JSON</a> ·
+                <a href="/docs" target="_blank" rel="noopener">Documentação OpenAPI (/docs)</a> ·
+                <a href="/ogc" target="_blank" rel="noopener">OGC API - Features (/ogc)</a>
+              </p>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 5: DPG GLOBAL (COLÔMBIA · UN DPGA) -->
-  <section id="view-dpg" class="view" role="tabpanel">
-    <div class="page-wrap">
-      <div class="view-hero">
-        <div>
-          <span class="kicker">Digital Public Good (UN DPGA · 9 Indicadores) · 0 linhas alteradas no motor</span>
-          <h2 class="view-title">O mesmo motor aberto rodando Brasil e Colômbia sem alterar código.</h2>
-          <p class="view-lead">
-            Apenas trocando arquivos GeoParquet 1.1 e regras declarativas YAML, o mesmo pool <strong>DuckDB Spatial (EPSG:6933)</strong>
-            processa <strong>8,45 milhões de imóveis no Brasil</strong> (27 UFs × 7 camadas federais) e
-            <strong>9.260 UAFs da Colômbia</strong> (24,08M ha × 1.941 Parques RUNAP × 989 Resguardos Indígenas em <strong>4,15 s</strong>).
-          </p>
-        </div>
-        <div class="dpg-hero-badge mono">0 linhas alteradas no motor</div>
-      </div>
-
-      <!-- COMPARATIVO BRASIL vs COLÔMBIA -->
-      <div id="dpg-compare-grid" class="dpg-compare-grid"></div>
-
-      <!-- MAPA INTERATIVO DA COLÔMBIA (DUCKDB SPATIAL AO VIVO) -->
-      <div class="surface-card mt-20">
-        <div class="dpg-map-head">
-          <div>
-            <h3>Mapa Ao Vivo — Parcelas Rurais da Colômbia (ANT UAF × RUNAP × Resguardos Indígenas)</h3>
-            <p class="card-desc" id="dpg-map-meta">Consultando GeoParquet 1.1 da Colômbia via DuckDB Spatial...</p>
-          </div>
-          <div class="dpg-map-controls">
-            <select id="dpg-depto-select" class="hero-select" aria-label="Filtrar departamento da Colômbia">
-              <option value="Amazonas">Amazonas (Leticia · Amazônia)</option>
-            </select>
-            <button type="button" id="btn-dpg-reload" class="btn-subtle">Atualizar recorte</button>
-          </div>
-        </div>
-        <div class="dpg-map-legend">
-          <span><i class="dot-a"></i> Elegível na pré-triagem EUDR (0 interseções)</span>
-          <span><i class="dot-d"></i> Sobreposição RUNAP / Resguardo Indígena (revisão)</span>
-          <span class="mono muted-sm" id="dpg-query-latency">—</span>
-        </div>
-        <div id="dpg-map" class="dpg-map-canvas" aria-label="Mapa interativo das parcelas rurais da Colômbia"></div>
-      </div>
-
-      <!-- TWO-COLUMN AUDIT BAND: RULE-AS-CODE YAML VIEWER + 9 UN DPGA INDICATORS -->
-      <div class="two-col mt-20">
-        <div class="surface-card">
-          <div class="card-top">
-            <h3>Auditoria Aberta · Rule-as-Code YAML</h3>
-            <span class="mono muted-sm" id="rules-count-badge">—</span>
-          </div>
-          <p class="card-desc">
-            Todas as normas (Brasil CMN/EUDR/Bônus Verde e Colômbia DPG) são declarativas, versionadas e verificadas por SHA-256.
-          </p>
-          <div id="rules-tabs" class="rules-tabs" role="tablist" aria-label="Arquivos YAML normativos"></div>
-          <div id="rule-meta-bar" class="rule-meta-bar mono"></div>
-          <pre id="rule-yaml-viewer" class="yaml-viewer">Carregando regras YAML...</pre>
-        </div>
-
-        <div class="surface-card">
-          <div class="card-top">
-            <h3>Conformidade UN DPGA (9 Indicadores)</h3>
-            <span class="pill pill-AT">GPL-3.0 · Aberto</span>
-          </div>
-          <p class="card-desc">
-            Evidências verificáveis de Bem Público Digital (Digital Public Good Standard) prontas para reuso por países tropicais.
-          </p>
-          <div id="dpga-indicators-list" class="dpga-list"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  <!-- CLEAN EDITORIAL FOOTER -->
   <footer class="site-footer" role="contentinfo">
     <div class="site-footer-inner">
       <div class="site-footer-brand">
         <span class="footer-wordmark">Claraterra</span>
         <span class="footer-sep" aria-hidden="true">·</span>
-        <span class="footer-tagline">Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)</span>
+        <span class="footer-tagline">Consulta aberta do CAR e pré-triagem ambiental sobre bases públicas federais</span>
       </div>
       <div class="site-footer-links">
-        <span class="mono">GPL-3.0-or-later</span>
-        <a href="https://github.com/urielcontardi/claraterra" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" class="footer-link-btn" id="footer-about-link">Sobre e transparência</button>
+        <button type="button" class="footer-link-btn" id="footer-colombia-link">Prova internacional (Colômbia)</button>
         <a href="/docs" target="_blank" rel="noopener">OpenAPI</a>
         <a href="/ogc" target="_blank" rel="noopener">OGC API</a>
+        <a href="https://github.com/urielcontardi/claraterra" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="mono">GPL-3.0</span>
       </div>
     </div>
   </footer>
 
-  <script src="/static/app.js?v=claraterra2"></script>
+  <script src="/static/app.js?v=claraterra3"></script>
 </body>
 </html>
