@@ -32,7 +32,7 @@
 ## 3. Atribuição Completa de Dados Oficiais, Normas e Padrões Abertos
 
 ### 3.1 Base Nacional do CAR e Ecossistema Público Brasileiro
-- **Demonstração ao vivo:** [https://proposal.contardi.dev/](https://proposal.contardi.dev/) *(apoio à avaliação; não substitui o upload dos dois MP4 no formulário Enap)*.
+- **Demonstração ao vivo (24/7 · Oracle Cloud Always Free `sa-saopaulo-1`):** [https://claraterra.contardi.dev/](https://claraterra.contardi.dev/) *(espelho: `proposal.contardi.dev` · apoio à avaliação; não substitui o upload dos dois MP4 no formulário Enap)*.
 - **Repositório público:** [https://github.com/urielcontardi/claraterra](https://github.com/urielcontardi/claraterra) (`GPL-3.0-or-later`).
 - **Snapshot Nacional do CAR (27/27 UFs):** camada *Área do Imóvel* do **Serviço Florestal Brasileiro (SICAR)** via [espelho GeoParquet público na Source Cooperative](https://source.coop/tristangruppwri/cadastral) (referência 16/07/2026) — **8.453.552 imóveis** (`840,6M ha`, `3,40 GiB` ZSTD).
 - **Ecossistema CAR DPG & Programas Complementares (sem afiliação):** [`Rural-Environmental-Registry`](https://github.com/Rural-Environmental-Registry) (`dsp-core`, `dsp-backend`, `dsp-job-geo-file-generation`), [Catálogo Conecta — Ambiental](https://www.gov.br/conecta/catalogo/sistemas/ambiental) e **Agro Brasil + Sustentável (MAPA/Serpro)**. Ver [`auditoria_dsp_vs_claraterra.md`](auditoria_dsp_vs_claraterra.md).
@@ -62,8 +62,8 @@
 
 | Entregável de Vídeo | Roteiro | Duração / Tamanho / SHA-256 Verificados | URL Pública (`HTTP 200`) |
 |---|---|---|---|
-| **Vídeo 1 — Pitch Executivo (`Claraterra_Pitch_Final_3min.mp4`)** | [`roteiro_video_pitch.md`](roteiro_video_pitch.md) | **`02:42.28`** (`14,59 MiB` · 6 cenas SVG/editoriais · 0% repetição) · SHA-256 `da8bebbb...08094f2` | [Link público `?v=claraterra`](https://proposal.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) |
-| **Vídeo 2 — Protótipo ao Vivo (`Claraterra_Prototipo_Final_3min.mp4`)** | [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md) | **`02:19.95`** (`33,25 MiB` · ~91,3% tela cheia 1080p ao vivo) · SHA-256 `8c29fadd...f3bc69d` | [Link público `?v=claraterra`](https://proposal.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra) |
+| **Vídeo 1 — Pitch Executivo (`Claraterra_Pitch_Final_3min.mp4`)** | [`roteiro_video_pitch.md`](roteiro_video_pitch.md) | **`02:42.28`** (`14,59 MiB` · 6 cenas SVG/editoriais · 0% repetição) · SHA-256 `da8bebbb...08094f2` | [Link público `?v=claraterra`](https://claraterra.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) |
+| **Vídeo 2 — Protótipo ao Vivo (`Claraterra_Prototipo_Final_3min.mp4`)** | [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md) | **`02:19.95`** (`33,25 MiB` · ~91,3% tela cheia 1080p ao vivo) · SHA-256 `8c29fadd...f3bc69d` | [Link público `?v=claraterra`](https://claraterra.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra) |
 
 - **Stems limpos:** exportados em `video/stems/` (`claraterra_pitch_no_voice.mp4`, `claraterra_pitch_bgm.wav`, `claraterra_pitch_voice_only.wav`, `claraterra_prototipo_no_voice.mp4`, `claraterra_prototipo_bgm.wav`, `claraterra_prototipo_voice_only.wav`) para permitir eventual gravação da narração em voz humana do proponente antes do upload final.
 

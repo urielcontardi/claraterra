@@ -6,10 +6,10 @@
 [![GeoParquet 1.1](https://img.shields.io/badge/GeoParquet-1.1%20ZSTD-0D1B16.svg)](https://geoparquet.org/releases/v1.1.0/)
 [![DuckDB Spatial](https://img.shields.io/badge/Engine-DuckDB%20Spatial-166534.svg)](https://duckdb.org/)
 [![UN DPGA Ready](https://img.shields.io/badge/UN%20DPGA-9%20Indicadores-166534.svg)](docs/dpg_international_proof.md)
-[![Demo ao vivo](https://img.shields.io/badge/Demo-proposal.contardi.dev-0D1B16.svg)](https://proposal.contardi.dev/)
+[![Demo ao vivo](https://img.shields.io/badge/Demo_24%2F7-claraterra.contardi.dev-0D1B16.svg)](https://claraterra.contardi.dev/)
 
 **InovaCAR (Ciclo 1 · Desafio 3 · Edital Enap nº 299/2026):** *Ampliando o acesso aos dados do CAR*  
-**Repositório público:** [https://github.com/urielcontardi/claraterra](https://github.com/urielcontardi/claraterra) · **Demo ao vivo:** [https://proposal.contardi.dev/](https://proposal.contardi.dev/)
+**Repositório público:** [https://github.com/urielcontardi/claraterra](https://github.com/urielcontardi/claraterra) · **Demo ao vivo (24/7 · Oracle Cloud Always Free `sa-saopaulo-1`):** [https://claraterra.contardi.dev/](https://claraterra.contardi.dev/) *(espelho: `proposal.contardi.dev`)*
 
 ---
 
@@ -137,7 +137,7 @@ docker compose --profile dsp-s3 up --build
 - [TCO Governo, Modelo Red Hat e Unit Economics B2B](submissao/tco.md)
 - [Arquitetura Complementar ao `dsp-*` e `Agro Brasil + Sustentável`](submissao/auditoria_dsp_vs_claraterra.md)
 - [Fontes Oficiais e Checklist de Submissão](submissao/fontes_e_checklist.md)
-- **Vídeos Finais (`1920×1080` · 30 fps · H.264/AAC):** [Pitch Executivo (`02:42.28` · `14,59 MiB`)](https://proposal.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) · [Protótipo ao Vivo (`02:19.95` · `33,25 MiB`)](https://proposal.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra)
+- **Vídeos Finais (`1920×1080` · 30 fps · H.264/AAC):** [Pitch Executivo (`02:42.28` · `14,59 MiB`)](https://claraterra.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) · [Protótipo ao Vivo (`02:19.95` · `33,25 MiB`)](https://claraterra.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra)
 - [Prova Internacional UN DPGA — Colômbia](docs/dpg_international_proof.md)
 - [Guia de Runtime & SeaweedFS S3](docs/backend-runtime.md) · [Benchmarks Locais](docs/benchmarks.md) · [Regras YAML](rules/README.md)
 
