@@ -148,7 +148,10 @@ def test_ogc_api_features() -> None:
     assert client.get("/ogc").status_code == 200
     conf = client.get("/ogc/conformance")
     assert conf.status_code == 200
-    assert conf.json()["conformsTo"] == []  # Sem alegação de conformidade formal.
+    conforms_to = conf.json()["conformsTo"]
+    assert "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core" in conforms_to
+    assert "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/oas30" in conforms_to
+    assert "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson" in conforms_to
 
     colls = client.get("/ogc/collections")
     assert colls.status_code == 200

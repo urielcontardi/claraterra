@@ -6,6 +6,9 @@
 !LICENSE
 !src/
 !src/**
+src/sicar_datahub/web/*.mp4
+!rules/
+!rules/**
 !scripts/
 !scripts/*.py
 **/__pycache__

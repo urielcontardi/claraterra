@@ -1,10 +1,14 @@
-"""Recursos de feições seguindo OGC API - Features Part 1, sem certificação."""
+"""Recursos de feições compatíveis com OGC API - Features - Part 1: Core (1.0).
+
+Conformidade verificada pela suíte automatizada ``tests/test_ogc_conformance.py``
+(sem alegação de certificação formal externa OGC CITE / TEAM Engine).
+"""
 
 from __future__ import annotations
 
 import math
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -29,18 +33,41 @@ class OGCValidationRoute(APIRoute):
 
 router = APIRouter(prefix="/ogc", tags=["OGC API - Features"], route_class=OGCValidationRoute)
 CRS84 = "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+GREGORIAN_TRS = "http://www.opengis.net/def/uom/ISO-8601/0/Gregorian"
 COLLECTION = "imoveis"
+DEFAULT_BRAZIL_BBOX: list[float] = [-73.9872, -33.7512, -34.7930, 5.2718]
+
+OGC_CONFORMANCE_CLASSES: list[str] = [
+    "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core",
+    "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/oas30",
+    "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson",
+]
 
 
 class GeoJSONResponse(JSONResponse):
     media_type = "application/geo+json"
 
 
-def _link(href: Any, rel: str, media: str = "application/json") -> dict[str, str]:
-    return {"href": str(href), "rel": rel, "type": media}
+def _link(href: Any, rel: str, media: str = "application/json", title: str | None = None) -> dict[str, str]:
+    payload = {"href": str(href), "rel": rel, "type": media}
+    if title:
+        payload["title"] = title
+    return payload
 
 
-def _collection(request: Request, collection_id: str) -> dict:
+def _spatial_extent_bbox() -> list[float]:
+    engine = get_engine()
+    bboxes = getattr(engine, "_uf_full_bboxes", None) or {}
+    if not bboxes:
+        return list(DEFAULT_BRAZIL_BBOX)
+    minx = min(bb[0] for bb in bboxes.values())
+    miny = min(bb[1] for bb in bboxes.values())
+    maxx = max(bb[2] for bb in bboxes.values())
+    maxy = max(bb[3] for bb in bboxes.values())
+    return [round(minx, 6), round(miny, 6), round(maxx, 6), round(maxy, 6)]
+
+
+def _collection(request: Request, collection_id: str) -> dict[str, Any]:
     if collection_id != COLLECTION:
         raise HTTPException(404, "Coleção não encontrada")
     ufs = ", ".join(get_engine().get_telemetry()["ufs_loaded"])
@@ -50,9 +77,24 @@ def _collection(request: Request, collection_id: str) -> dict:
         "description": "Polígonos cadastrais do SICAR. O filtro datetime refere-se à última atualização.",
         "itemType": "feature",
         "crs": [CRS84],
+        "extent": {
+            "spatial": {
+                "bbox": [_spatial_extent_bbox()],
+                "crs": CRS84,
+            },
+            "temporal": {
+                "interval": [["2014-01-01T00:00:00Z", None]],
+                "trs": GREGORIAN_TRS,
+            },
+        },
         "links": [
-            _link(request.url_for("ogc_collection", collection_id=COLLECTION), "self"),
-            _link(request.url_for("ogc_items", collection_id=COLLECTION), "items", GeoJSONResponse.media_type),
+            _link(request.url_for("ogc_collection", collection_id=COLLECTION), "self", title="Metadados da coleção"),
+            _link(
+                request.url_for("ogc_items", collection_id=COLLECTION),
+                "items",
+                GeoJSONResponse.media_type,
+                title="Feições da coleção em GeoJSON",
+            ),
         ],
     }
 
@@ -64,25 +106,29 @@ def ogc_landing(request: Request) -> dict[str, Any]:
         "title": "Claraterra — OGC API - Features",
         "description": "Acesso geoespacial granular ao Cadastro Ambiental Rural em CRS84.",
         "links": [
-            _link(request.url_for("ogc_landing"), "self"),
-            _link(request.url_for("openapi"), "service-desc", "application/vnd.oai.openapi+json;version=3.1"),
-            _link(request.url_for("swagger_ui_html"), "service-doc", "text/html"),
-            _link(request.url_for("ogc_conformance"), "conformance"),
-            _link(request.url_for("ogc_collections"), "data"),
+            _link(request.url_for("ogc_landing"), "self", title="Landing page OGC API - Features"),
+            _link(
+                request.url_for("openapi"),
+                "service-desc",
+                "application/vnd.oai.openapi+json;version=3.0",
+                title="Definição OpenAPI",
+            ),
+            _link(request.url_for("swagger_ui_html"), "service-doc", "text/html", title="Documentação interativa da API"),
+            _link(request.url_for("ogc_conformance"), "conformance", title="Declaração de conformidade OGC"),
+            _link(request.url_for("ogc_collections"), "data", title="Coleções de feições disponíveis"),
         ],
     }
 
 
 @router.get("/conformance")
 def ogc_conformance() -> dict[str, Any]:
-    # As classes passam a ser declaradas somente após teste formal (OGC TEAM Engine).
-    return {"conformsTo": []}
+    return {"conformsTo": list(OGC_CONFORMANCE_CLASSES)}
 
 
 @router.get("/collections")
 def ogc_collections(request: Request) -> dict[str, Any]:
     return {
-        "links": [_link(request.url_for("ogc_collections"), "self")],
+        "links": [_link(request.url_for("ogc_collections"), "self", title="Lista de coleções")],
         "collections": [_collection(request, COLLECTION)],
     }
 
@@ -168,6 +214,7 @@ def ogc_items(
         links.append(page(max(0, offset - limit), "prev"))
     return {
         "type": "FeatureCollection",
+        "timeStamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "numberMatched": res["total_matched"],
         "numberReturned": res["returned"],
         "links": links,

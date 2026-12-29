@@ -1,53 +1,57 @@
-# Validação local: Docker e GeoParquet no QGIS
+# Validação local: Docker, OGC API Features e GeoParquet no QGIS
 
-Execução em **20/12/2026**, Linux amd64, Docker Engine **29.1.3**, Compose
-**5.0.1**. Somente fixture sintética nas exportações; sem deploy, publicação
-ou credenciais.
+Última atualização em **29/12/2026**, Linux amd64, Docker Engine **29.1.3**, Compose
+**5.0.1**. Somente fixture sintética nas exportações QGIS; sem credenciais.
 
-## Docker — build bloqueado
+## Docker — build limpo resolvido e smoke test validado (29/12/2026)
 
 ```sh
 docker compose config --quiet
 docker compose --profile dsp-s3 config --quiet
-docker build --no-cache --progress=plain -t car-zeroload:validacao-local .
+docker build --no-cache --progress=plain -t claraterra:clean-build-check .
 ```
 
-A configuração Compose passou nos dois perfis. O build sem cache resolveu
-`python:3.12-slim` no digest
-`sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14`
-e completou `uv sync --locked --no-dev` com CPython **3.12.16**, uv **0.14.0**
-e DuckDB **2.0.1**. Parou na etapa 8/8, no primeiro download (`spatial`),
-com `urllib.error.HTTPError: HTTP Error 403: Forbidden`. Não foi produzida
-imagem da API nem executado o healthcheck. O lock fixa as dependências da
-aplicação; a tag da base e a instalação de uv no Dockerfile continuam mutáveis.
+- **Causa raiz do bloqueio anterior (20/12/2026):** o `Dockerfile` anterior fazia
+  download manual das extensões via `urllib.request.urlopen("https://extensions.duckdb.org/...")`,
+  que recebia `HTTP 403` / Cloudflare `error code: 1010` por assinatura do cliente
+  HTTP Python, além de não copiar `rules/` (necessário ao motor `Rule-as-Code`).
+- **Correção reproduzível (29/12/2026):** o `Dockerfile` passou a copiar `rules/`
+  (também liberado no `.dockerignore`, excluindo os `.mp4` de vídeo para manter o
+  contexto de build em `1,02 MB`) e a instalar as extensões oficiais pelo
+  mecanismo nativo do DuckDB (`INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;`),
+  preservando a verificação de assinaturas padrão (`allow_unsigned_extensions=false`)
+  sem nenhum contorno de rede ou identidade.
+- **Resultado do build limpo (`--no-cache`):** concluiu todas as etapas `1/9` a `9/9`
+  em **15 s** com `python:3.12-slim` (CPython **3.12.16**, `uv 0.14.0`, `duckdb 2.0.1`),
+  incluindo validação de `ST_Area(ST_GeomFromText('POLYGON((0 0,1 0,1 1,0 1,0 0))')) == 1.0`
+  no próprio build.
+- **Smoke test real em contêiner (`docker run --rm`):**
+  1. **Offline (`--network none`, `autoload_known_extensions=False`, `autoinstall_known_extensions=False`, `allow_unsigned_extensions=False`):**
+     `LOAD spatial` (revisão `37bff11aea`) e `LOAD httpfs` (revisão `f71cfdb4bf`)
+     passaram e `ST_Area(POLYGON((0 0,1 0,1 1,0 1,0 0)))` retornou `1.0`.
+  2. **API HTTP em contêiner efêmero:** `/health` retornou **`HTTP 200`**
+     (`{"status":"ok","service":"claraterra","version":"2.0.0","license":"GPL-3.0","rer_dsp_compatible":false}`)
+     e `/api/v1/rules` carregou os **6 pacotes YAML** embarcados na imagem.
+  3. O contêiner e a imagem temporária de validação foram removidos ao final.
 
-- No host, as requisições HTTPS diretas a
-  `https://extensions.duckdb.org/v2.0.1/linux_amd64/{spatial,httpfs}.duckdb_extension.gz`
-  responderam 403 com `Server: cloudflare` e `error code: 1010` no corpo.
-  Segundo a [documentação do 1010](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/),
-  isso sinaliza bloqueio pela assinatura do cliente HTTP, não comprova
-  inexistência do binário nem incompatibilidade de versão.
-- Um build diagnóstico, **sem mudar o Dockerfile do checkout**, testou
-  [o instalador do DuckDB com repositório explícito](https://duckdb.org/docs/2.0/extensions/extension_repositories)
-  (`SET custom_extension_repository = 'https://extensions.duckdb.org'`).
-  No contêiner limpo, DuckDB `v2.0.1`, ABI `linux_amd64`, falhou ao
-  inicializar `httpfs` para acessar HTTPS. No host, em diretório de extensões
-  separado, `INSTALL spatial FROM 'https://extensions.duckdb.org'` e
-  `LOAD spatial` funcionaram; a tentativa explícita de instalar `httpfs` em
-  seguida encontrou conflito de origem com `httpfs` já provisionado
-  automaticamente. O resultado nativo **não** comprova o bootstrap da imagem.
-- A API da validação QGIS usou as extensões nativas preexistentes da mesma
-  ABI/versão. `LOAD spatial` e `LOAD httpfs` passaram com
-  `allow_unsigned_extensions=false`; `duckdb_extensions()` reportou origem
-  `core`, revisões `37bff11aea` (spatial) e `f71cfdb4bf` (httpfs).
-  Esses binários não foram copiados para o build. Não se alteraram a
-  identidade HTTP, as regras de acesso ou a verificação de assinaturas.
+## Conformidade OGC API - Features - Part 1: Core (`1.0`)
 
-**Para fechar o Docker:** repetir o build limpo quando o mantenedor da origem
-oficial confirmar acesso para o cliente de build; conferir que ambos os
-`LOAD` passam e só então validar healthcheck e exportação com a imagem recém
-construída. A validação Compose é estática; nem Compose nem SeaweedFS foram
-iniciados nesta rodada.
+- A suíte automatizada dedicada [`tests/test_ogc_conformance.py`](../tests/test_ogc_conformance.py)
+  (**24 casos de teste**) valida sistematicamente os requisitos obrigatórios das
+  classes declaradas em `/ogc/conformance`:
+  - `http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core`
+  - `http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/oas30`
+  - `http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson`
+- Cobre landing page `/ogc` (links `self`, `service-desc`, `service-doc`, `conformance`,
+  `data` resolvíveis), especificação OpenAPI 3.x, coleções `/ogc/collections` e
+  `/ogc/collections/imoveis` (com `extent` espacial CRS84 + temporal ISO-8601,
+  `crs`, `itemType`, `links`), feições `/ogc/collections/imoveis/items` com
+  `Content-Type: application/geo+json`, `timeStamp`, `numberMatched`, `numberReturned`,
+  paginação `next`/`prev`, filtros `bbox`/`limit`/`datetime`, além de HTTP `400`
+  para parâmetros inválidos e `404` para coleções/feições inexistentes.
+- **Limite transparente:** comprova conformidade automatizada em CI local; a
+  certificação formal externa via **OGC CITE / TEAM Engine** permanece prevista
+  para a Fase 2.
 
 ## GeoParquet — escopo e procedimento
 

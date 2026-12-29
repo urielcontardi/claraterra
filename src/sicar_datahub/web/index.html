@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=claraterra" />
+  <link rel="stylesheet" href="/static/styles.css?v=claraterra2" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
@@ -48,6 +48,74 @@
       <a class="nav-link" href="/ogc" target="_blank" rel="noopener">API geográfica</a>
     </div>
   </header>
+
+  <!-- 1-CLICK PERSONA SHORTCUT BAR (ABOVE THE FOLD FOR NON-TECHNICAL EVALUATORS) -->
+  <section class="persona-strip" aria-label="Testar em 1 clique por perfil">
+    <div class="persona-strip-inner">
+      <div class="persona-strip-lead">
+        <span class="persona-kicker">Testar em 1 clique</span>
+        <span class="persona-hint">Escolha um perfil · sem precisar de código CAR</span>
+      </div>
+      <div class="persona-grid" role="group" aria-label="Perfis de demonstração em 1 clique">
+        <button type="button" class="persona-btn" data-persona="agricultor" aria-pressed="false">
+          <span class="persona-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21V11"/>
+              <path d="M12 11C12 6.8 15.2 4 19.5 4c0 4.5-2.8 7-7.5 7Z"/>
+              <path d="M12 14C12 10.4 9.2 8 5 8c0 3.8 2.6 6 7 6Z"/>
+            </svg>
+          </span>
+          <span class="persona-copy">
+            <span class="persona-title">Agricultor Familiar</span>
+            <span class="persona-meta mono">≤ 4 MF · Bônus Verde DF</span>
+          </span>
+          <span class="persona-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="persona-btn" data-persona="cooperativa" aria-pressed="false">
+          <span class="persona-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 4v5c0 5-3.4 8.2-8 9.5C7.4 20.2 4 17 4 12V7l8-4Z"/>
+              <path d="M9 12.2l2 2 4.2-4.2"/>
+            </svg>
+          </span>
+          <span class="persona-copy">
+            <span class="persona-title">Cooperativa de Crédito</span>
+            <span class="persona-meta mono">CMN 5.303 + OpenASV · SHA-256</span>
+          </span>
+          <span class="persona-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="persona-btn" data-persona="eudr" aria-pressed="false">
+          <span class="persona-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/>
+            </svg>
+          </span>
+          <span class="persona-copy">
+            <span class="persona-title">Exportador EUDR</span>
+            <span class="persona-meta mono">Café/Soja UE · TRACES NT</span>
+          </span>
+          <span class="persona-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="persona-btn" data-persona="colombia" aria-pressed="false">
+          <span class="persona-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7l5-2 6 2 5-2v12l-5 2-6-2-5 2V7Z"/>
+              <path d="M9 5v12M15 7v12"/>
+            </svg>
+          </span>
+          <span class="persona-copy">
+            <span class="persona-title">Colômbia · DPG Global</span>
+            <span class="persona-meta mono">UN DPGA · 9.260 UAFs</span>
+          </span>
+          <span class="persona-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- VIEW 1: FULL-BLEED MAP & NATURAL LANGUAGE EXPLORER -->
   <section id="view-map" class="view active" role="tabpanel">
@@ -581,6 +649,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js?v=claraterra"></script>
+  <script src="/static/app.js?v=claraterra2"></script>
 </body>
 </html>

@@ -6,31 +6,23 @@ RUN pip install --no-cache-dir uv
 
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src ./src
+COPY rules ./rules
 COPY scripts ./scripts
 
 RUN uv sync --locked --no-dev
 
-# Baixa as extensões oficiais da ABI/plataforma realmente instalada.
-# LOAD no build mantém a verificação de assinaturas habilitada no DuckDB.
+# Instala as extensões oficiais pelo mecanismo nativo do DuckDB (verificação de assinaturas ativa).
 RUN .venv/bin/python - <<'PYTHON'
-import gzip
-import shutil
-from pathlib import Path
-from urllib.request import urlopen
-
 import duckdb
 
 with duckdb.connect() as con:
-    platform = con.execute("PRAGMA platform").fetchone()[0]
-    version = con.execute("SELECT version()").fetchone()[0]
-    root = Path.home() / ".duckdb" / "extensions" / version / platform
-    root.mkdir(parents=True, exist_ok=True)
     for name in ("spatial", "httpfs"):
-        url = f"https://extensions.duckdb.org/{version}/{platform}/{name}.duckdb_extension.gz"
-        with urlopen(url, timeout=30) as response, gzip.GzipFile(fileobj=response) as src:
-            with (root / f"{name}.duckdb_extension").open("wb") as out:
-                shutil.copyfileobj(src, out)
+        con.execute(f"INSTALL {name}")
         con.execute(f"LOAD {name}")
+    area = con.execute(
+        "SELECT ST_Area(ST_GeomFromText('POLYGON((0 0,1 0,1 1,0 1,0 0))'))"
+    ).fetchone()[0]
+    assert area == 1.0, f"Área inesperada na validação spatial: {area}"
 PYTHON
 
 EXPOSE 8000

@@ -31,7 +31,7 @@ Com **GeoParquet 1.1 ZSTD**, **DuckDB Spatial (`EPSG:6933`)**, **HTTP `206` Rang
 | **Motor `Rule-as-Code` (YAML + SHA-256)** | **6 pacotes declarativos** versionados: **CMN 5.193/2024 (MCR 2-9)**, **CMN 5.267/2025 (MCR 2-7 · > 300 ha)**, **CMN 5.303/2026**, **EUDR (Reg. UE 2025/2650 · TRACES NT)**, **Modo Bônus Verde (`≤ 4 MF` · Triagem Nível 1 → Serpro AB+S)** e **Colômbia `CO-EUDR`**. Separação determinística *Material vs. Border-Sliver* (`< 0,5 ha` e `< 1,0%`). | [`rules/README.md`](rules/README.md) |
 | **Dossiê 1-Clique + TRACES NT + CLI *Zero-Data-Egress*** | Exportação `dossier.json` + `dossier.html` autocontido com selo SHA-256 e GeoJSON **TRACES NT** (`EPSG:4326`, RFC 7946, `≥ 6` casas decimais, corte `4 ha`, chunking `≤ 25 MB`). CLI `claraterra_local` executa carteira + `--mte-csv` localmente com **0 bytes de carteira e 0 CPFs transmitidos** (`privacy_receipt.json`). | [`src/sicar_datahub/cli/claraterra_local.py`](src/sicar_datahub/cli/claraterra_local.py) |
 | **Prova Internacional UN DPGA (Colômbia)** | **0 linhas alteradas no motor (`DuckDBPool`):** **9.260 UAFs (ANT · 24,08M ha · 25 departamentos)** × **1.941 RUNAP (PNN)** × **989 Resguardos Indígenas (ANT)** em `52,54 MiB` (`CC BY-SA 4.0`) cruzados em **`4,15 s`** (`75,7 ms`/parcela em Leticia; **`518` slivers salvos**). Matriz completa dos **9 indicadores UN DPGA**. | [`docs/dpg_international_proof.md`](docs/dpg_international_proof.md) |
-| **Busca NLP Offline & Interoperabilidade** | Interpretador determinístico offline sobre **5.571 municípios do IBGE** (`0` LLM pago · SQL auditável), rotas `/ogc` (OGC API Features), exportação **CSV / GeoJSON / GeoParquet 1.1** (validada em **PyQGIS 4.4.1 / GDAL 3.13.3**) e auditoria LGPD v2 com **HMAC-SHA-256** rotacionável. | [`docs/validacao-docker-qgis.md`](docs/validacao-docker-qgis.md) |
+| **Busca NLP Offline, UX 1-Clique & Interoperabilidade** | Interpretador determinístico offline sobre **5.571 municípios do IBGE** (`0` LLM pago · SQL auditável), atalho **1-clique por perfil** acima da dobra na UI ao vivo (*Agricultor Familiar*, *Cooperativa de Crédito*, *Exportador EUDR*, *Colômbia · DPG Global*), conformidade automatizada **OGC API - Features Part 1: Core (`1.0`)** (`24` testes em `test_ogc_conformance.py`; `/ogc/conformance` declarando `core`, `oas30`, `geojson`), build **Docker limpo validado**, exportação **CSV / GeoJSON / GeoParquet 1.1** (validada em **PyQGIS 4.4.1 / GDAL 3.13.3**) e auditoria LGPD v2 com **HMAC-SHA-256** rotacionável. | [`docs/validacao-docker-qgis.md`](docs/validacao-docker-qgis.md) |
 
 ---
 
@@ -104,13 +104,13 @@ uv run python -m sicar_datahub.cli.claraterra_local \
 
 *(O módulo legado `python -m sicar_datahub.cli.zeroload_local` permanece mantido como alias compatível.)*
 
-### 5. Executar a suíte de testes automatizados
+### 5. Executar a suíte de testes automatizados (`81` nativos + `2` opt-in = `83` testes)
 
 ```bash
 uv run pytest -q
 ```
 
-### 6. Docker Compose (opcional)
+### 6. Docker Compose (build limpo reproduzível)
 
 ```bash
 docker compose up --build
@@ -126,7 +126,7 @@ docker compose --profile dsp-s3 up --build
 - **Privacidade e LGPD:** as projeções públicas não incluem CPF ou titular, mas código CAR, GeoID e localização podem vincular registros e não constituem anonimato jurídico absoluto. Em `/health`, `rer_dsp_compatible: false` indica ausência de integração oficial homologada; `lgpd_compliant: false` nas rotas legadas indica ausência de certificação jurídica; `X-LGPD-Personal-Data` retorna `not-assessed`.
 - **Medições honestas:** o [benchmark local](docs/benchmarks.md) compara o motor com SQL direto sobre o mesmo snapshot local, e o ensaio de Range GETs em SeaweedFS (`3,31%` do objeto) foi conduzido em laboratório controlado — não representa economia faturada na produção do SICAR.
 - **Calendário INPE/PRODES:** o ano de referência INPE/PRODES `Y` cobre **`01/08/(Y-1)` a `31/07/Y`**; portanto **`PRODES year >= 2020`** é o corte legal exato pós-`31/07/2019` (CMN 5.193/5.303), enquanto `PRODES 2019` (`01/08/2018–31/07/2019`) é mantido na Fase 1 apenas como faixa conservadora de auditoria (refinável por `year >= 2020` / `image_date` na Fase 2). Para o **EUDR (`31/12/2020`)**, **`PRODES 2021`** cobre `01/08/2020–31/07/2021` (ano de transição exigindo conferência de `image_date`).
-- **Rotas `/ogc`:** disponibilizam coleções e feições GeoJSON em CRS84; `conformsTo` permanece vazio até validação formal na suíte **OGC TEAM Engine** (prevista na Fase 2).
+- **Rotas `/ogc`:** conformes aos requisitos **OGC API - Features - Part 1: Core (`1.0`)** (`core`, `oas30`, `geojson`) com verificação automatizada de 24 casos em [`tests/test_ogc_conformance.py`](tests/test_ogc_conformance.py); a certificação formal externa via **OGC CITE / TEAM Engine** permanece prevista para a Fase 2.
 
 ---
 

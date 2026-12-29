@@ -151,6 +151,67 @@ const DIVERSE_BANK_SAMPLE = [
   "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE", // Altamira/PA · 717,34 ha · 9,56 MF · Embargo IBAMA + PRODES pós-2020 + >300 ha
 ];
 
+const PERSONA_PRESETS = {
+  agricultor: {
+    code: "DF-5300108-0F88030695E54BA9BBB63E722493CB10",
+  },
+  cooperativa: {
+    codes: [
+      "MT-5104807-5F213999E3384BFFAC2B3DE7D65367CD", // CMN 5.303 + ASV Federal publicada (OpenASV-SINAFLOR neutra)
+      "DF-5300108-0F88030695E54BA9BBB63E722493CB10", // Bônus Verde ≤ 4 MF limpo
+      "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE", // Embargo IBAMA + PRODES pós-2020
+    ],
+    highlightTraces: false,
+  },
+  eudr: {
+    codes: [
+      "GO-5201504-DF117DDF7C1548D995E50FBE6A35BABC", // Apto triagem EUDR + TRACES NT OK + CMN 5.267 (>300 ha)
+      "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE", // Impedimento PRODES pós-2020 (comparação EUDR)
+    ],
+    highlightTraces: true,
+  },
+};
+
+function setActivePersonaButton(personaId) {
+  document.querySelectorAll(".persona-btn").forEach((btn) => {
+    const active = btn.dataset.persona === personaId;
+    btn.classList.toggle("active", active);
+    if (btn.setAttribute) btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+async function activatePersona(personaId) {
+  setActivePersonaButton(personaId);
+  const exportBar = document.getElementById("dossier-export-bar");
+  if (exportBar && exportBar.classList) exportBar.classList.remove("is-highlighted");
+
+  if (personaId === "agricultor") {
+    const code = PERSONA_PRESETS.agricultor.code;
+    document.getElementById("f-uf").value = "DF";
+    document.getElementById("f-max-mf").value = "4";
+    updateActiveFilterBadge();
+    window.focusProperty(code);
+    return;
+  }
+
+  if (personaId === "cooperativa" || personaId === "eudr") {
+    const preset = PERSONA_PRESETS[personaId];
+    creditLoaded = true;
+    switchView("credit");
+    const codesEl = document.getElementById("esg-codes");
+    if (codesEl) codesEl.value = preset.codes.join("\n");
+    await runDossierBatch();
+    if (preset.highlightTraces && exportBar && exportBar.classList) {
+      exportBar.classList.add("is-highlighted");
+    }
+    return;
+  }
+
+  if (personaId === "colombia") {
+    switchView("dpg");
+  }
+}
+
 const V2_LAYER_LABELS = {
   ibama_embargo: "IBAMA · Embargos",
   funai_ti: "FUNAI · Terras Indígenas",
@@ -1745,7 +1806,14 @@ window.addEventListener("DOMContentLoaded", () => {
   initMap();
 
   document.querySelectorAll(".nav-pill").forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
+    btn.addEventListener("click", () => {
+      setActivePersonaButton(null);
+      switchView(btn.dataset.view);
+    });
+  });
+
+  document.querySelectorAll(".persona-btn").forEach((btn) => {
+    btn.addEventListener("click", () => activatePersona(btn.dataset.persona));
   });
 
   // Basemap toggle (Mapa limpo vs Satélite real)
