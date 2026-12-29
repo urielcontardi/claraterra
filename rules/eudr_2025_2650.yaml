@@ -7,11 +7,25 @@ cutoff_date: "2020-12-31"
 disclaimer: >-
   Triagem geoespacial preliminar baseada em alertas PRODES pós-31/12/2020 e na
   conformidade geométrica do GeoJSON para submissão no sistema europeu TRACES NT.
-  A emissão da Due Diligence Statement (DDS) exige adicionalmente comprovação de
-  legalidade no país de produção, rastreabilidade de lote e avaliação de risco
-  pelo operador/trader.
+  Pelo calendário oficial INPE/PRODES, o ano de referência Y cobre de
+  01/08/(Y-1) a 31/07/Y; assim, PRODES 2021 cobre 01/08/2020–31/07/2021 (ano de
+  transição em relação ao corte EUDR de 31/12/2020, exigindo conferência de
+  image_date para polígonos de 2021). A emissão da Due Diligence Statement (DDS)
+  exige adicionalmente comprovação de legalidade no país de produção,
+  rastreabilidade de lote e avaliação de risco pelo operador/trader.
 
 deforestation_layer: prodes_2021
+prodes_calendar:
+  reference_year_window: "01/08/(Y-1) a 31/07/Y"
+  legal_cutoff_date: "2020-12-31"
+  transition_year: 2021
+  transition_year_window: "2020-08-01 a 2021-07-31"
+  image_date_verification_required: true
+  note: >-
+    O ano de referência INPE/PRODES Y cobre 01/08/(Y-1) a 31/07/Y. Para o corte
+    EUDR (31/12/2020), PRODES 2021 cobre 01/08/2020–31/07/2021 (ano de transição
+    que abrange 5 meses anteriores ao corte legal, exigindo conferência de
+    image_date / imagem orbital para confirmação temporal).
 
 border_sliver_threshold:
   max_area_ha: 0.5
@@ -51,10 +65,13 @@ application_calendar:
 unlocking_routes:
   impedimento_desmatamento_pos_2020: >-
     Revisar polígono de alerta PRODES pós-31/12/2020 em alta resolução
-    (Sentinel-2/Planet). Para elegibilidade EUDR, a parcela produtiva exportada
-    não pode apresentar desmatamento ou degradação florestal após 31/12/2020; se
-    confirmado erro de mapeamento ou área fora do talhão produtivo, delimitar o
-    talhão livre de desmatamento e anexar laudo geoespacial auditável.
+    (Sentinel-2 / CBERS-4A WPM L4 (2 m)), verificando expressamente o campo
+    image_date para polígonos do ano de transição PRODES 2021
+    (01/08/2020–31/07/2021). Para elegibilidade EUDR, a parcela produtiva
+    exportada não pode apresentar desmatamento ou degradação florestal após
+    31/12/2020; se confirmado evento anterior a 31/12/2020, erro de mapeamento
+    ou área fora do talhão produtivo, delimitar o talhão livre de desmatamento
+    e anexar laudo geoespacial auditável.
   alerta_borda_revisao: >-
     Conferir alinhamento de divisa (< 0,5 ha e < 1,0% da área) em imagem orbital
     de alta resolução para descartar deslocamento cartográfico antes da geração

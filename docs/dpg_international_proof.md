@@ -30,13 +30,13 @@ Todos os arquivos abaixo foram baixados em **25/12/2026** diretamente das APIs R
 
 | Camada (GeoParquet 1.1) | Instituição Oficial (Colômbia) | Licença | Polígonos Válidos | Tamanho ZSTD | SHA-256 |
 | :--- | :--- | :---: | ---: | ---: | :--- |
-| `colombia_parcels.parquet` | **ANT** — *Unidad Agrícola Familiar (UAF)* ([Catálogo](https://www.arcgis.com/home/item.html?id=e69b4c3567704b7e8c80301ad36da98b)) | `CC BY-SA 4.0` | **9.260** *(de 9.265; 1.399 reparados, 5 descartados)* | 43,80 MiB | `d431518c2a8be81b8023d034c28343dbdbaeb0b8b0a0f050c2467bec4120cb14` |
+| `colombia_parcels.parquet` | **ANT** — *Unidad Agrícola Familiar (UAF)* *(unidades homogêneas de zoneamento agrário; não parcelas prediais individuais do IGAC/Catastro Multipropósito)* ([Catálogo](https://www.arcgis.com/home/item.html?id=e69b4c3567704b7e8c80301ad36da98b)) | `CC BY-SA 4.0` | **9.260** *(de 9.265; 1.399 reparados, 5 descartados)* | 43,80 MiB | `d431518c2a8be81b8023d034c28343dbdbaeb0b8b0a0f050c2467bec4120cb14` |
 | `colombia_protected_areas.parquet` | **PNN / MADS** — *RUNAP (Registro Único Nacional de Áreas Protegidas)* ([Catálogo](https://www.arcgis.com/home/item.html?id=620037873af947a591aec16b40eb027a)) | `CC BY-SA 4.0` | **1.941** *(100% da base; 191 reparados, 0 descartados)* | 4,28 MiB | `d05c50d343a3cef876e5af32585cf494e620a3431f3f27d9db9eef54319f13b4` |
 | `colombia_indigenous_reserves.parquet` | **ANT** — *Resguardo Indígena Formalizado* ([Catálogo](https://www.arcgis.com/home/item.html?id=8944116ccfd34a7189c4bc44b8e19186)) | `CC BY-SA 4.0` | **989** *(100% da base; 43 reparados, 0 descartados)* | 4,46 MiB | `790932c4633711f6391d5d07011daf99f8a3a5be3fc7db2137adc52007baddc6` |
 | **Total do pacote nacional** | **República da Colômbia (25 departamentos)** | **`CC BY-SA 4.0`** | **12.190 polígonos** | **52,54 MiB** | Manifesto: [manifest.json](../data/dpg_international/manifest.json) |
 
 ### Endpoints oficiais consultados
-- **ANT UAF (Parcelas / Unidades Físicas Homogêneas Rurais):**
+- **ANT UAF (Unidades Homogêneas de Zoneamento Agrário — *Unidad Agrícola Familiar*, não parcelas prediais individuais do IGAC/Catastro Multipropósito):**
   `https://utility.arcgis.com/usrsvcs/servers/e69b4c3567704b7e8c80301ad36da98b/rest/services/DatosAbiertos/Unidad_Agricola_Familiar/FeatureServer/0`
 - **PNN RUNAP (Áreas Protegidas Nacionais e Regionais):**
   `https://mapas.parquesnacionales.gov.co/arcgis/rest/services/pnn/runap/FeatureServer/0`
@@ -44,9 +44,10 @@ Todos os arquivos abaixo foram baixados em **25/12/2026** diretamente das APIs R
   `https://utility.arcgis.com/usrsvcs/servers/8944116ccfd34a7189c4bc44b8e19186/rest/services/DatosAbiertos/Resguardo_Indigena_Formalizado/FeatureServer/0`
 
 ### Transparência metodológica
+- **Natureza das `9.260` feições ANT (`UAF`):** as `9.260` feições ingeridas da **Agencia Nacional de Tierras (ANT)** representam **unidades homogêneas de zoneamento agrário (`UAF` — *Unidad Agrícola Familiar*)** — e **não** parcelas prediais individuais do **IGAC / Catastro Multipropósito**. Elas comprovam a portabilidade nacional do motor sobre geometrias oficiais reais da Colômbia; a ingestão de polígonos prediais individuais (ou de cooperativas/produtores via CLI local) utiliza exatamente o mesmo contrato GeoParquet 1.1.
 - **Parâmetros de extração:** `outSR=4326`, `geometryPrecision=6` (~11 cm) e generalização vetorial controlada no servidor REST (`maxAllowableOffset=0.0001`° ≈ 11 m nas camadas ANT; `0.0002`° ≈ 22 m no RUNAP) para manter o pacote nacional compacto (`52,54 MiB` total em ZSTD).
 - **Reparo topológico auditado:** geometrias com auto-interseção na fonte oficial foram reparadas com `shapely.make_valid` (1.399 em UAF, 191 em RUNAP, 43 em Resguardos) e 5 registros não-poligonais/área nula em UAF foram descartados; toda a contagem está auditada em `manifest.json`.
-- **Escopo EUDR:** a prova cruza as UAFs contra **Áreas Protegidas (RUNAP)** e **Resguardos Indígenas Formalizados (ANT)** sob o corte **EUDR (`2020-12-31`, Reg. UE 2025/2650)** e o pacote [international_eudr_demo.yaml](../rules/international_eudr_demo.yaml) (`SHA-256: 9658c3053fd3cf452c0ef9e63c99de0fa04f2628f81ce777c323d3a3170fa450`). Como explicitado no *disclaimer* do YAML, a emissão da DDS no TRACES NT requer adicionalmente camada anual de desmatamento pós-31/12/2020 (ex.: IDEAM SMBYC / Global Forest Watch) e comprovação documental de legalidade.
+- **Escopo EUDR e Evolução na Fase 2 (`IDEAM SMBYC`):** a prova da Fase 1 cruza as `9.260` UAFs contra **Áreas Protegidas (RUNAP)** e **Resguardos Indígenas Formalizados (ANT)** sob o corte **EUDR (`2020-12-31`, Reg. UE 2025/2650)** e o pacote [international_eudr_demo.yaml](../rules/international_eudr_demo.yaml) (`SHA-256: 9658c3053fd3cf452c0ef9e63c99de0fa04f2628f81ce777c323d3a3170fa450`). A inclusão da camada oficial de perda florestal **`IDEAM SMBYC` pós-31/12/2020** está planejada para a **Fase 2**; como explicitado no *disclaimer* do YAML, a emissão completa de DDS no TRACES NT requer adicionalmente essa camada de desmatamento pós-31/12/2020 e comprovação documental de legalidade.
 
 ---
 

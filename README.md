@@ -125,6 +125,7 @@ docker compose --profile dsp-s3 up --build
 - **Independência institucional:** o Claraterra é um protótipo independente de código aberto. Não substitui o SICAR oficial, o `dsp-core`, as certidões ambientais estaduais, a validação oficial do **Agro Brasil + Sustentável (MAPA/Serpro)**, a análise estadual de APP/Reserva Legal em escala de 5 m nem o envio autenticado de DDS no TRACES NT.
 - **Privacidade e LGPD:** as projeções públicas não incluem CPF ou titular, mas código CAR, GeoID e localização podem vincular registros e não constituem anonimato jurídico absoluto. Em `/health`, `rer_dsp_compatible: false` indica ausência de integração oficial homologada; `lgpd_compliant: false` nas rotas legadas indica ausência de certificação jurídica; `X-LGPD-Personal-Data` retorna `not-assessed`.
 - **Medições honestas:** o [benchmark local](docs/benchmarks.md) compara o motor com SQL direto sobre o mesmo snapshot local, e o ensaio de Range GETs em SeaweedFS (`3,31%` do objeto) foi conduzido em laboratório controlado — não representa economia faturada na produção do SICAR.
+- **Calendário INPE/PRODES:** o ano de referência INPE/PRODES `Y` cobre **`01/08/(Y-1)` a `31/07/Y`**; portanto **`PRODES year >= 2020`** é o corte legal exato pós-`31/07/2019` (CMN 5.193/5.303), enquanto `PRODES 2019` (`01/08/2018–31/07/2019`) é mantido na Fase 1 apenas como faixa conservadora de auditoria (refinável por `year >= 2020` / `image_date` na Fase 2). Para o **EUDR (`31/12/2020`)**, **`PRODES 2021`** cobre `01/08/2020–31/07/2021` (ano de transição exigindo conferência de `image_date`).
 - **Rotas `/ogc`:** disponibilizam coleções e feições GeoJSON em CRS84; `conformsTo` permanece vazio até validação formal na suíte **OGC TEAM Engine** (prevista na Fase 2).
 
 ---
@@ -134,7 +135,7 @@ docker compose --profile dsp-s3 up --build
 - [Respostas Oficiais de Inscrição (5 Critérios)](submissao/respostas_inscricao.md)
 - [Ficha de Evidências Verificadas e Hashes SHA-256](submissao/ficha_evidencias_e_pendencias.md)
 - [TCO Governo, Modelo Red Hat e Unit Economics B2B](submissao/tco.md)
-- [Arquitetura Complementar ao `dsp-*` e `Agro Brasil + Sustentável`](submissao/auditoria_dsp_vs_zeroload.md)
+- [Arquitetura Complementar ao `dsp-*` e `Agro Brasil + Sustentável`](submissao/auditoria_dsp_vs_claraterra.md)
 - [Fontes Oficiais e Checklist de Submissão](submissao/fontes_e_checklist.md)
 - **Vídeos Finais (`1920×1080` · 30 fps · H.264/AAC):** [Pitch Executivo (`02:42.28` · `14,59 MiB`)](https://proposal.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) · [Protótipo ao Vivo (`02:19.95` · `33,25 MiB`)](https://proposal.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra)
 - [Prova Internacional UN DPGA — Colômbia](docs/dpg_international_proof.md)

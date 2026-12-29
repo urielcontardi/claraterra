@@ -7,13 +7,30 @@ cutoff_date: "2019-07-31"
 disclaimer: >-
   Classificação estritamente neutra (princípio Do No Harm). O cruzamento com a
   Camada 7 (OpenASV-SINAFLOR) tem caráter exclusivamente informativo para apoio
-  à triagem documental e não implica juízo de legalidade ou irregularidade. O
-  desbloqueio normativo contempla expressamente ASV/SINAFLOR válida, Termo de
-  Compromisso Ambiental (TCA), adesão ao PRA, PRAD ou Laudo de Sensoriamento
-  Remoto conforme o MCR 2-9.
+  à triagem documental e não implica juízo de legalidade ou irregularidade. Pelo
+  calendário oficial INPE/PRODES, o ano de referência Y cobre 01/08/(Y-1) a
+  31/07/Y; portanto PRODES year >= 2020 é o corte legal exato pós-31/07/2019
+  (CMN 5.193/5.303), enquanto PRODES 2019 (01/08/2018–31/07/2019) é mantido na
+  Fase 1 apenas como faixa conservadora de auditoria (refinável por year >= 2020
+  / image_date na Fase 2). O desbloqueio normativo contempla expressamente
+  ASV/SINAFLOR válida, Termo de Compromisso Ambiental (TCA), adesão ao PRA,
+  PRAD ou Laudo de Sensoriamento Remoto conforme o MCR 2-9.
 
 target_layer: prodes_2019
 supporting_layer: openasv_sinaflor
+prodes_calendar:
+  reference_year_window: "01/08/(Y-1) a 31/07/Y"
+  legal_cutoff_date: "2019-07-31"
+  exact_legal_min_year: 2020
+  phase1_conservative_audit_year: 2019
+  phase1_conservative_window: "2018-08-01 a 2019-07-31"
+  phase2_refinement: "year >= 2020 e/ou conferência de image_date"
+  note: >-
+    O ano de referência INPE/PRODES Y cobre 01/08/(Y-1) a 31/07/Y; portanto
+    PRODES year >= 2020 é o corte legal exato pós-31/07/2019 (CMN 5.193/5.303),
+    enquanto PRODES 2019 (01/08/2018–31/07/2019) é mantido na Fase 1 apenas como
+    faixa conservadora de auditoria (refinável por year >= 2020 / image_date na
+    Fase 2).
 
 border_sliver_threshold:
   max_area_ha: 0.5
