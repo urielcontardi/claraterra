@@ -68,23 +68,24 @@ export const BrandMark: React.FC<{ size?: number; dark?: boolean }> = ({
     }}
   >
     <svg
-      width={Math.round(size * 0.6)}
-      height={Math.round(size * 0.6)}
+      width={Math.round(size * 0.64)}
+      height={Math.round(size * 0.64)}
       viewBox="0 0 24 24"
       fill="none"
     >
       <path
-        d="M12 2L3 7v10l9 5 9-5V7l-9-5z"
+        d="M12 2.5L20.5 7.3V16.7L12 21.5L3.5 16.7V7.3L12 2.5Z"
         stroke="currentColor"
-        strokeWidth="2.1"
+        strokeWidth="1.95"
         strokeLinejoin="round"
       />
       <path
-        d="M12 22V12M12 12L3 7M12 12l9-5"
+        d="M6.5 15.2C8.9 11.8 15.1 11.8 17.5 15.2"
         stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinejoin="round"
+        strokeWidth="1.95"
+        strokeLinecap="round"
       />
+      <circle cx="12" cy="8.8" r="2.1" fill="currentColor" />
     </svg>
   </div>
 );

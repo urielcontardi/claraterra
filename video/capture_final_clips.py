@@ -1,11 +1,11 @@
-"""Grava os 4 clipes REAIS C1 v2 em 1920x1080 @ 30fps via Playwright do servidor local
-http://127.0.0.1:8501/?v=20261226b para o Vídeo 2 (Protótipo Técnico ao Vivo).
+"""Grava os 4 clipes REAIS da interface Claraterra em 1920x1080 @ 30fps via Playwright do servidor local
+http://127.0.0.1:8501/?v=claraterra para o Vídeo 2 (Protótipo Técnico ao Vivo).
 
 Clipes gerados em video/assets/captures_final/ e copiados para video/remotion-app/public/captures_final/:
-  1. clip_c1v2_mapa_7camadas.mp4    (~38s) — Mapa 27 UFs -> Satélite z14 -> Jaciara/MT (OpenASV-SINAFLOR asv_federal_publicada) & Altamira/PA (IBAMA + PRODES + CMN 5.267 >300 ha)
-  2. clip_c1v2_dossie_bonus_cli.mp4 (~38s) — Aba Dossiê & Pré-Triagem (1-Clique) -> 4 cards + Modo Bônus Verde DF (5/5) + TRACES NT + CLI Zero-Data-Egress + Dossiê HTML/PDF aberto
-  3. clip_c1v2_dpg_colombia_yaml.mp4 (~32s) — Aba DPG Global (Colômbia) -> Mapa real Amazonas -> Caquetá + Visualizador Rule-as-Code YAML (cmn_5193, cmn_5303, international_eudr_demo) + 9 indicadores UN DPGA
-  4. clip_c1v2_nlp_gargalos_bench.mp4 (~28s) — Busca NLP Offline (Alfenas · 5.571 IBGE + SQL) + Gargalos 27 UFs (6,27M fila) + Velocidade & Guia (Benchmark ao vivo MG + cards)
+  1. clip_claraterra_mapa_7camadas.mp4    (~38s) — Mapa 27 UFs -> Satélite z14 -> Jaciara/MT (OpenASV-SINAFLOR asv_federal_publicada) & Altamira/PA (IBAMA + PRODES + CMN 5.267 >300 ha)
+  2. clip_claraterra_dossie_bonus_cli.mp4 (~38s) — Aba Dossiê & Pré-Triagem (1-Clique) -> 4 cards + Modo Bônus Verde DF (5/5) + TRACES NT + CLI Zero-Data-Egress + Dossiê HTML/PDF aberto
+  3. clip_claraterra_dpg_colombia_yaml.mp4 (~32s) — Aba DPG Global (Colômbia) -> Mapa real Amazonas -> Caquetá + Visualizador Rule-as-Code YAML (cmn_5193, cmn_5303, international_eudr_demo) + 9 indicadores UN DPGA
+  4. clip_claraterra_nlp_gargalos_bench.mp4 (~28s) — Busca NLP Offline (Alfenas · 5.571 IBGE + SQL) + Gargalos 27 UFs (6,27M fila) + Velocidade & Guia (Benchmark ao vivo MG + cards)
 """
 
 from __future__ import annotations
@@ -24,12 +24,12 @@ from playwright.sync_api import Page, sync_playwright
 BASE = Path(__file__).resolve().parent
 CAP_DIR = BASE / "assets" / "captures_final"
 PUB_CAP_DIR = BASE / "remotion-app" / "public" / "captures_final"
-PREVIEW_DIR = BASE / "previews" / "clips_c1v2"
+PREVIEW_DIR = BASE / "previews" / "clips_claraterra"
 CAP_DIR.mkdir(parents=True, exist_ok=True)
 PUB_CAP_DIR.mkdir(parents=True, exist_ok=True)
 PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
-URL = "http://127.0.0.1:8501/?v=20261226b"
+URL = "http://127.0.0.1:8501/?v=claraterra"
 
 CURSOR_SCRIPT = r"""
 (() => {
@@ -569,16 +569,16 @@ def clip_c1v2_nlp_gargalos_bench(page: Page, t_ctx: float) -> float:
 def main() -> None:
     only = set(sys.argv[1:])
     clips = [
-        ("clip_c1v2_mapa_7camadas", clip_c1v2_mapa_7camadas, 38.0, [2.0, 14.5, 20.5, 30.0, 36.0]),
-        ("clip_c1v2_dossie_bonus_cli", clip_c1v2_dossie_bonus_cli, 38.0, [8.5, 18.0, 25.5, 35.0]),
-        ("clip_c1v2_dpg_colombia_yaml", clip_c1v2_dpg_colombia_yaml, 32.0, [2.5, 13.0, 23.5, 30.0]),
-        ("clip_c1v2_nlp_gargalos_bench", clip_c1v2_nlp_gargalos_bench, 28.0, [8.5, 15.0, 22.0, 26.5]),
+        ("clip_claraterra_mapa_7camadas", clip_c1v2_mapa_7camadas, 38.0, [2.0, 14.5, 20.5, 30.0, 36.0]),
+        ("clip_claraterra_dossie_bonus_cli", clip_c1v2_dossie_bonus_cli, 38.0, [8.5, 18.0, 25.5, 35.0]),
+        ("clip_claraterra_dpg_colombia_yaml", clip_c1v2_dpg_colombia_yaml, 32.0, [2.5, 13.0, 23.5, 30.0]),
+        ("clip_claraterra_nlp_gargalos_bench", clip_c1v2_nlp_gargalos_bench, 28.0, [8.5, 15.0, 22.0, 26.5]),
     ]
-    print("Iniciando gravação dos 4 clipes C1 v2 em 1920x1080 @ 30fps...", flush=True)
+    print("Iniciando gravação dos 4 clipes Claraterra em 1920x1080 @ 30fps...", flush=True)
     for name, fn, dur, pts in clips:
         if not only or name in only:
             record_clip(name, fn, target_dur_s=dur, preview_times=pts)
-    print("Todos os clipes C1 v2 gravados com sucesso!", flush=True)
+    print("Todos os clipes Claraterra gravados com sucesso!", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 {
-  "name": "car-zeroload-video",
-  "version": "1.0.0",
+  "name": "claraterra-video",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
-    "render": "remotion render src/index.ts CarZeroLoadPitch out/CAR-ZeroLoad_Pitch_v5_3min.mp4 --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%",
-    "render:gpu": "remotion render src/index.ts CarZeroLoadPitch out/CAR-ZeroLoad_Pitch_v5_3min.mp4 --gl=angle-egl --codec=h264 --crf=21 --pixel-format=yuv420p --concurrency=75%"
+    "render:pitch": "remotion render src/index.ts ClaraterraPitchFinal out/Claraterra_Pitch_Final_3min.mp4 --gl=angle-egl --codec=h264 --crf=20 --pixel-format=yuv420p --concurrency=75%",
+    "render:prototipo": "remotion render src/index.ts ClaraterraPrototipoFinal out/Claraterra_Prototipo_Final_3min.mp4 --gl=angle-egl --codec=h264 --crf=20 --pixel-format=yuv420p --concurrency=75%"
   },
   "dependencies": {
     "react": "^18.3.1",

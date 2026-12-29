@@ -2,8 +2,8 @@
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · Desafio 3 (Ampliando o acesso aos dados do CAR)
 - **Marca única:** **Claraterra** — *Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)* · **Demo ao vivo:** `https://proposal.contardi.dev/` · **GitHub:** `https://github.com/urielcontardi/claraterra`
-- **Arquivo alvo:** `Claraterra_Pitch_Final_3min.mp4` (`1920×1080` · 30 fps · H.264 `+faststart` · AAC estéreo · Narração natural em PT-BR + legendas técnicas sincronizadas · stems sem voz em `video/stems/claraterra_pitch_no_voice.mp4` e `video/stems/claraterra_pitch_bgm.wav` para eventual gravação em voz humana pelo proponente)
-- **Duração alvo:** **`2m25s–2m35s` (`~152s` · ~365 palavras faladas)** — **~28 segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital nº 299/2026
+- **Arquivo renderizado:** `Claraterra_Pitch_Final_3min.mp4` (`1920×1080` · 30 fps · H.264 `+faststart` · AAC estéreo · **`02:42.28` / `162,28 s`** · **`14,59 MiB` / `15.294.324 B`** · SHA-256 `da8bebbb35e9f9d6ca4e34fe634cdd2551107a95e4262e50f991b453108094f2` · stems limpos em `video/stems/claraterra_pitch_no_voice.mp4`, `claraterra_pitch_bgm.wav` e `claraterra_pitch_voice_only.wav`)
+- **Duração verificada:** **`02:42.28` (`162,28 s` · 4.868 frames @ 30 fps)** — **`17,7 s` de folga** abaixo do teto de `3:00` (`180 s`) do Edital nº 299/2026
 - **Complementaridade 100% (ZERO repetição com o Vídeo 2):** Pitch Executivo + Arquitetura + Regulação + Impacto + UN DPGA + Negócio em **6 cenas editoriais/SVG puras**, com **0 segundos de repetição** das capturas de tela ao vivo do Vídeo 2 (`roteiro_video_prototipo.md`), encerrando com ponte direta para a demonstração prática.
 - **Blindagem contra os 3 Juízes:** 100% números verificados (`manifest_v2.json`, `demo_results.json`, `benchmark_results.json`), regulação 2026/2027 atualizada (**CMN 5.193/2024**, **CMN 5.267/2025**, **CMN 5.303/2026**, **EUDR Reg. UE 2025/2650**), vocabulário estritamente neutro *Do No Harm* (zero rótulo acusatório), complementaridade explícita ao **Agro Brasil + Sustentável (MAPA/Serpro)** e licença **`GPL-3.0-or-later`** alinhada à **Cláusula 12 (§§12.1 e 12.5)** e ao **Briefing Oficial** do Edital Enap nº 299/2026.
 
@@ -79,8 +79,8 @@
 
 ---
 
-## Diretrizes de Renderização (`Claraterra` — Etapa B2)
-- **Resolução e codec:** `1920×1080` · 30 fps · H.264 (`yuv420p`, `+faststart`) · AAC estéreo 48 kHz.
-- **Orçamento de fala calibrado:** ~365 palavras → **`~152s` (`2m32s`)**, dentro da janela **`2m25s–2m35s`** e com folga ampla abaixo do teto de `3:00`.
-- **Stems sem voz:** exportar `video/stems/claraterra_pitch_no_voice.mp4` e `video/stems/claraterra_pitch_bgm.wav` para permitir substituição opcional pela voz humana do proponente.
-- **Higiene editorial verificada:** marca única **Claraterra**, 0 menções a normas CMN revogadas, 0 rótulos acusatórios e 0 segundos de repetição de capturas do Vídeo 2.
+## Registro da Renderização Verificada (`Claraterra` — Etapa B2)
+- **Resolução e codec:** `1920×1080` · 30 fps · H.264 (`+faststart`) · AAC estéreo 48 kHz.
+- **Métricas finais:** **`02:42.28` (`162,28 s`)** · **`14,59 MiB` (`15.294.324 B`)** · SHA-256 **`da8bebbb35e9f9d6ca4e34fe634cdd2551107a95e4262e50f991b453108094f2`**.
+- **Stems limpos:** `video/stems/claraterra_pitch_no_voice.mp4` (`12,16 MiB`), `video/stems/claraterra_pitch_bgm.wav` (`27,63 MiB`) e `video/stems/claraterra_pitch_voice_only.wav` (`27,30 MiB`).
+- **Auditoria visual:** 6 keyframes (`P01`–`P06`) inspecionados — marca única **Claraterra**, 0 ocorrências de marca legada, 0 menções a normas CMN revogadas, 0 rótulos acusatórios e 0 segundos de repetição de capturas do Vídeo 2.

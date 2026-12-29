@@ -128,15 +128,15 @@ const SceneP01GanchoD20D21: React.FC = () => {
     },
     {
       eyebrow: "7 CAMADAS FEDERAIS",
-      val: "266,4 MiB",
+      val: "266,41 MiB",
       sub: "27/27 UFs em EPSG:6933 · < 37 ms · OpenASV",
       tone: "default" as const,
       delay: 40,
     },
     {
       eyebrow: "DESAFIO 3 · INOVACAR",
-      val: "CAR-ZeroLoad",
-      sub: "C1 v2 · GPL-3.0-or-later · UN DPGA Colômbia",
+      val: "Claraterra",
+      sub: "GPL-3.0-or-later · UN DPGA Colômbia · Aberto",
       tone: "brand" as const,
       delay: 50,
     },
@@ -177,7 +177,7 @@ const SceneP01GanchoD20D21: React.FC = () => {
           >
             <BrandMark size={24} dark />
             <span style={{ fontFamily: FONTS.display, fontSize: 16, fontWeight: 800, color: COLORS.chalk }}>
-              CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
+              Claraterra <span style={{ color: COLORS.sage }}>· Desafio 3</span>
             </span>
           </div>
         </div>
@@ -732,7 +732,7 @@ const SceneP03SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
       >
         <div>
           <Eyebrow
-            text="SLIDE B · ARQUITETURA C1 V2 · 4 CAMADAS READ-ONLY + ZERO-DATA-EGRESS"
+            text="SLIDE B · ARQUITETURA CLARATERRA · 4 CAMADAS READ-ONLY + ZERO-DATA-EGRESS"
             dotColor={COLORS.brand}
           />
           <h2
@@ -924,7 +924,7 @@ const SceneP03SlideArquitetura: React.FC<{ durationInFrames: number }> = ({ dura
       >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: COLORS.chalk }}>
           <span style={{ width: 8, height: 8, borderRadius: 99, background: "#22C55E" }} />
-          <strong>Moat Zero-Data-Egress (zeroload_local):</strong>
+          <strong>Moat Zero-Data-Egress (claraterra_local):</strong>
         </span>
         <span>--mte-csv local + HTTP 206 Range GETs</span>
         <span style={{ color: COLORS.darkLineStrong }}>·</span>
@@ -1012,7 +1012,7 @@ const SceneP04SeteCamadasBonus: React.FC<{ durationInFrames: number }> = ({ dura
             whiteSpace: "nowrap",
           }}
         >
-          EPSG:6933 · 266,4 MiB ZSTD · Manifesto SHA-256
+          EPSG:6933 · 266,41 MiB ZSTD · Manifesto SHA-256
         </div>
       </div>
 
@@ -1264,7 +1264,7 @@ const SceneP05DpgGlobalColombia: React.FC = () => {
   const stats = [
     { lbl: "PARCELAS UAF (ANT)", val: "9.260", sub: "24,08M ha · 25 departamentos" },
     { lbl: "ÁREAS CRUZADAS", val: "1.941 + 989", sub: "RUNAP (PNN) + Resguardos (ANT)" },
-    { lbl: "CRUZAMENTO NACIONAL", val: "4,15 s", sub: "52,5 MiB (CC BY-SA 4.0) · 75,7 ms/parcela" },
+    { lbl: "CRUZAMENTO NACIONAL", val: "4,15 s", sub: "52,54 MiB (CC BY-SA 4.0) · 75,7 ms/parcela" },
     { lbl: "SLIVERS SALVOS", val: "518", sub: "6.551 elegíveis · proteção de borda" },
   ];
 
@@ -1520,7 +1520,7 @@ const SceneP06NegocioTcoCta: React.FC = () => {
     {
       eyebrow: "LICENÇA & TCO PILOTO GOVERNO",
       title: "GPL-3.0 · R$ 49,5 mil",
-      desc: "GPL-3.0-or-later sem contradição com a Cláusula 13.2. Zero GPU, zero LLM pago, compatível com dsp-* e Cessão de Uso (§12.5).",
+      desc: "GPL-3.0-or-later aderente à Cláusula 12 (§§12.1 e 12.5) e ao Briefing Oficial. Zero GPU, zero LLM pago, compatível com dsp-*.",
       delay: 10,
     },
     {
@@ -1593,7 +1593,7 @@ const SceneP06NegocioTcoCta: React.FC = () => {
               lineHeight: 1.04,
             }}
           >
-            CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
+            Claraterra <span style={{ color: COLORS.sage }}>· InovaCAR</span>
           </h1>
         </div>
       </div>
@@ -1735,7 +1735,11 @@ const SceneP06NegocioTcoCta: React.FC = () => {
             https://proposal.contardi.dev/
           </span>
           <span style={{ color: COLORS.lineStrong }}>|</span>
-          <span>No vídeo do Protótipo, veja tudo isso rodando ao vivo na tela →</span>
+          <span style={{ fontFamily: FONTS.mono, fontSize: 17, color: COLORS.inkMid }}>
+            github.com/urielcontardi/claraterra
+          </span>
+          <span style={{ color: COLORS.lineStrong }}>|</span>
+          <span>Vídeo 2: Protótipo ao vivo →</span>
         </div>
       </div>
     </AbsoluteFill>
@@ -1746,7 +1750,7 @@ export interface VideoProps {
   voiceEnabled?: boolean;
 }
 
-export const CarZeroLoadPitchFinal: React.FC<VideoProps> = ({ voiceEnabled = true }) => {
+export const ClaraterraPitchFinal: React.FC<VideoProps> = ({ voiceEnabled = true }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const curSec = frame / fps;
@@ -1809,7 +1813,7 @@ export const CarZeroLoadPitchFinal: React.FC<VideoProps> = ({ voiceEnabled = tru
         return <SceneP01GanchoD20D21 />;
       case "P02_slide_hoje":
         return <SceneP02SlideHoje durationInFrames={durationInFrames} />;
-      case "P03_slide_arquitetura_zeroload":
+      case "P03_slide_arquitetura_claraterra":
         return <SceneP03SlideArquitetura durationInFrames={durationInFrames} />;
       case "P04_sete_camadas_e_bonus":
         return <SceneP04SeteCamadasBonus durationInFrames={durationInFrames} />;
@@ -1872,7 +1876,7 @@ export const CarZeroLoadPitchFinal: React.FC<VideoProps> = ({ voiceEnabled = tru
               color: isDark ? COLORS.chalk : COLORS.ink,
             }}
           >
-            CAR-ZeroLoad C1 v2
+            Claraterra
           </span>
           <span style={{ color: isDark ? "rgba(134,168,150,0.45)" : COLORS.lineStrong, fontSize: 14 }}>
             /

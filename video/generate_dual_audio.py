@@ -33,7 +33,7 @@ VOICE = "pt-BR-AntonioNeural"
 FPS = 30
 
 # ==============================================================================
-# ROTEIRO 1: PITCH EXECUTIVO DESDUPLICADO (CAR-ZeroLoad C1 v2) — 6 CENAS (~150s)
+# ROTEIRO 1: PITCH EXECUTIVO DESDUPLICADO (Claraterra) — 6 CENAS (~150s)
 # 100% editorial/vetorial SVG — ZERO repetição com o Vídeo 2 (Protótipo ao Vivo).
 # Números 100% verificados em manifest_v2.json, demo_results.json e benchmark_results.json.
 # ==============================================================================
@@ -47,11 +47,11 @@ PITCH_SCENES: list[dict[str, Any]] = [
             "Vinte dias após o Demodêi de junho de dois mil e vinte e sete entra em vigor a E-U-D-R para pequenos exportadores. "
             "No dia seguinte, primeiro de julho, dispara a trava PRODES da C-M-N cinco mil trezentos e três — "
             "sobre oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados, com seis vírgula vinte e sete milhões na fila. "
-            "Para o Desafio Três, criamos o CAR Zero Load C-Um v-dois."
+            "Para o Desafio Três, criamos o Claraterra."
         ),
         "caption_text": (
             "Demoday 10/06/2027 → D-20 EUDR PME (30/06/2027 · Reg. UE 2025/2650) + D-21 CMN 5.303/2026 (> 4–15 MF · 01/07/2027). "
-            "8.453.552 imóveis no CAR (27 UFs · 6,27M na fila). Apresentamos o CAR-ZeroLoad C1 v2."
+            "8.453.552 imóveis no CAR (27 UFs · 6,27M na fila). Apresentamos o Claraterra."
         ),
     },
     {
@@ -70,12 +70,12 @@ PITCH_SCENES: list[dict[str, Any]] = [
         ),
     },
     {
-        "id": "P03_slide_arquitetura_zeroload",
+        "id": "P03_slide_arquitetura_claraterra",
         "chapter": "03 · Arquitetura 4 Camadas + Zero-Data-Egress",
         "title": "Read-Only no SeaweedFS S3 · HTTP 206 (3,31%) · 0 Bytes Carteira",
         "pad_after_s": 0.40,
         "spoken_text": (
-            "O CAR Zero Load acopla em quatro camadas, somente leitura, sobre o armazenamento ésse três oficial. "
+            "O Claraterra acopla em quatro camadas, somente leitura, sobre o armazenamento ésse três oficial. "
             "Vinte e sete partições Geo Parquê um ponto um em três vírgula quatro gigabytes, validadas no Pi Quê Gis e Gê Dal, "
             "lendo só três vírgula trinta e um por cento via HTTP duzentos e seis — Serra do Navio caiu de seis vírgula setenta e seis megabytes para treze vírgula dois kilobytes — "
             "e respondendo quarenta consultas em trinta e seis vírgula cinquenta e oito milissegundos no Dâck Dê Bê. "
@@ -84,13 +84,13 @@ PITCH_SCENES: list[dict[str, Any]] = [
         "caption_text": (
             "Slide B — 4 Camadas + Zero-Data-Egress (read-only no SeaweedFS S3): GeoParquet 1.1 (3,40 GiB · PyQGIS/GDAL) · "
             "HTTP 206 Range (3,31% lido · AP 6,76 MB → 13,2 KB) · DuckDB Pool (36,58 ms / 40 cons.) · "
-            "CLI zeroload_local: 0 bytes de carteira e 0 CPFs na rede."
+            "CLI claraterra_local: 0 bytes de carteira e 0 CPFs na rede."
         ),
     },
     {
         "id": "P04_sete_camadas_e_bonus",
         "chapter": "04 · 27 UFs × 7 Camadas + Bônus Verde",
-        "title": "Sidecar EPSG:6933 (266,4 MiB · < 37 ms) + OpenASV-SINAFLOR Neutra",
+        "title": "Sidecar EPSG:6933 (266,41 MiB · < 37 ms) + OpenASV-SINAFLOR Neutra",
         "pad_after_s": 0.40,
         "spoken_text": (
             "Pré-cruzamos todos os oito vírgula quarenta e cinco milhões de imóveis nos vinte e sete estados contra sete camadas federais "
@@ -100,7 +100,7 @@ PITCH_SCENES: list[dict[str, Any]] = [
             "O motor YAML filtra ruídos de borda e alimenta o Agro Brasil Mais Sustentável do Serpro como triagem nível um."
         ),
         "caption_text": (
-            "Slide C — 27/27 UFs × 7/7 Camadas Federais (EPSG:6933 · 266,4 MiB · < 37 ms): OpenASV-SINAFLOR neutra Do No Harm "
+            "Slide C — 27/27 UFs × 7/7 Camadas Federais (EPSG:6933 · 266,41 MiB · < 37 ms): OpenASV-SINAFLOR neutra Do No Harm "
             "(127,5 mil com asv_federal_publicada) + Sliver (< 0,5 ha e < 1%) + Modo Bônus Verde ≤ 4 MF (Triagem Nível 1 → Serpro AB+S)."
         ),
     },
@@ -110,14 +110,14 @@ PITCH_SCENES: list[dict[str, Any]] = [
         "title": "9.260 UAFs × 1.941 RUNAP × 989 Resguardos · 0 Linhas Alteradas",
         "pad_after_s": 0.40,
         "spoken_text": (
-            "E provamos o CAR Zero Load como Bem Público Digital global nos nove indicadores da Dê Pê Gê A. "
-            "Sem alterar uma única linha de código, carregamos cinquenta e dois vírgula cinco megabytes da Colômbia: "
+            "E provamos o Claraterra como Bem Público Digital global nos nove indicadores da Dê Pê Gê A. "
+            "Sem alterar uma única linha de código, carregamos cinquenta e dois vírgula cinquenta e quatro megabytes da Colômbia: "
             "nove mil duzentas e sessenta parcelas cruzadas contra mil novecentos e quarenta e um parques RUNAP e novecentos e oitenta e nove resguardos "
             "em quatro vírgula quinze segundos — setenta e cinco vírgula sete milissegundos por parcela, salvando quinhentas e dezoito propriedades de erros de borda."
         ),
         "caption_text": (
             "Slide D — Prova Real UN DPGA (Colômbia · 9 indicadores · 0 linhas alteradas): 9.260 UAFs ANT × 1.941 RUNAP × 989 Resguardos "
-            "(52,5 MiB · CC BY-SA 4.0) em 4,15 s (75,7 ms/parcela) · 518 slivers salvos."
+            "(52,54 MiB · CC BY-SA 4.0) em 4,15 s (75,7 ms/parcela) · 518 slivers salvos."
         ),
     },
     {
@@ -126,36 +126,36 @@ PITCH_SCENES: list[dict[str, Any]] = [
         "title": "GPL-3.0-or-later · R$ 49,5 mil · 57 Testes · proposal.contardi.dev",
         "pad_after_s": 0.50,
         "spoken_text": (
-            "Código aberto Gê Pê Éle três, sem contradição com a Cláusula treze ponto dois, com cinquenta e sete testes automatizados "
+            "Código aberto Gê Pê Éle três, aderente à Cláusula doze e ao modelo Dê Pê Gê, com cinquenta e sete testes automatizados "
             "e TCO piloto de quarenta e nove mil e quinhentos reais. "
             "No modelo Red Hat, o núcleo é gratuito; monetizamos Dossiê PIX de cento e quarenta e nove a cento e noventa e nove reais "
             "e serviço gerenciado para cooperativas — equilíbrio em catorze clientes e margem de cinquenta e cinco a sessenta e cinco por cento. "
-            "Teste em proposal ponto contardi ponto dev — e no vídeo do Protótipo, veja tudo isso rodando ao vivo na tela."
+            "Teste em proposal ponto contardi ponto dev — e no vídeo do Protótipo, veja o Claraterra rodando ao vivo na tela."
         ),
         "caption_text": (
-            "GPL-3.0-or-later · 57 testes (55 nativos + 2 opt-in) · TCO piloto R$ 49,5 mil · Modelo Red Hat: Dossiê PIX (R$ 149–199) + "
+            "GPL-3.0-or-later (Cláusula 12 & DPG) · 57 testes · TCO piloto R$ 49,5 mil · Modelo Red Hat: Dossiê PIX (R$ 149–199) + "
             "Managed Service Cooperativas (R$ 1,5k–6k/mês · breakeven 14 clientes · margem op. 55–65%). "
-            "https://proposal.contardi.dev/ — No vídeo do Protótipo, veja tudo isso rodando ao vivo na tela."
+            "https://proposal.contardi.dev/ · github.com/urielcontardi/claraterra"
         ),
     },
 ]
 
 # ==============================================================================
-# ROTEIRO 2: PROTÓTIPO TÉCNICO AO VIVO (CAR-ZeroLoad C1 v2) — 6 CENAS (~158s, ~93% tela real)
+# ROTEIRO 2: PROTÓTIPO TÉCNICO AO VIVO (Claraterra) — 6 CENAS (~156s, ~93% tela real)
 # ZERO repetição com o Vídeo 1 (Pitch Executivo SVG).
 # ==============================================================================
 PROTOTIPO_SCENES: list[dict[str, Any]] = [
     {
         "id": "D01_abertura",
         "chapter": "01 · Demonstração ao Vivo",
-        "title": "CAR-ZeroLoad C1 v2 · Protótipo Técnico em Produção",
+        "title": "Claraterra · Protótipo Técnico em Produção",
         "min_duration_s": 5.0,
         "pad_after_s": 0.25,
         "spoken_text": (
-            "Esta é a demonstração ao vivo do CAR Zero Load C-Um v-dois nos vinte e sete estados."
+            "Esta é a demonstração ao vivo do Claraterra nos vinte e sete estados."
         ),
         "caption_text": (
-            "CAR-ZeroLoad C1 v2 · Demonstração técnica ao vivo · 27 UFs (https://proposal.contardi.dev/)."
+            "Claraterra · Demonstração técnica ao vivo · 27 UFs (https://proposal.contardi.dev/)."
         ),
     },
     {
@@ -190,7 +190,7 @@ PROTOTIPO_SCENES: list[dict[str, Any]] = [
         "caption_text": (
             "Aba Dossiê & Pré-Triagem (1-Clique · SHA-256 · 0 CPF): 4 casos reais com Modo Bônus Verde "
             "(Brasília/DF · 14,39 ha · 2,88 MF · 5/5 Verdes → Serpro AB+S), export GeoJSON TRACES NT, "
-            "CLI Zero-Data-Egress (0 bytes carteira / 0 CPFs) e Dossiê HTML/PDF auditável."
+            "CLI claraterra_local Zero-Data-Egress (0 bytes carteira / 0 CPFs) e Dossiê HTML/PDF auditável."
         ),
     },
     {
@@ -227,14 +227,14 @@ PROTOTIPO_SCENES: list[dict[str, Any]] = [
     {
         "id": "D06_encerramento",
         "chapter": "06 · Código Aberto GPL-3.0-or-later",
-        "title": "CAR-ZeroLoad C1 v2 · Ao Vivo em proposal.contardi.dev",
+        "title": "Claraterra · Ao Vivo em proposal.contardi.dev",
         "min_duration_s": 5.0,
         "pad_after_s": 0.35,
         "spoken_text": (
-            "CAR Zero Load C-Um v-dois: código aberto Gê Pê Éle três, ao vivo em proposal ponto contardi ponto dev."
+            "Claraterra: código aberto Gê Pê Éle três, ao vivo em proposal ponto contardi ponto dev."
         ),
         "caption_text": (
-            "CAR-ZeroLoad C1 v2 · GPL-3.0-or-later · UN DPGA · https://proposal.contardi.dev/ · InovaCAR · Desafio 3."
+            "Claraterra · GPL-3.0-or-later · UN DPGA · https://proposal.contardi.dev/ · github.com/urielcontardi/claraterra"
         ),
     },
 ]
@@ -435,8 +435,19 @@ async def build_track(
     print(f"\n=== Gerando trilha: {track_name} (rate={rate}) ===", flush=True)
     for s in scenes:
         out_mp3 = out_dir / f"{s['id']}.mp3"
-        comm = edge_tts.Communicate(s["spoken_text"], voice=VOICE, rate=rate)
-        await comm.save(str(out_mp3))
+        last_err: Exception | None = None
+        for attempt in range(1, 5):
+            try:
+                comm = edge_tts.Communicate(s["spoken_text"], voice=VOICE, rate=rate)
+                await comm.save(str(out_mp3))
+                last_err = None
+                break
+            except Exception as exc:
+                last_err = exc
+                print(f"  [retry {attempt}/4] {s['id']} falhou ({type(exc).__name__}), aguardando {attempt * 2}s...", flush=True)
+                await asyncio.sleep(attempt * 2)
+        if last_err is not None:
+            raise last_err
         shutil.copy2(out_mp3, pub_audio_dir / out_mp3.name)
         speech_dur = _get_duration_sec(out_mp3)
         pad_after = float(s.get("pad_after_s", 0.45))
@@ -473,7 +484,7 @@ async def build_track(
     bgm_path = out_dir / "bgm.wav"
     generate_ambient_bgm(total_s, bgm_path, seed_shift=seed_shift)
     shutil.copy2(bgm_path, pub_audio_dir / "bgm.wav")
-    shutil.copy2(bgm_path, STEMS_DIR / f"{track_name}_bgm.wav")
+    shutil.copy2(bgm_path, STEMS_DIR / f"claraterra_{track_name}_bgm.wav")
 
     timeline = {
         "track": track_name,
@@ -493,6 +504,7 @@ async def build_track(
     )
 
     build_full_wavs(out_dir, timeline, bgm_path)
+    shutil.copy2(out_dir / "narration_full.wav", STEMS_DIR / f"claraterra_{track_name}_voice_only.wav")
     return timeline
 
 
@@ -500,7 +512,7 @@ import argparse
 
 
 async def main() -> None:
-    parser = argparse.ArgumentParser(description="Gera áudios e timelines dos vídeos CAR-ZeroLoad")
+    parser = argparse.ArgumentParser(description="Gera áudios e timelines dos vídeos Claraterra")
     parser.add_argument(
         "--only",
         choices=["pitch", "prototipo", "both"],

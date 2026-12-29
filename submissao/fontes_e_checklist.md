@@ -60,12 +60,12 @@
 
 ## 4. Status dos Vídeos e Stems (Identidade `Claraterra`)
 
-| Entregável de Vídeo | Roteiro | Duração / Tamanho Alvo | URL Pública Alvo (`?v=claraterra`) |
+| Entregável de Vídeo | Roteiro | Duração / Tamanho / SHA-256 Verificados | URL Pública (`HTTP 200`) |
 |---|---|---|---|
-| **Vídeo 1 — Pitch Executivo (`Claraterra_Pitch_Final_3min.mp4`)** | [`roteiro_video_pitch.md`](roteiro_video_pitch.md) | `~2m32s` (`< 172 s`, `< 48 MB`) · 6 cenas SVG/editoriais (0% repetição) | [Link público `?v=claraterra`](https://proposal.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) *(re-render na Etapa B2)* |
-| **Vídeo 2 — Protótipo ao Vivo (`Claraterra_Prototipo_Final_3min.mp4`)** | [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md) | `~2m42s` (`< 172 s`, `< 48 MB`) · ~91–93% tela cheia 1080p ao vivo | [Link público `?v=claraterra`](https://proposal.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra) *(re-render na Etapa B2)* |
+| **Vídeo 1 — Pitch Executivo (`Claraterra_Pitch_Final_3min.mp4`)** | [`roteiro_video_pitch.md`](roteiro_video_pitch.md) | **`02:42.28`** (`14,59 MiB` · 6 cenas SVG/editoriais · 0% repetição) · SHA-256 `da8bebbb...08094f2` | [Link público `?v=claraterra`](https://proposal.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) |
+| **Vídeo 2 — Protótipo ao Vivo (`Claraterra_Prototipo_Final_3min.mp4`)** | [`roteiro_video_prototipo.md`](roteiro_video_prototipo.md) | **`02:19.95`** (`33,25 MiB` · ~91,3% tela cheia 1080p ao vivo) · SHA-256 `8c29fadd...f3bc69d` | [Link público `?v=claraterra`](https://proposal.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra) |
 
-- **Stems sem voz:** exportados em `video/stems/` (`claraterra_pitch_no_voice.mp4`, `claraterra_prototipo_no_voice.mp4`, `claraterra_pitch_bgm.wav`, `claraterra_prototipo_bgm.wav`) para permitir eventual gravação da narração em voz humana do proponente antes do upload final.
+- **Stems limpos:** exportados em `video/stems/` (`claraterra_pitch_no_voice.mp4`, `claraterra_pitch_bgm.wav`, `claraterra_pitch_voice_only.wav`, `claraterra_prototipo_no_voice.mp4`, `claraterra_prototipo_bgm.wav`, `claraterra_prototipo_voice_only.wav`) para permitir eventual gravação da narração em voz humana do proponente antes do upload final.
 
 ---
 
@@ -75,6 +75,6 @@
 - [x] **Motor `Rule-as-Code` + Prova Forense *Zero-Data-Egress* + TRACES NT + Prova UN DPGA Colômbia + Integração Claraterra:** **57 testes automatizados** (`55` nativos passando em `uv run pytest -q` + `2` opt-in SeaweedFS 4.58 / PyQGIS 4.4.1).
 - [x] **Higiene Regulatória & *Do No Harm* em `submissao/`:** **0** menções a normas CMN revogadas; **0** rótulos acusatórios na Camada 7 `OpenASV-SINAFLOR`; aviso obrigatório Lista Suja MTE + flag `--mte-csv`; Modo Bônus Verde explicitamente delimitado como **Triagem Nível 1 → Agro Brasil + Sustentável (Serpro)** (não substitui APP/RL 5 m).
 - [x] **Licença & Negócio Sem Contradição (Cláusula 12 §§12.1 e 12.5 + Briefing Oficial):** núcleo 100% `GPL-3.0-or-later` + modelo Red Hat (PIX `R$ 149–199` + Managed Service `R$ 1,5k–6k/mês`, breakeven 14 cooperativas, margem operacional 55–65%) + TCO piloto governo `R$ 49.500` Ano 1.
-- [ ] **Re-renderização dos 2 Vídeos MP4 `Claraterra` + Stems + Publicação GitHub (Etapa B2):** gerar `Claraterra_Pitch_Final_3min.mp4` e `Claraterra_Prototipo_Final_3min.mp4` + stems `video/stems/claraterra_*` e publicar `https://github.com/urielcontardi/claraterra`.
+- [x] **Re-renderização dos 2 Vídeos MP4 `Claraterra` + Stems + Publicação GitHub (Etapa B2):** `Claraterra_Pitch_Final_3min.mp4` (`02:42.28`, `14,59 MiB`) e `Claraterra_Prototipo_Final_3min.mp4` (`02:19.95`, `33,25 MiB`) renderizados + 6 stems `video/stems/claraterra_*` + 14 keyframes auditados + repositório público `https://github.com/urielcontardi/claraterra`.
 - [ ] **Dados do proponente:** preencher todos os campos `[PREENCHER PELO PROPONENTE: ...]` diretamente no formulário oficial da Enap (elegibilidade §4, equipe e disponibilidade ≥ 60% na Fase 2).
 - [ ] **Revisão humana final & protocolo oficial:** assistir aos dois MP4 finais na íntegra (ou substituir pela voz humana usando `video/stems/`), subir ambos no formulário autenticado da Enap até **`20/01/2027`** (48 h antes do prazo oficial de **`22/01/2027`**) e arquivar o recibo.

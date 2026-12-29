@@ -2,9 +2,9 @@
 
 - **Evento:** InovaCAR · Ciclo 1 · Fase 1 · Desafio 3 (Ampliando o acesso aos dados do CAR)
 - **Marca única:** **Claraterra** — *Acesso sub-segundo ao CAR e triagem socioambiental aberta para crédito verde (CMN) e exportação (EUDR)* · **Demo ao vivo:** `https://proposal.contardi.dev/` · **GitHub:** `https://github.com/urielcontardi/claraterra`
-- **Arquivo alvo:** `Claraterra_Prototipo_Final_3min.mp4` (`1920×1080` · 30 fps · H.264 `yuv420p`, `+faststart` · AAC estéreo · Narração natural em PT-BR + legendas técnicas sincronizadas · stems sem voz em `video/stems/claraterra_prototipo_no_voice.mp4` e `video/stems/claraterra_prototipo_bgm.wav` para eventual gravação em voz humana pelo proponente)
-- **Duração alvo:** **`2m35s–2m45s` (`~162s` · ~385 palavras faladas)** — **~18 segundos de folga** abaixo do teto de `3:00` (`180s`) do Edital nº 299/2026
-- **Princípio de direção:** **~93% de tela cheia ao vivo do sistema real funcionando de ponta a ponta** (`151s` de captura real de interface + CLI + apenas `11s` de cartelas curtas de abertura/encerramento). Cursor suave visível, cliques com ripple nítido e 100% aderente aos dados reais verificados.
+- **Arquivo renderizado:** `Claraterra_Prototipo_Final_3min.mp4` (`1920×1080` · 30 fps · H.264 `yuv420p`, `+faststart` · AAC estéreo · **`02:19.95` / `139,95 s`** · **`33,25 MiB` / `34.862.243 B`** · SHA-256 `8c29fadd7183072d34007755f47c472979e35e7788e2101526c92d276f3bc69d` · stems limpos em `video/stems/claraterra_prototipo_no_voice.mp4`, `claraterra_prototipo_bgm.wav` e `claraterra_prototipo_voice_only.wav`)
+- **Duração verificada:** **`02:19.95` (`139,95 s` · 4.198 frames @ 30 fps)** — **`40,0 s` de folga** abaixo do teto de `3:00` (`180 s`) do Edital nº 299/2026
+- **Princípio de direção:** **~91,3% de tela cheia ao vivo do sistema real funcionando de ponta a ponta** (`127,82 s` de captura real em 4 clipes 1080p Playwright + `11,42 s` de cartelas curtas de abertura/encerramento). Cursor suave visível, cliques com ripple nítido e 100% aderente aos dados reais verificados.
 - **Zero repetição com o Pitch:** enquanto o Vídeo 1 apresenta tese, arquitetura SVG e modelo de negócio, este vídeo mostra **exclusivamente o software Claraterra rodando ao vivo** — mapa nacional, 7 camadas federais, `OpenASV-SINAFLOR`, Dossiê 1-Clique, TRACES NT, Modo Bônus Verde, CLI *Zero-Data-Egress*, Aba **DPG Global (Colômbia)**, `Rule-as-Code` YAML, Gargalos e Benchmark.
 
 ---
@@ -110,6 +110,6 @@
      .venv/bin/uvicorn sicar_datahub.api.main:app --host 127.0.0.1 --port 8501
    ```
 2. **Qualidade visual:** Playwright em `1920×1080`, `device_scale_factor=1`, 30 fps, cursor suave com ripple verde visível, pausa curta antes dos cliques e terminal de alto contraste para a demonstração do CLI `claraterra_local`.
-3. **Orçamento de fala calibrado:** ~385 palavras → **`~162s` (`2m42s`)**, dentro da faixa **`2m35s–2m45s`**, com **93,2% de tela cheia ao vivo** e ~18s de folga abaixo do teto de `3:00`.
-4. **Stems sem voz:** exportar `video/stems/claraterra_prototipo_no_voice.mp4` e `video/stems/claraterra_prototipo_bgm.wav` para substituição opcional pela voz humana do proponente.
-5. **Higiene editorial e visual:** marca única **Claraterra**, zero menção a normas CMN revogadas, zero rótulo acusatório em `OpenASV-SINAFLOR`, aviso explícito de que o Modo Bônus Verde não substitui APP/RL 5 m e zero alegação de certificação formal OGC TEAM Engine ainda.
+3. **Métricas finais verificadas:** **`02:19.95` (`139,95 s`)** · **`33,25 MiB` (`34.862.243 B`)** · SHA-256 **`8c29fadd7183072d34007755f47c472979e35e7788e2101526c92d276f3bc69d`**, com **~91,3% de tela cheia ao vivo** e `40,0 s` de folga abaixo do teto de `3:00`.
+4. **Stems limpos:** `video/stems/claraterra_prototipo_no_voice.mp4` (`33,25 MiB`), `video/stems/claraterra_prototipo_bgm.wav` (`23,88 MiB`) e `video/stems/claraterra_prototipo_voice_only.wav` (`23,54 MiB`).
+5. **Auditoria visual e editorial:** 8 keyframes (`D01`–`D06`) inspecionados — marca única **Claraterra**, 0 ocorrências de marca legada, zero menção a normas CMN revogadas, zero rótulo acusatório em `OpenASV-SINAFLOR`, aviso explícito de que o Modo Bônus Verde não substitui APP/RL 5 m e zero alegação de certificação formal OGC TEAM Engine ainda.

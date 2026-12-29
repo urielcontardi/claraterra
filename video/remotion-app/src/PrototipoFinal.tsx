@@ -86,7 +86,7 @@ const OpeningCard: React.FC = () => {
               lineHeight: 1.02,
             }}
           >
-            CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
+            Claraterra
           </h1>
         </div>
 
@@ -126,9 +126,9 @@ const OpeningCard: React.FC = () => {
       >
         <span style={{ color: COLORS.sage }}>https://proposal.contardi.dev/</span>
         <span style={{ color: COLORS.darkLineStrong }}>·</span>
-        <span>GPL-3.0-or-later</span>
+        <span>github.com/urielcontardi/claraterra</span>
         <span style={{ color: COLORS.darkLineStrong }}>·</span>
-        <span>Tela Real 1080p</span>
+        <span>GPL-3.0-or-later</span>
       </div>
     </AbsoluteFill>
   );
@@ -192,7 +192,7 @@ const ClosingCard: React.FC = () => {
               lineHeight: 1.02,
             }}
           >
-            CAR-ZeroLoad <span style={{ color: COLORS.sage }}>C1 v2</span>
+            Claraterra
           </h1>
         </div>
 
@@ -227,10 +227,12 @@ const ClosingCard: React.FC = () => {
           transform: `translateY(${interpolate(s1, [0, 1], [12, 0])}px)`,
         }}
       >
-        <span>Teste ao vivo</span>
-        <span style={{ color: COLORS.lineStrong }}>|</span>
         <span style={{ fontFamily: FONTS.mono, color: COLORS.brand }}>
           https://proposal.contardi.dev/
+        </span>
+        <span style={{ color: COLORS.lineStrong }}>|</span>
+        <span style={{ fontFamily: FONTS.mono, color: COLORS.inkMid, fontSize: 18, fontWeight: 600 }}>
+          github.com/urielcontardi/claraterra
         </span>
         <span style={{ color: COLORS.lineStrong }}>|</span>
         <span style={{ color: COLORS.inkMuted, fontSize: 18, fontWeight: 600 }}>
@@ -261,7 +263,7 @@ const FullScreenClip: React.FC<{
   </AbsoluteFill>
 );
 
-export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled = true }) => {
+export const ClaraterraPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled = true }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const curSec = frame / fps;
@@ -327,7 +329,7 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
       case "D02_mapa_inspetor_7camadas":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_c1v2_mapa_7camadas.mp4"
+            videoSrc="captures_final/clip_claraterra_mapa_7camadas.mp4"
             startFrom={0}
             playbackRate={37.6 / durSec}
           />
@@ -335,7 +337,7 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
       case "D03_dossie_bonus_traces_cli":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_c1v2_dossie_bonus_cli.mp4"
+            videoSrc="captures_final/clip_claraterra_dossie_bonus_cli.mp4"
             startFrom={0}
             playbackRate={37.6 / durSec}
           />
@@ -343,7 +345,7 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
       case "D04_dpg_colombia_yaml":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_c1v2_dpg_colombia_yaml.mp4"
+            videoSrc="captures_final/clip_claraterra_dpg_colombia_yaml.mp4"
             startFrom={0}
             playbackRate={31.6 / durSec}
           />
@@ -351,7 +353,7 @@ export const CarZeroLoadPrototipoFinal: React.FC<VideoProps> = ({ voiceEnabled =
       case "D05_nlp_gargalos_benchmark":
         return (
           <FullScreenClip
-            videoSrc="captures_final/clip_c1v2_nlp_gargalos_bench.mp4"
+            videoSrc="captures_final/clip_claraterra_nlp_gargalos_bench.mp4"
             startFrom={0}
             playbackRate={27.6 / durSec}
           />

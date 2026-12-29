@@ -136,6 +136,7 @@ docker compose --profile dsp-s3 up --build
 - [TCO Governo, Modelo Red Hat e Unit Economics B2B](submissao/tco.md)
 - [Arquitetura Complementar ao `dsp-*` e `Agro Brasil + Sustentável`](submissao/auditoria_dsp_vs_zeroload.md)
 - [Fontes Oficiais e Checklist de Submissão](submissao/fontes_e_checklist.md)
+- **Vídeos Finais (`1920×1080` · 30 fps · H.264/AAC):** [Pitch Executivo (`02:42.28` · `14,59 MiB`)](https://proposal.contardi.dev/static/Claraterra_Pitch_Final_3min.mp4?v=claraterra) · [Protótipo ao Vivo (`02:19.95` · `33,25 MiB`)](https://proposal.contardi.dev/static/Claraterra_Prototipo_Final_3min.mp4?v=claraterra)
 - [Prova Internacional UN DPGA — Colômbia](docs/dpg_international_proof.md)
 - [Guia de Runtime & SeaweedFS S3](docs/backend-runtime.md) · [Benchmarks Locais](docs/benchmarks.md) · [Regras YAML](rules/README.md)
 
