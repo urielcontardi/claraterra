@@ -12,7 +12,10 @@ import pytest
 
 from sicar_datahub.api.main import app
 from sicar_datahub.config import DATA_DIR, WEB_DIR
-from sicar_datahub.engine.assessment import build_federal_sources_catalog
+from sicar_datahub.engine.assessment import (
+    build_federal_sources_catalog,
+    build_property_audit_links,
+)
 from sicar_datahub.engine.dossier import (
     build_dossier,
     format_dossier_overlap_area,
@@ -217,3 +220,108 @@ assert.equal(fmtPct(4.2), "4,2%");
         check=False,
     )
     assert res.returncode == 0, f"Node assertion failed:\nSTDOUT: {res.stdout}\nSTDERR: {res.stderr}"
+
+
+def test_build_property_audit_links_all_eight_urls_and_encoding() -> None:
+    cod = "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE"
+    # Polígono grande (> 0.02° -> margem 12% supera o mínimo de 0.002°)
+    bbox_large = [-47.800000, -3.400000, -47.700000, -3.300000]
+    links = build_property_audit_links(cod, "PA", bbox_large)
+
+    expected_keys = {
+        "ibama_embargo",
+        "openasv_sinaflor",
+        "funai_ti",
+        "incra_quilombola",
+        "sfb_cnfp_b",
+        "icmbio_uc",
+        "inpe_prodes",
+        "sicar_official",
+    }
+    assert set(links.keys()) == expected_keys
+
+    exact_geom = "-47.800000,-3.400000,-47.700000,-3.300000"
+    # Margem +12% sobre 0.1° = 0.012°
+    padded_large = "-47.812000,-3.412000,-47.688000,-3.288000"
+
+    pamgia_keys = ("ibama_embargo", "openasv_sinaflor", "funai_ti", "incra_quilombola", "sfb_cnfp_b")
+    for k in pamgia_keys:
+        entry = links[k]
+        assert entry["mode"] == "official_records_html"
+        assert entry["action_label"]
+        assert entry["catalog_url"].startswith("https://")
+        assert f"geometry={exact_geom}" in entry["url"]
+        assert "geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects" in entry["url"]
+        assert "outFields=*&returnGeometry=false&f=html" in entry["url"]
+
+    assert (
+        "where=status_autorizacao+IN+(%27Autoriza%C3%A7%C3%A3o+Emitida%27,%27Autoriza%C3%A7%C3%A3o+Retificada%27)"
+        in links["openasv_sinaflor"]["url"]
+    )
+    assert "where=tipo%3D%27TIPO+B%27" in links["sfb_cnfp_b"]["url"]
+
+    wms_keys = ("icmbio_uc", "inpe_prodes", "sicar_official")
+    for k in wms_keys:
+        entry = links[k]
+        assert entry["mode"] == "official_map_wms"
+        assert entry["action_label"]
+        assert entry["catalog_url"].startswith("https://")
+        assert f"bbox={padded_large}" in entry["url"]
+        assert "width=768&height=512&srs=EPSG:4326&format=application/openlayers" in entry["url"]
+
+    assert "layers=ICMBio:limiteucsfederais_a" in links["icmbio_uc"]["url"]
+    assert links["inpe_prodes"]["url"].count("year%3E%3D2019") == 6
+    assert "year>=2019" not in links["inpe_prodes"]["url"]
+    assert "layers=sicar:sicar_imoveis_pa" in links["sicar_official"]["url"]
+    assert f"CQL_FILTER=cod_imovel%3D%27{cod}%27" in links["sicar_official"]["url"]
+
+    # Polígono pequeno (< 0.01° -> aplica margem mínima de 0.002° nas 3 WMS, mantendo exato nas 5 PAMGIA)
+    bbox_small = [-47.800000, -15.800000, -47.799000, -15.799000]
+    links_small = build_property_audit_links(COD_DF_REGULAR, "DF", bbox_small)
+    assert "geometry=-47.800000,-15.800000,-47.799000,-15.799000" in links_small["ibama_embargo"]["url"]
+    assert "bbox=-47.802000,-15.802000,-47.797000,-15.797000" in links_small["icmbio_uc"]["url"]
+    assert "bbox=-47.802000,-15.802000,-47.797000,-15.797000" in links_small["inpe_prodes"]["url"]
+    assert "bbox=-47.802000,-15.802000,-47.797000,-15.797000" in links_small["sicar_official"]["url"]
+    assert "layers=sicar:sicar_imoveis_df" in links_small["sicar_official"]["url"]
+
+
+def test_property_audit_links_present_in_imovel_detail_dossier_json_and_html() -> None:
+    expected_keys = {
+        "ibama_embargo",
+        "openasv_sinaflor",
+        "funai_ti",
+        "incra_quilombola",
+        "sfb_cnfp_b",
+        "icmbio_uc",
+        "inpe_prodes",
+        "sicar_official",
+    }
+    with TestClient(app) as client:
+        r_detail = client.get(f"/api/v1/imoveis/{COD_DF_REGULAR}")
+        assert r_detail.status_code == 200
+        detail = r_detail.json()
+        assert isinstance(detail.get("bbox"), list) and len(detail["bbox"]) == 4
+        assert set((detail.get("audit_links") or {}).keys()) == expected_keys
+        assert "pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/3/query?geometry=" in detail["audit_links"]["ibama_embargo"]["url"]
+        assert "year%3E%3D2019" in detail["audit_links"]["inpe_prodes"]["url"]
+        assert f"cod_imovel%3D%27{COD_DF_REGULAR}%27" in detail["audit_links"]["sicar_official"]["url"]
+
+        r_dossier = client.post("/api/v1/dossier", json={"codes": [COD_DF_REGULAR]})
+        assert r_dossier.status_code == 200
+        dossier_body = r_dossier.json()
+        assert verify_dossier_sha256(dossier_body) is True
+        item0 = dossier_body["items"][0]
+        assert isinstance(item0["property"].get("bbox"), list) and len(item0["property"]["bbox"]) == 4
+        assert set((item0.get("audit_links") or {}).keys()) == expected_keys
+        assert item0["audit_links"] == detail["audit_links"]
+
+        r_html = client.get(f"/api/v1/dossier/{COD_DF_REGULAR}/html")
+        assert r_html.status_code == 200
+        html_text = r_html.text
+        assert "Perímetro oficial no SICAR GeoServer" in html_text
+        assert "Auditar esta área no IBAMA" in html_text
+        assert "Abrir mapa desta área no INPE" in html_text
+        assert "Abrir mapa desta área na INDE" in html_text
+        assert "geoserver.car.gov.br/geoserver/sicar/wms?" in html_text
+        assert "pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/3/query?geometry=" in html_text
+        assert "year%3E%3D2019" in html_text

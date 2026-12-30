@@ -7,6 +7,7 @@ import math
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import pyarrow.parquet as pq
 
@@ -136,6 +137,221 @@ def load_federal_sources_from_manifest(bundle: Path | None = None) -> list[dict[
             except Exception:
                 pass
     return build_federal_sources_catalog(None)
+
+
+SICAR_PUBLIC_PORTAL_URL = "https://consultapublica.car.gov.br/publico/imoveis/index"
+_DEFAULT_CATALOG_BY_KEY: dict[str, str] = {
+    meta["key"]: meta["default_catalog_url"] for meta in FEDERAL_SOURCE_CATALOG
+}
+
+
+def extract_property_bbox(item: dict[str, Any]) -> list[float] | None:
+    """Extrai [xmin, ymin, xmax, ymax] em WGS84 a partir de bbox, colunas xmin..ymax ou geometria."""
+    raw_bbox = item.get("bbox")
+    if isinstance(raw_bbox, (list, tuple)) and len(raw_bbox) == 4:
+        try:
+            vals = [float(v) for v in raw_bbox]
+            if all(math.isfinite(v) for v in vals) and vals[0] <= vals[2] and vals[1] <= vals[3]:
+                return vals
+        except (TypeError, ValueError):
+            pass
+
+    coords = (item.get("xmin"), item.get("ymin"), item.get("xmax"), item.get("ymax"))
+    if all(v is not None for v in coords):
+        try:
+            vals = [float(v) for v in coords]
+            if all(math.isfinite(v) for v in vals) and vals[0] <= vals[2] and vals[1] <= vals[3]:
+                return vals
+        except (TypeError, ValueError):
+            pass
+
+    geom = item.get("geometry")
+    if isinstance(geom, dict) and geom.get("coordinates") is not None:
+        xs: list[float] = []
+        ys: list[float] = []
+
+        def _collect(node: Any) -> None:
+            if isinstance(node, (list, tuple)):
+                if len(node) >= 2 and isinstance(node[0], (int, float)) and isinstance(node[1], (int, float)):
+                    x, y = float(node[0]), float(node[1])
+                    if math.isfinite(x) and math.isfinite(y):
+                        xs.append(x)
+                        ys.append(y)
+                else:
+                    for child in node:
+                        _collect(child)
+
+        _collect(geom.get("coordinates"))
+        if xs and ys:
+            return [min(xs), min(ys), max(xs), max(ys)]
+
+    lon = item.get("centroid_lon")
+    lat = item.get("centroid_lat")
+    if lon is not None and lat is not None:
+        try:
+            x, y = float(lon), float(lat)
+            if math.isfinite(x) and math.isfinite(y):
+                return [x, y, x, y]
+        except (TypeError, ValueError):
+            pass
+
+    return None
+
+
+def build_property_audit_links(
+    cod_imovel: str,
+    uf: str,
+    bbox: list[float] | tuple[float, ...],
+    *,
+    catalog_urls: dict[str, str] | None = None,
+) -> dict[str, dict[str, str]]:
+    """Gera os 8 deep-links oficiais específicos do imóvel (5 PAMGIA HTML + 3 WMS OpenLayers).
+
+    - Queries PAMGIA (`f=html`) usam o `bbox` exato (`xmin,ymin,xmax,ymax`, 6 casas decimais)
+      para evitar puxar vizinhos distantes.
+    - Mapas WMS OpenLayers (ICMBio/INDE, INPE PRODES 6 biomas, SICAR GeoServer) aplicam
+      margem de +12% em cada lado do `bbox` (mínimo `0.002°`) para enquadrar o polígono.
+    """
+    if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
+        return {}
+    try:
+        xmin, ymin, xmax, ymax = (float(bbox[0]), float(bbox[1]), float(bbox[2]), float(bbox[3]))
+    except (TypeError, ValueError):
+        return {}
+    if not all(math.isfinite(v) for v in (xmin, ymin, xmax, ymax)):
+        return {}
+    if xmin > xmax or ymin > ymax:
+        return {}
+
+    cod_clean = str(cod_imovel or "").strip()
+    uf_resolved = _infer_uf(cod_clean, uf) or str(uf or "").strip().upper()
+    uf_lower = uf_resolved.lower()
+    cod_enc = quote(cod_clean, safe="-_")
+
+    # BBOX exato (6 casas decimais) para queries PAMGIA f=html
+    xmin_s = f"{xmin:.6f}"
+    ymin_s = f"{ymin:.6f}"
+    xmax_s = f"{xmax:.6f}"
+    ymax_s = f"{ymax:.6f}"
+    exact_geom = f"{xmin_s},{ymin_s},{xmax_s},{ymax_s}"
+
+    # BBOX com margem +12% em cada lado (mínimo 0.002°) para mapas WMS OpenLayers
+    pad_x = max((xmax - xmin) * 0.12, 0.002)
+    pad_y = max((ymax - ymin) * 0.12, 0.002)
+    pxmin = max(-180.0, xmin - pad_x)
+    pymin = max(-90.0, ymin - pad_y)
+    pxmax = min(180.0, xmax + pad_x)
+    pymax = min(90.0, ymax + pad_y)
+    padded_bbox = f"{pxmin:.6f},{pymin:.6f},{pxmax:.6f},{pymax:.6f}"
+
+    cat = dict(_DEFAULT_CATALOG_BY_KEY)
+    if isinstance(catalog_urls, dict):
+        for k, v in catalog_urls.items():
+            if v:
+                cat[k] = str(v)
+
+    links: dict[str, dict[str, str]] = {
+        "ibama_embargo": {
+            "url": (
+                "https://pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/3/query"
+                f"?geometry={exact_geom}&geometryType=esriGeometryEnvelope&inSR=4326"
+                "&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=html"
+            ),
+            "action_label": "Ver registros desta área no IBAMA",
+            "dossier_action_label": "Auditar esta área no IBAMA",
+            "mode": "official_records_html",
+            "catalog_url": cat["ibama_embargo"],
+        },
+        "openasv_sinaflor": {
+            "url": (
+                "https://pamgia.ibama.gov.br/server/rest/services/SINAFLORGEO/sinaflor_proj_externo_merge_a/MapServer/6/query"
+                f"?geometry={exact_geom}&geometryType=esriGeometryEnvelope&inSR=4326"
+                "&spatialRel=esriSpatialRelIntersects"
+                "&where=status_autorizacao+IN+(%27Autoriza%C3%A7%C3%A3o+Emitida%27,%27Autoriza%C3%A7%C3%A3o+Retificada%27)"
+                "&outFields=*&returnGeometry=false&f=html"
+            ),
+            "action_label": "Ver registros desta área no IBAMA",
+            "dossier_action_label": "Auditar esta área no SINAFLOR",
+            "mode": "official_records_html",
+            "catalog_url": cat["openasv_sinaflor"],
+        },
+        "funai_ti": {
+            "url": (
+                "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_terra_indigena_a/MapServer/12/query"
+                f"?geometry={exact_geom}&geometryType=esriGeometryEnvelope&inSR=4326"
+                "&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=html"
+            ),
+            "action_label": "Ver registros desta área no IBAMA",
+            "dossier_action_label": "Auditar esta área na FUNAI/PAMGIA",
+            "mode": "official_records_html",
+            "catalog_url": cat["funai_ti"],
+        },
+        "incra_quilombola": {
+            "url": (
+                "https://pamgia.ibama.gov.br/server/rest/services/BasesSincronizadas/lim_quilombos_incra_a/MapServer/0/query"
+                f"?geometry={exact_geom}&geometryType=esriGeometryEnvelope&inSR=4326"
+                "&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=html"
+            ),
+            "action_label": "Ver registros desta área no IBAMA",
+            "dossier_action_label": "Auditar esta área no INCRA/PAMGIA",
+            "mode": "official_records_html",
+            "catalog_url": cat["incra_quilombola"],
+        },
+        "sfb_cnfp_b": {
+            "url": (
+                "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_area_nao_destinada_a/MapServer/6/query"
+                f"?geometry={exact_geom}&geometryType=esriGeometryEnvelope&inSR=4326"
+                "&spatialRel=esriSpatialRelIntersects&where=tipo%3D%27TIPO+B%27"
+                "&outFields=*&returnGeometry=false&f=html"
+            ),
+            "action_label": "Ver registros desta área no IBAMA",
+            "dossier_action_label": "Auditar esta área no SFB/PAMGIA",
+            "mode": "official_records_html",
+            "catalog_url": cat["sfb_cnfp_b"],
+        },
+        "icmbio_uc": {
+            "url": (
+                "https://geoservicos.inde.gov.br/geoserver/ICMBio/wms"
+                "?service=WMS&version=1.1.0&request=GetMap&layers=ICMBio:limiteucsfederais_a"
+                f"&bbox={padded_bbox}&width=768&height=512&srs=EPSG:4326&format=application/openlayers"
+            ),
+            "action_label": "Abrir mapa desta área na INDE",
+            "dossier_action_label": "Abrir mapa desta área na INDE",
+            "mode": "official_map_wms",
+            "catalog_url": cat["icmbio_uc"],
+        },
+        "inpe_prodes": {
+            "url": (
+                "https://terrabrasilis.dpi.inpe.br/geoserver/wms"
+                "?service=WMS&version=1.1.0&request=GetMap"
+                "&layers=prodes-amazon-nb:yearly_deforestation_biome,"
+                "prodes-cerrado-nb:yearly_deforestation,"
+                "prodes-caatinga-nb:yearly_deforestation,"
+                "prodes-mata-atlantica-nb:yearly_deforestation,"
+                "prodes-pampa-nb:yearly_deforestation,"
+                "prodes-pantanal-nb:yearly_deforestation"
+                f"&bbox={padded_bbox}&width=768&height=512&srs=EPSG:4326&format=application/openlayers"
+                "&CQL_FILTER=year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019"
+            ),
+            "action_label": "Abrir mapa desta área no INPE",
+            "dossier_action_label": "Abrir mapa desta área no INPE",
+            "mode": "official_map_wms",
+            "catalog_url": cat["inpe_prodes"],
+        },
+        "sicar_official": {
+            "url": (
+                "https://geoserver.car.gov.br/geoserver/sicar/wms"
+                f"?service=WMS&version=1.1.0&request=GetMap&layers=sicar:sicar_imoveis_{uf_lower}"
+                f"&bbox={padded_bbox}&width=768&height=512&srs=EPSG:4326&format=application/openlayers"
+                f"&CQL_FILTER=cod_imovel%3D%27{cod_enc}%27"
+            ),
+            "action_label": "Abrir polígono oficial deste imóvel",
+            "dossier_action_label": "Perímetro oficial no SICAR GeoServer",
+            "mode": "official_map_wms",
+            "catalog_url": SICAR_PUBLIC_PORTAL_URL,
+        },
+    }
+    return links
 
 # Mapeamento de prefixo Parquet (assessment_v2) -> chave canônica compatível com RuleEngine
 V2_THEME_SPECS: tuple[tuple[str, str], ...] = (

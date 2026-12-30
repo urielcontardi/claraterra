@@ -20,7 +20,9 @@ from shapely.geometry import Point
 from sicar_datahub.engine.assessment import (
     METHODOLOGY_SUMMARY,
     build_federal_sources_catalog,
+    build_property_audit_links,
     compute_unified_verdict,
+    extract_property_bbox,
     load_federal_sources_from_manifest,
 )
 from sicar_datahub.engine.rules_engine import RuleEngine
@@ -173,6 +175,26 @@ def build_dossier(
 
         # Metadados cadastrais sem campos pessoais (CPF/CNPJ jamais entra no dossiê!)
         verdict = compute_unified_verdict(raw_item, assessment)
+        bbox = extract_property_bbox(raw_item)
+        catalog_urls = (
+            {
+                s["key"]: s["catalog_url"]
+                for s in federal_sources
+                if isinstance(s, dict) and s.get("key") and s.get("catalog_url")
+            }
+            if federal_sources
+            else None
+        )
+        audit_links = (
+            build_property_audit_links(
+                str(raw_item.get("cod_imovel") or ""),
+                str(raw_item.get("uf") or ""),
+                bbox,
+                catalog_urls=catalog_urls,
+            )
+            if bbox is not None
+            else {}
+        )
         prop_summary = {
             "cod_imovel": raw_item.get("cod_imovel"),
             "geoid": raw_item.get("geoid"),
@@ -186,12 +208,14 @@ def build_dossier(
             "overlap_pct": raw_item.get("overlap_pct"),
             "overlap_count": raw_item.get("overlap_count"),
             "data_atualizacao": raw_item.get("data_atualizacao"),
+            "bbox": bbox,
         }
 
         evaluated_items.append({
             "property": prop_summary,
             "verdict_level": verdict["verdict_level"],
             "verdict_label": verdict["verdict_label"],
+            "audit_links": audit_links,
             "semaphore_4_normas": sem,
             "asv_reconciliation_status": (
                 assessment.get("asv_reconciliation_status")
@@ -493,18 +517,60 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
     )
 
     federal_sources = prov.get("federal_sources") or load_federal_sources_from_manifest()
-    source_rows = "\n".join(
-        f"<tr>"
-        f"<td><strong>{_esc(src.get('label') or src.get('key'))}</strong>"
-        f"<br><small class=\"muted\">{_esc(src.get('methodology_note') or '')}</small></td>"
-        f"<td class=\"nowrap\"><strong>{_esc(src.get('agency') or '—')}</strong></td>"
-        f"<td class=\"nowrap\"><a class=\"src-link\" href=\"{_esc(src.get('catalog_url') or '#')}\" target=\"_blank\" rel=\"noopener noreferrer\">{_esc(_display_url_host(src.get('catalog_url')))} &#8599;</a></td>"
-        f"<td class=\"nowrap\">{_fmt_snapshot_date(src.get('retrieved_at_utc'))}</td>"
-        f"<td class=\"num mono\">{_esc(_fmt_int_pt(src.get('valid_polygons')))}</td>"
-        f"<td class=\"mono hash-cell\">{_esc(src.get('sha256') or '—')}</td>"
-        f"</tr>"
-        for src in federal_sources
+    single_audit_links = (
+        items[0].get("audit_links")
+        if len(items) == 1 and isinstance(items[0].get("audit_links"), dict)
+        else {}
     )
+    single_cod = items[0]["property"].get("cod_imovel") if len(items) == 1 else None
+
+    source_row_parts: list[str] = []
+    sicar_link = single_audit_links.get("sicar_official") if single_audit_links else None
+    if isinstance(sicar_link, dict) and sicar_link.get("url"):
+        sicar_url = sicar_link["url"]
+        sicar_cat = sicar_link.get("catalog_url") or "https://consultapublica.car.gov.br/publico/imoveis/index"
+        source_row_parts.append(
+            f'<tr class="sicar-audit-row">'
+            f'<td><strong>Perímetro oficial no SICAR GeoServer</strong>'
+            f'<br><small class="muted">Consulta WMS direta do polígono declarado deste imóvel (<span class="mono">{_esc(single_cod or "CAR")}</span>).</small></td>'
+            f'<td class="nowrap"><strong>SICAR / MGI</strong></td>'
+            f'<td><a class="src-link" href="{_esc(sicar_url)}" target="_blank" rel="noopener noreferrer">Perímetro oficial no SICAR GeoServer &#8599;</a>'
+            f'<br><a class="src-catalog-link" href="{_esc(sicar_cat)}" target="_blank" rel="noopener noreferrer">Portal: {_esc(_display_url_host(sicar_cat))}</a></td>'
+            f'<td class="nowrap">Ao vivo (WMS)</td>'
+            f'<td class="num mono">1 imóvel</td>'
+            f'<td class="mono muted nowrap">Ao vivo (CQL)</td>'
+            f'</tr>'
+        )
+
+    for src in federal_sources:
+        key = src.get("key") or ""
+        deep = single_audit_links.get(key) if single_audit_links else None
+        catalog_url = src.get("catalog_url") or (deep.get("catalog_url") if isinstance(deep, dict) else None) or "#"
+        if isinstance(deep, dict) and deep.get("url"):
+            primary_url = deep["url"]
+            primary_label = deep.get("dossier_action_label") or deep.get("action_label") or _display_url_host(primary_url)
+            url_cell_html = (
+                f'<a class="src-link" href="{_esc(primary_url)}" target="_blank" rel="noopener noreferrer">{_esc(primary_label)} &#8599;</a>'
+                f'<br><a class="src-catalog-link" href="{_esc(catalog_url)}" target="_blank" rel="noopener noreferrer">Catálogo: {_esc(_display_url_host(catalog_url))}</a>'
+            )
+        else:
+            url_cell_html = (
+                f'<a class="src-link" href="{_esc(catalog_url)}" target="_blank" rel="noopener noreferrer">{_esc(_display_url_host(catalog_url))} &#8599;</a>'
+            )
+
+        source_row_parts.append(
+            f"<tr>"
+            f"<td><strong>{_esc(src.get('label') or key)}</strong>"
+            f"<br><small class=\"muted\">{_esc(src.get('methodology_note') or '')}</small></td>"
+            f"<td class=\"nowrap\"><strong>{_esc(src.get('agency') or '—')}</strong></td>"
+            f"<td>{url_cell_html}</td>"
+            f"<td class=\"nowrap\">{_fmt_snapshot_date(src.get('retrieved_at_utc'))}</td>"
+            f"<td class=\"num mono\">{_esc(_fmt_int_pt(src.get('valid_polygons')))}</td>"
+            f"<td class=\"mono hash-cell\">{_esc(src.get('sha256') or '—')}</td>"
+            f"</tr>"
+        )
+
+    source_rows = "\n".join(source_row_parts)
     methodology_note = prov.get("methodology_summary") or METHODOLOGY_SUMMARY
 
     disclaimer_items = "\n".join(
@@ -652,6 +718,9 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
   .table-wrap {{ overflow-x: auto; }}
   .src-link {{ color: var(--green); font-weight: 600; text-decoration: none; white-space: nowrap; font-size: 0.82rem; }}
   .src-link:hover {{ text-decoration: underline; }}
+  .src-catalog-link {{ color: var(--muted); font-weight: 500; text-decoration: none; white-space: nowrap; font-size: 0.74rem; }}
+  .src-catalog-link:hover {{ color: var(--ink); text-decoration: underline; }}
+  tr.sicar-audit-row td {{ background: #F4F9F5; }}
   h3, h4 {{ margin: 16px 0 8px; color: var(--ink); }}
   ul.disclaimers {{ padding-left: 20px; font-size: 0.84rem; color: var(--muted); }}
   ul.disclaimers li {{ margin-bottom: 8px; }}
@@ -706,7 +775,7 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
           <tr>
             <th>Base Federal</th>
             <th>Órgão</th>
-            <th>URL Oficial</th>
+            <th>Auditoria Oficial da Área</th>
             <th>Snapshot</th>
             <th class="num">Polígonos Oficiais</th>
             <th>SHA-256 (Base)</th>

@@ -31,7 +31,9 @@ from sicar_datahub.engine.assessment import (
     AssessmentStoreV2,
     METHODOLOGY_SUMMARY,
     build_federal_sources_catalog,
+    build_property_audit_links,
     compute_unified_verdict,
+    extract_property_bbox,
     not_assessed,
     not_assessed_v2,
 )
@@ -631,6 +633,23 @@ class CarQueryEngine:
         item["verdict_level"] = verdict["verdict_level"]
         item["verdict_label"] = verdict["verdict_label"]
         item["rule_evaluation"] = self.evaluate_item_rules(item, assessment_v2=item["assessment_v2"])
+        bbox = extract_property_bbox(item)
+        item["bbox"] = bbox
+        catalog_urls = {
+            s["key"]: s["catalog_url"]
+            for s in self.get_assessment_sources().get("sources", [])
+            if isinstance(s, dict) and s.get("key") and s.get("catalog_url")
+        }
+        item["audit_links"] = (
+            build_property_audit_links(
+                str(item.get("cod_imovel") or ""),
+                str(item.get("uf") or ""),
+                bbox,
+                catalog_urls=catalog_urls,
+            )
+            if bbox is not None
+            else {}
+        )
         item["historico_retificacoes"] = hist_records
         item["telemetry"] = res["telemetry"]
         item["telemetry"]["detail_total_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)

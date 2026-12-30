@@ -1093,11 +1093,40 @@ function resolveSourcesMap(v2, sourcesPayload) {
   return { byKey, list };
 }
 
-function renderAuditSourcesAccordion(sourcesPayload, v2) {
+function defaultDeepActionLabel(key) {
+  if (key === "inpe_prodes") return "Abrir mapa desta área no INPE";
+  if (key === "icmbio_uc") return "Abrir mapa desta área na INDE";
+  if (key === "sicar_official") return "Abrir polígono oficial deste imóvel";
+  return "Ver registros desta área no IBAMA";
+}
+
+function renderAuditSourcesAccordion(sourcesPayload, v2, auditLinks = null, codImovel = "") {
   const { list } = resolveSourcesMap(v2, sourcesPayload);
+  const linksMap = auditLinks && typeof auditLinks === "object" ? auditLinks : {};
+
+  const sicarLink = linksMap.sicar_official;
+  const sicarCardHtml = sicarLink?.url
+    ? `
+      <div class="audit-source-item audit-sicar-card">
+        <div class="audit-source-top">
+          <a class="audit-source-primary" href="${escapeHtml(sicarLink.url)}" target="_blank" rel="noopener noreferrer" title="Abrir polígono oficial do imóvel ${escapeHtml(codImovel)} no GeoServer do SICAR">
+            <span class="audit-source-title">Perímetro oficial no SICAR (GeoServer CAR)</span>
+            <span class="audit-deep-action">${escapeHtml(sicarLink.action_label || "Abrir polígono oficial deste imóvel")} ↗</span>
+          </a>
+          <span class="audit-agency-tag">SICAR</span>
+        </div>
+        ${codImovel ? `<div class="audit-source-meta"><span class="audit-meta-text mono">${escapeHtml(codImovel)}</span><span class="audit-live-tag">WMS ao vivo</span></div>` : ""}
+      </div>`
+    : "";
+
   const sourcesHtml = list.length
     ? list
         .map((src) => {
+          const deep = linksMap[src.key];
+          const targetUrl = deep?.url || src.catalog_url || "#";
+          const actionLabel = deep?.url
+            ? (deep.action_label || defaultDeepActionLabel(src.key))
+            : "Abrir portal institucional";
           const snapDate = formatSnapshotDateBr(src.retrieved_at_utc);
           const polyTxt = src.valid_polygons != null ? `${fmtInt(src.valid_polygons)} pol. válidos` : "Polígonos N/D";
           const shaFull = String(src.sha256 || "");
@@ -1108,7 +1137,10 @@ function renderAuditSourcesAccordion(sourcesPayload, v2) {
           return `
             <div class="audit-source-item">
               <div class="audit-source-top">
-                <a class="audit-source-link" href="${escapeHtml(src.catalog_url || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label || src.key)} ↗</a>
+                <a class="audit-source-primary" href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(`${src.label || src.key} — ${actionLabel}`)}">
+                  <span class="audit-source-title">${escapeHtml(src.label || src.key)}</span>
+                  <span class="audit-deep-action">${escapeHtml(actionLabel)} ↗</span>
+                </a>
                 <span class="audit-agency-tag">${escapeHtml(src.agency || "Federal")}</span>
               </div>
               <div class="audit-source-meta">
@@ -1127,7 +1159,7 @@ function renderAuditSourcesAccordion(sourcesPayload, v2) {
         <span class="filter-chevron" aria-hidden="true">▾</span>
       </summary>
       <div class="audit-sources-body">
-        <div class="audit-sources-list">${sourcesHtml}</div>
+        <div class="audit-sources-list">${sicarCardHtml}${sourcesHtml}</div>
         <p class="audit-method-note">
           Interseção geométrica real em área equivalente <code>EPSG:6933</code> com união de sobreposições; lascas &lt; 0,5 ha e &lt; 1% são sinalizadas como alerta de borda; reconciliação ASV/PRODES usa limiar de 85% de cobertura espacial.
         </p>
@@ -1135,7 +1167,7 @@ function renderAuditSourcesAccordion(sourcesPayload, v2) {
     </details>`;
 }
 
-function renderHumanChecklist(v2, sourcesPayload = null) {
+function renderHumanChecklist(v2, sourcesPayload = null, auditLinks = null, codImovel = "") {
   if (!v2 || !v2.matched) {
     return `<div class="insp-checklist-block">
       <div class="insp-block-title">Checagem ambiental</div>
@@ -1145,7 +1177,15 @@ function renderHumanChecklist(v2, sourcesPayload = null) {
 
   const t = v2.themes || {};
   const { byKey } = resolveSourcesMap(v2, sourcesPayload);
-  const srcUrl = (key) => byKey[key]?.catalog_url || "";
+  const linksMap = auditLinks && typeof auditLinks === "object" ? auditLinks : {};
+  const auditUrl = (key) => linksMap[key]?.url || byKey[key]?.catalog_url || "";
+  const auditTitle = (key, fallbackTitle) => {
+    const deep = linksMap[key];
+    if (deep?.url) {
+      return `${deep.action_label || defaultDeepActionLabel(key)} (${fallbackTitle})`;
+    }
+    return fallbackTitle;
+  };
 
   const embargo = summarizeCombinedThemes(t, [{ key: "ibama_embargo", label: "" }]);
   const tiQuilombo = summarizeCombinedThemes(t, [
@@ -1198,38 +1238,73 @@ function renderHumanChecklist(v2, sourcesPayload = null) {
         detailCls: "",
       };
 
-  const tiQuilomboKey = (t.quilombola?.status === "intersecao" && t.funai_ti?.status !== "intersecao")
+  const tiHit = t.funai_ti?.status === "intersecao";
+  const quilomboHit = t.quilombola?.status === "intersecao";
+  const tiQuilomboKey = (quilomboHit && (!tiHit || (isMaterialHit(t.quilombola) && !isMaterialHit(t.funai_ti))))
     ? "incra_quilombola"
     : "funai_ti";
-  const ucCnfpKey = (t.cnfp_b?.status === "intersecao" && t.icmbio_uc?.status !== "intersecao")
+
+  const ucHit = t.icmbio_uc?.status === "intersecao";
+  const cnfpHit = t.cnfp_b?.status === "intersecao";
+  const ucCnfpKey = (cnfpHit && (!ucHit || (isMaterialHit(t.cnfp_b) && !isMaterialHit(t.icmbio_uc))))
     ? "sfb_cnfp_b"
     : "icmbio_uc";
 
   const rows = [
-    { name: "Embargos do IBAMA", sourceUrl: srcUrl("ibama_embargo"), sourceTitle: "Portal oficial IBAMA (Embargos)", ...embargo },
-    { name: "Terras Indígenas e Quilombolas", sourceUrl: srcUrl(tiQuilomboKey), sourceTitle: tiQuilomboKey === "incra_quilombola" ? "Portal oficial INCRA (Quilombolas)" : "Portal oficial FUNAI (Terras Indígenas)", ...tiQuilombo },
-    { name: "Unidades de Conservação e Florestas Públicas", sourceUrl: srcUrl(ucCnfpKey), sourceTitle: ucCnfpKey === "sfb_cnfp_b" ? "Portal oficial SFB (CNFP Tipo B)" : "Portal oficial ICMBio (Unidades de Conservação)", ...ucCnfp },
-    { name: "Desmatamento recente (PRODES)", sourceUrl: srcUrl("inpe_prodes"), sourceTitle: "Portal oficial INPE TerraBrasilis (PRODES)", ...prodesRow },
-    { name: "Autorização de supressão (SINAFLOR)", sourceUrl: srcUrl("openasv_sinaflor"), sourceTitle: "Portal oficial IBAMA SINAFLOR (OpenASV)", ...sinaflorRow },
+    {
+      key: "ibama_embargo",
+      name: "Embargos do IBAMA",
+      sourceUrl: auditUrl("ibama_embargo"),
+      sourceTitle: auditTitle("ibama_embargo", "IBAMA Embargos"),
+      ...embargo,
+    },
+    {
+      key: tiQuilomboKey,
+      name: "Terras Indígenas e Quilombolas",
+      sourceUrl: auditUrl(tiQuilomboKey),
+      sourceTitle: auditTitle(tiQuilomboKey, tiQuilomboKey === "incra_quilombola" ? "INCRA Quilombolas" : "FUNAI Terras Indígenas"),
+      ...tiQuilombo,
+    },
+    {
+      key: ucCnfpKey,
+      name: "Unidades de Conservação e Florestas Públicas",
+      sourceUrl: auditUrl(ucCnfpKey),
+      sourceTitle: auditTitle(ucCnfpKey, ucCnfpKey === "sfb_cnfp_b" ? "SFB Florestas Públicas CNFP Tipo B" : "ICMBio Unidades de Conservação"),
+      ...ucCnfp,
+    },
+    {
+      key: "inpe_prodes",
+      name: "Desmatamento recente (PRODES)",
+      sourceUrl: auditUrl("inpe_prodes"),
+      sourceTitle: auditTitle("inpe_prodes", "INPE TerraBrasilis PRODES"),
+      ...prodesRow,
+    },
+    {
+      key: "openasv_sinaflor",
+      name: "Autorização de supressão (SINAFLOR)",
+      sourceUrl: auditUrl("openasv_sinaflor"),
+      sourceTitle: auditTitle("openasv_sinaflor", "IBAMA SINAFLOR OpenASV"),
+      ...sinaflorRow,
+    },
   ];
 
   return `<div class="insp-checklist-block">
     <div class="insp-block-title">Verificação nas 7 bases federais</div>
     <div class="check-list">
       ${rows.map((r) => `
-        <div class="check-row">
+        <div class="check-row" data-audit-key="${escapeHtml(r.key)}">
           <span class="check-mark ${r.state}" aria-hidden="true">${r.icon}</span>
           <div class="check-copy">
             <div class="check-head">
               <span class="check-name">${escapeHtml(r.name)}</span>
-              ${r.sourceUrl ? `<a class="check-source-link" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.sourceTitle)}">Fonte ↗</a>` : ""}
+              ${r.sourceUrl ? `<a class="check-source-link" href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.sourceTitle)}">Auditar área ↗</a>` : ""}
             </div>
             <div class="check-detail ${r.detailCls}">${escapeHtml(r.detail)}</div>
           </div>
         </div>
       `).join("")}
     </div>
-    ${renderAuditSourcesAccordion(sourcesPayload, v2)}
+    ${renderAuditSourcesAccordion(sourcesPayload, v2, linksMap, codImovel)}
   </div>`;
 }
 
@@ -1346,7 +1421,7 @@ async function openInspector(cod, flyTo = false) {
         </div>
       </div>
 
-      ${renderHumanChecklist(d.assessment_v2, sourcesPayload)}
+      ${renderHumanChecklist(d.assessment_v2, sourcesPayload, d.audit_links, d.cod_imovel)}
 
       ${renderNextStepsBlock(verdict, d.rule_evaluation)}
 
