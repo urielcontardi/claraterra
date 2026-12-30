@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -18,6 +19,7 @@ from sicar_datahub.api.audit import AuditIdentity, append_event
 from sicar_datahub.api.routes_data import router as data_router
 from sicar_datahub.api.routes_intel import router as intel_router
 from sicar_datahub.api.routes_ogc import router as ogc_router
+from sicar_datahub.api.routes_tiles import get_tiles_status_payload, router as tiles_router
 from sicar_datahub.config import APP_TITLE, APP_VERSION, LGPD_AUDIT_LOG, WEB_DIR
 from sicar_datahub.engine.query import close_engine, get_engine
 
@@ -47,10 +49,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "HEAD", "POST", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["Accept-Ranges", "Content-Range", "Content-Length", "ETag"],
 )
-app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.add_middleware(
+    GZipMiddleware,
+    minimum_size=1024,
+    exclude_content_types=(*DEFAULT_EXCLUDED_CONTENT_TYPES, "application/octet-stream"),
+)
 
 
 @app.middleware("http")
@@ -82,10 +89,12 @@ async def lgpd_and_perf_middleware(request: Request, call_next):
 app.include_router(data_router)
 app.include_router(ogc_router)
 app.include_router(intel_router)
+app.include_router(tiles_router)
 
 
 @app.get("/health", tags=["Sistema"])
 def health() -> JSONResponse:
+    tiles_info = get_tiles_status_payload()
     return JSONResponse(
         {
             "status": "ok",
@@ -93,6 +102,8 @@ def health() -> JSONResponse:
             "version": APP_VERSION,
             "license": "GPL-3.0",
             "rer_dsp_compatible": False,  # Integração oficial não validada.
+            "tiles_available": tiles_info["tiles_available"],
+            "tiles_url": tiles_info["tiles_url"],
         }
     )
 

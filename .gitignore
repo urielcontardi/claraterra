@@ -15,6 +15,7 @@ data/enriched/*.parquet
 data/assessment_v2/sources/
 data/assessment_v2/uf=*/
 data/dpg_international/*.parquet
+data/tiles/
 data/*.jsonl
 
 # Logs e ambiente local

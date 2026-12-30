@@ -10,7 +10,17 @@ ENRICHED_DIR = DATA_DIR / "enriched"
 BENCHMARKS_DIR = DATA_DIR / "benchmarks"
 RULES_DIR = BASE_DIR / "rules"
 DPG_INTERNATIONAL_DIR = DATA_DIR / "dpg_international"
+TILES_DIR = DATA_DIR / "tiles"
+PMTILES_FILENAME = "car_brasil.pmtiles"
 WEB_DIR = Path(__file__).resolve().parent / "web"
+
+
+def resolve_pmtiles_path() -> Path:
+    """Resolve o caminho do arquivo PMTiles nacional (`CAR_PMTILES_PATH` ou `DATA_DIR/tiles/car_brasil.pmtiles`)."""
+    env_val = os.getenv("CAR_PMTILES_PATH")
+    if env_val is not None and env_val.strip():
+        return Path(env_val.strip())
+    return TILES_DIR / PMTILES_FILENAME
 
 
 def resolve_assessment_v2_dir() -> Path | None:
