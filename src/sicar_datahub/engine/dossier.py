@@ -20,6 +20,7 @@ from shapely.geometry import Point
 from sicar_datahub.engine.assessment import (
     METHODOLOGY_SUMMARY,
     build_federal_sources_catalog,
+    compute_unified_verdict,
     load_federal_sources_from_manifest,
 )
 from sicar_datahub.engine.rules_engine import RuleEngine
@@ -171,6 +172,7 @@ def build_dossier(
             summary_counters[norm_key][st] = summary_counters[norm_key].get(st, 0) + 1
 
         # Metadados cadastrais sem campos pessoais (CPF/CNPJ jamais entra no dossiê!)
+        verdict = compute_unified_verdict(raw_item, assessment)
         prop_summary = {
             "cod_imovel": raw_item.get("cod_imovel"),
             "geoid": raw_item.get("geoid"),
@@ -181,11 +183,15 @@ def build_dossier(
             "tipo_imovel": raw_item.get("tipo_imovel"),
             "area_ha": round(area_num, 4) if area_val is not None else None,
             "m_fiscal": raw_item.get("m_fiscal"),
+            "overlap_pct": raw_item.get("overlap_pct"),
+            "overlap_count": raw_item.get("overlap_count"),
             "data_atualizacao": raw_item.get("data_atualizacao"),
         }
 
         evaluated_items.append({
             "property": prop_summary,
+            "verdict_level": verdict["verdict_level"],
+            "verdict_label": verdict["verdict_label"],
             "semaphore_4_normas": sem,
             "asv_reconciliation_status": (
                 assessment.get("asv_reconciliation_status")

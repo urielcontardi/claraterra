@@ -769,7 +769,7 @@ details[open] > summary .filter-chevron {
 .map-legend-pill i { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
 .dot-a { background: var(--canopy); }
 .dot-b { background: var(--slate); }
-.dot-c { background: var(--amber); }
+.dot-c { background: #C27803; }
 .dot-d { background: var(--crimson); }
 .legend-tip {
   color: var(--ink-muted);

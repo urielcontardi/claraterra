@@ -31,6 +31,7 @@ from sicar_datahub.engine.assessment import (
     AssessmentStoreV2,
     METHODOLOGY_SUMMARY,
     build_federal_sources_catalog,
+    compute_unified_verdict,
     not_assessed,
     not_assessed_v2,
 )
@@ -545,6 +546,17 @@ class CarQueryEngine:
                     rec["geometry"] = None
             items.append(rec)
 
+        if items:
+            v2_verdict_map = (
+                self.assessment_v2.lookup_verdict_batch(items)
+                if self.assessment_v2 is not None
+                else {}
+            )
+            for rec in items:
+                verdict = compute_unified_verdict(rec, v2_verdict_map.get(str(rec.get("cod_imovel") or "")))
+                rec["verdict_level"] = verdict["verdict_level"]
+                rec["verdict_label"] = verdict["verdict_label"]
+
         payload_core = {
             "total_matched": int(total),
             "returned": len(items),
@@ -615,6 +627,9 @@ class CarQueryEngine:
 
         item["assessment"] = self.assessment_for(item)
         item["assessment_v2"] = self.assessment_v2_for(item)
+        verdict = compute_unified_verdict(item, item["assessment_v2"])
+        item["verdict_level"] = verdict["verdict_level"]
+        item["verdict_label"] = verdict["verdict_label"]
         item["rule_evaluation"] = self.evaluate_item_rules(item, assessment_v2=item["assessment_v2"])
         item["historico_retificacoes"] = hist_records
         item["telemetry"] = res["telemetry"]

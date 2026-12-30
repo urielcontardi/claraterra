@@ -148,6 +148,130 @@ V2_THEME_SPECS: tuple[tuple[str, str], ...] = (
     ("prodes_2021", "prodes_2021"),
     ("sinaflor_asv", "openasv_sinaflor"),
 )
+V2_RESTRICTIVE_THEME_SPECS: tuple[tuple[str, str], ...] = (
+    ("ibama", "ibama_embargo"),
+    ("funai_ti", "funai_ti"),
+    ("icmbio_uc", "icmbio_uc"),
+    ("quilombola", "quilombola"),
+    ("cnfp_b", "cnfp_b"),
+    ("prodes_2019", "prodes_2019"),
+    ("prodes_2021", "prodes_2021"),
+)
+V2_VERDICT_COLUMNS: tuple[str, ...] = (
+    "cod_imovel",
+    "asv_reconciliation_status",
+    *(
+        col
+        for prefix, _ in V2_RESTRICTIVE_THEME_SPECS
+        for col in (f"{prefix}_status", f"{prefix}_area_ha", f"{prefix}_pct")
+    ),
+)
+V2_VERDICT_SELECT_SQL = ", ".join(V2_VERDICT_COLUMNS)
+
+SLIVER_AREA_HA_THRESHOLD = 0.5
+SLIVER_PCT_THRESHOLD = 1.0
+HIGH_CAR_OVERLAP_PCT_THRESHOLD = 25.0
+HARD_RESTRICTIVE_THEMES: tuple[str, ...] = (
+    "ibama_embargo",
+    "funai_ti",
+    "icmbio_uc",
+    "quilombola",
+    "cnfp_b",
+)
+PRODES_THEMES: tuple[str, ...] = ("prodes_2019", "prodes_2021")
+FEDERAL_ASV_REVIEW_STATUSES: frozenset[str] = frozenset({
+    "asv_federal_publicada",
+    "sobreposicao_parcial_revisao_humana",
+})
+VERDICT_LABELS: dict[str, str] = {
+    "ok": "Regular",
+    "warn": "Atenção",
+    "danger": "Impedimento",
+}
+
+
+def _safe_float(value: Any, default: float = 0.0) -> float:
+    if value is None:
+        return default
+    try:
+        parsed = float(value)
+        return parsed if math.isfinite(parsed) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def is_material_theme_hit(metric: dict[str, Any] | None) -> bool:
+    """Retorna True se a interseção for material (não lasca de borda < 0,5 ha e < 1%)."""
+    if not isinstance(metric, dict) or metric.get("status") != "intersecao":
+        return False
+    return (
+        _safe_float(metric.get("area_ha")) >= SLIVER_AREA_HA_THRESHOLD
+        or _safe_float(metric.get("pct")) >= SLIVER_PCT_THRESHOLD
+    )
+
+
+def is_border_sliver_hit(metric: dict[str, Any] | None) -> bool:
+    """Retorna True se a interseção for alerta de borda (< 0,5 ha e < 1%)."""
+    if not isinstance(metric, dict) or metric.get("status") != "intersecao":
+        return False
+    return not is_material_theme_hit(metric)
+
+
+def compute_unified_verdict(
+    row: dict[str, Any],
+    v2_assessment: dict[str, Any] | None = None,
+) -> dict[str, str]:
+    """Regra única de verdade para `verdict_level` ('ok' | 'warn' | 'danger') e `verdict_label`.
+
+    Alinha mapa (`/api/v1/imoveis`), Inspector e Carteira:
+    - 'danger' (Impedimento): status CA/SU ou interseção material em IBAMA/TI/UC/Quilombola/CNFP
+      ou PRODES material sem ASV federal publicada/parcial.
+    - 'warn' (Atenção): status PE, alerta de borda (<0,5 ha e <1%) em base restritiva,
+      PRODES com ASV federal/parcial, ou sobreposição CAR x CAR >= 25,0%.
+    - 'ok' (Regular): status ativo (AT), zero alertas federais e overlap_pct < 25,0%.
+    """
+    status_raw = row.get("status_imovel") if row.get("status_imovel") is not None else row.get("ind_status")
+    status = str(status_raw or "").strip().upper()
+    overlap_pct = _safe_float(row.get("overlap_pct"), 0.0)
+
+    if status in {"CA", "SU"}:
+        return {"verdict_level": "danger", "verdict_label": VERDICT_LABELS["danger"]}
+
+    has_v2 = isinstance(v2_assessment, dict) and bool(v2_assessment.get("matched"))
+    has_border_alert = False
+    has_prodes_with_federal_asv = False
+
+    if has_v2:
+        themes = v2_assessment.get("themes") or {}
+        asv_status = str(v2_assessment.get("asv_reconciliation_status") or "nao_avaliado").strip()
+        has_federal_asv = asv_status in FEDERAL_ASV_REVIEW_STATUSES
+
+        for key in HARD_RESTRICTIVE_THEMES:
+            metric = themes.get(key)
+            if is_material_theme_hit(metric):
+                return {"verdict_level": "danger", "verdict_label": VERDICT_LABELS["danger"]}
+            if is_border_sliver_hit(metric):
+                has_border_alert = True
+
+        prodes_material = any(is_material_theme_hit(themes.get(k)) for k in PRODES_THEMES)
+        prodes_sliver = any(is_border_sliver_hit(themes.get(k)) for k in PRODES_THEMES)
+
+        if prodes_material:
+            if not has_federal_asv:
+                return {"verdict_level": "danger", "verdict_label": VERDICT_LABELS["danger"]}
+            has_prodes_with_federal_asv = True
+        elif prodes_sliver:
+            has_border_alert = True
+
+    if (
+        status == "PE"
+        or has_border_alert
+        or has_prodes_with_federal_asv
+        or overlap_pct >= HIGH_CAR_OVERLAP_PCT_THRESHOLD
+    ):
+        return {"verdict_level": "warn", "verdict_label": VERDICT_LABELS["warn"]}
+
+    return {"verdict_level": "ok", "verdict_label": VERDICT_LABELS["ok"]}
 V2_COLUMNS: tuple[str, ...] = (
     "cod_imovel",
     "uf",
@@ -480,3 +604,65 @@ class AssessmentStoreV2:
             cod: found.get(cod, not_assessed_v2("sem_linha_no_sidecar_v2"))
             for cod in ordered_codes
         }
+
+    def lookup_verdict_batch(
+        self,
+        items_or_codes: list[dict[str, Any]] | list[str],
+    ) -> dict[str, dict[str, Any]]:
+        """Consulta enxuta em lote para cálculo de `verdict_level` no mapa/tabela (sem provenance)."""
+        by_uf: dict[str, list[str]] = {}
+        seen: set[str] = set()
+
+        for entry in items_or_codes:
+            if isinstance(entry, dict):
+                status_raw = entry.get("status_imovel") if entry.get("status_imovel") is not None else entry.get("ind_status")
+                if str(status_raw or "").strip().upper() in {"CA", "SU"}:
+                    continue
+                cod = str(entry.get("cod_imovel") or "").strip()
+                uf_resolved = _infer_uf(cod, entry.get("uf"))
+            else:
+                cod = str(entry or "").strip()
+                uf_resolved = _infer_uf(cod)
+            if not cod or cod in seen:
+                continue
+            seen.add(cod)
+            if uf_resolved and uf_resolved in self._partitions:
+                by_uf.setdefault(uf_resolved, []).append(cod)
+
+        found: dict[str, dict[str, Any]] = {}
+        if not by_uf:
+            return found
+
+        with self._pool.connection() as con:
+            for uf_code, group in by_uf.items():
+                path_sql = sql_string(self._partitions[uf_code])
+                placeholders = ", ".join(["?"] * len(group))
+                rows = con.execute(
+                    f"SELECT {V2_VERDICT_SELECT_SQL} FROM read_parquet({path_sql}) "
+                    f"WHERE cod_imovel IN ({placeholders})",
+                    group,
+                ).fetchall()
+                for row_tuple in rows:
+                    cod = str(row_tuple[0])
+                    asv_status = str(row_tuple[1] or "nao_avaliado")
+                    themes: dict[str, dict[str, Any]] = {}
+                    idx = 2
+                    for prefix, canonical in V2_RESTRICTIVE_THEME_SPECS:
+                        st = str(row_tuple[idx])
+                        area_ha = row_tuple[idx + 1]
+                        pct = row_tuple[idx + 2]
+                        idx += 3
+                        if st == "intersecao" and self._coverage_by_theme.get(prefix, "coberto") == "coberto":
+                            themes[canonical] = {
+                                "status": "intersecao",
+                                "area_ha": _safe_float(area_ha, 0.0),
+                                "pct": _safe_float(pct, 0.0),
+                            }
+                        else:
+                            themes[canonical] = {"status": st, "area_ha": 0.0, "pct": 0.0}
+                    found[cod] = {
+                        "matched": True,
+                        "asv_reconciliation_status": asv_status,
+                        "themes": themes,
+                    }
+        return found

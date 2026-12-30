@@ -1,7 +1,10 @@
 /* Claraterra Frontend — Editorial Restraint, Human Verdicts & Progressive Disclosure */
 
-const ESG_COLORS = { A: "#166534", B: "#475569", C: "#B45309", D: "#B91C1C" };
-const STATUS_COLORS = { AT: "#166534", PE: "#475569", SU: "#B45309", CA: "#B91C1C" };
+const ESG_COLORS = { A: "#166534", B: "#475569", C: "#C27803", D: "#B91C1C" };
+const VERDICT_COLORS = { ok: "#166534", warn: "#C27803", danger: "#B91C1C", block: "#B91C1C" };
+const VERDICT_LABELS = { ok: "Regular", warn: "Atenção", danger: "Impedimento", block: "Impedimento" };
+const HIGH_CAR_OVERLAP_PCT = 25.0;
+const STATUS_COLORS = { AT: "#166534", PE: "#475569", SU: "#C27803", CA: "#B91C1C" };
 const STATUS_LABELS = { AT: "Ativo", PE: "Pendente", SU: "Suspenso", CA: "Cancelado" };
 const TIPO_LABELS = { IRU: "Imóvel Rural", AST: "Assentamento", PCT: "Comunidade Tradicional" };
 const CLUSTER_COLORS = ["#166534", "#2E6A4A", "#475569", "#B45309", "#B91C1C"];
@@ -181,6 +184,10 @@ async function ensureAssessmentSources() {
 
 window.formatOverlapArea = formatOverlapArea;
 window.formatOverlapPct = formatOverlapPct;
+window.featureColor = featureColor;
+window.computeHumanVerdict = computeHumanVerdict;
+window.batchEntryVerdict = batchEntryVerdict;
+window.resolveItemVerdictLevel = resolveItemVerdictLevel;
 const fmtCompact = (n) => {
   const v = Number(n || 0);
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2).replace(".", ",")}M`;
@@ -318,7 +325,7 @@ async function copyTextToClipboard(text) {
 }
 
 /* ============================================================================
-   CONSOLIDATED HUMAN VERDICT LOGIC (7 FEDERAL BASES -> 1 CLEAR SIGNAL)
+   CONSOLIDATED HUMAN VERDICT LOGIC (7 FEDERAL BASES + CAR OVERLAP -> 1 SIGNAL)
    ============================================================================ */
 function isMaterialHit(metric) {
   if (!metric || metric.status !== "intersecao") return false;
@@ -330,10 +337,59 @@ function isBorderSliver(metric) {
   return !isMaterialHit(metric);
 }
 
-function computeHumanVerdict(v2, ruleEval, statusImovel, legacyGrade) {
+function formatNeighborLabel(overlapCount) {
+  const n = Number(overlapCount);
+  if (!Number.isFinite(n) || n <= 0) return "imóveis vizinhos";
+  return n === 1 ? "1 imóvel vizinho" : `${fmtInt(n)} imóveis vizinhos`;
+}
+
+function resolveItemVerdictLevel(item) {
+  const explicit = String(item?.verdict_level || "").trim().toLowerCase();
+  if (explicit === "ok" || explicit === "warn" || explicit === "danger") return explicit;
+  if (explicit === "block") return "danger";
+  const st = String(item?.status_imovel || item?.ind_status || "").trim().toUpperCase();
+  if (st === "CA" || st === "SU") return "danger";
+  if (st === "PE" || Number(item?.overlap_pct || 0) >= HIGH_CAR_OVERLAP_PCT) return "warn";
+  return "ok";
+}
+
+function buildCarOverlapWarnVerdict(overlapPct, overlapCount, federalClean = true) {
+  const pctLabel = formatOverlapPct(overlapPct);
+  const neighborLabel = formatNeighborLabel(overlapCount);
+  return {
+    level: "warn",
+    verdictLevel: "warn",
+    icon: "!",
+    title: "Atenção cadastral (sobreposição com vizinho)",
+    summary: federalClean
+      ? `Limpo nas 7 bases federais, mas há sobreposição de ${pctLabel} com ${neighborLabel} no CAR — requer conferência ou retificação cadastral.`
+      : `Sobreposição de ${pctLabel} com ${neighborLabel} no CAR — requer conferência ou retificação cadastral.`,
+    pillText: "Atenção",
+    extraAction: `Conferir divisa e retificar a sobreposição de ${pctLabel} com ${neighborLabel} no SICAR/CAR estadual.`,
+    isCarOverlapWarn: true,
+  };
+}
+
+function computeHumanVerdict(dataOrV2, ruleEvalArg, statusImovelArg, legacyGradeArg, overlapPctArg, overlapCountArg) {
+  const isPropertyObj =
+    dataOrV2 &&
+    typeof dataOrV2 === "object" &&
+    ("assessment_v2" in dataOrV2 || "status_imovel" in dataOrV2 || "ind_status" in dataOrV2 || "cod_imovel" in dataOrV2);
+
+  const v2 = isPropertyObj ? dataOrV2.assessment_v2 : dataOrV2;
+  const ruleEval = isPropertyObj ? dataOrV2.rule_evaluation : ruleEvalArg;
+  const statusRaw = isPropertyObj
+    ? (dataOrV2.status_imovel ?? dataOrV2.ind_status)
+    : statusImovelArg;
+  const statusImovel = String(statusRaw || "").trim().toUpperCase();
+  const overlapPct = Number(isPropertyObj ? (dataOrV2.overlap_pct ?? 0) : (overlapPctArg ?? 0));
+  const overlapCount = isPropertyObj ? dataOrV2.overlap_count : overlapCountArg;
+  const hasHighCarOverlap = Number.isFinite(overlapPct) && overlapPct >= HIGH_CAR_OVERLAP_PCT;
+
   const sem = ruleEval?.semaphore_4_normas || {};
   const themes = v2?.themes || {};
   const asvStatus = v2?.asv_reconciliation_status || sem.cmn_5303_2026?.openasv_status || "nao_avaliado";
+  const badCarStatus = statusImovel === "CA" || statusImovel === "SU";
 
   if (v2 && v2.matched) {
     const hardKeys = ["ibama_embargo", "funai_ti", "icmbio_uc", "quilombola", "cnfp_b"];
@@ -342,14 +398,16 @@ function computeHumanVerdict(v2, ruleEval, statusImovel, legacyGrade) {
     const hasProdesMaterial = isMaterialHit(themes.prodes_2019) || isMaterialHit(themes.prodes_2021);
     const hasProdesSliver = isBorderSliver(themes.prodes_2019) || isBorderSliver(themes.prodes_2021);
     const hasFederalAsv = asvStatus === "asv_federal_publicada" || asvStatus === "sobreposicao_parcial_revisao_humana";
-    const badCarStatus = statusImovel === "CA" || statusImovel === "SU";
 
     if (hasHardMaterial || badCarStatus || (hasProdesMaterial && !hasFederalAsv)) {
       return {
         level: "block",
+        verdictLevel: "danger",
         icon: "✕",
         title: "Impedimento encontrado",
-        summary: "Sobreposição relevante com embargo ambiental, área protegida ou desmatamento recente.",
+        summary: badCarStatus && !hasHardMaterial && !hasProdesMaterial
+          ? "Cadastro rural suspenso ou cancelado no CAR — requer regularização cadastral antes de avançar."
+          : "Sobreposição relevante com embargo ambiental, área protegida ou desmatamento recente.",
         pillText: "Impedimento",
       };
     }
@@ -357,10 +415,11 @@ function computeHumanVerdict(v2, ruleEval, statusImovel, legacyGrade) {
     if (hasProdesMaterial && hasFederalAsv) {
       return {
         level: "warn",
+        verdictLevel: "warn",
         icon: "!",
         title: "Requer conferência",
         summary: "Há alerta ou borda para revisar; verifique a autorização ou os detalhes abaixo.",
-        pillText: "Conferência",
+        pillText: "Atenção",
       };
     }
 
@@ -374,46 +433,58 @@ function computeHumanVerdict(v2, ruleEval, statusImovel, legacyGrade) {
     ) {
       return {
         level: "warn",
+        verdictLevel: "warn",
         icon: "!",
         title: "Requer conferência",
         summary: "Há alerta ou borda para revisar; verifique a autorização ou os detalhes abaixo.",
-        pillText: "Conferência",
+        pillText: "Atenção",
       };
+    }
+
+    if (hasHighCarOverlap) {
+      return buildCarOverlapWarnVerdict(overlapPct, overlapCount, true);
     }
 
     return {
       level: "ok",
+      verdictLevel: "ok",
       icon: "✓",
       title: "Apto na pré-triagem",
       summary: "Nenhum embargo, área protegida ou desmatamento recente encontrado nas 7 bases federais.",
-      pillText: "Apto",
+      pillText: "Regular",
     };
   }
 
-  if (legacyGrade === "D" || statusImovel === "CA" || statusImovel === "SU") {
+  if (badCarStatus) {
     return {
       level: "block",
+      verdictLevel: "danger",
       icon: "✕",
       title: "Impedimento encontrado",
-      summary: "Situação cadastral restritiva ou sobreposição relevante no CAR.",
+      summary: "Situação cadastral restritiva (Suspenso ou Cancelado) no CAR.",
       pillText: "Impedimento",
     };
   }
-  if (legacyGrade === "C" || statusImovel === "PE") {
+  if (statusImovel === "PE") {
     return {
       level: "warn",
+      verdictLevel: "warn",
       icon: "!",
       title: "Requer conferência",
-      summary: "Há pendência cadastral para revisar nos detalhes abaixo.",
-      pillText: "Conferência",
+      summary: "Imóvel com situação Pendente no CAR — requer conferência nos detalhes abaixo.",
+      pillText: "Atenção",
     };
+  }
+  if (hasHighCarOverlap) {
+    return buildCarOverlapWarnVerdict(overlapPct, overlapCount, false);
   }
   return {
     level: "ok",
+    verdictLevel: "ok",
     icon: "✓",
     title: "Apto na pré-triagem",
     summary: "Sem impedimento identificado na consulta disponível.",
-    pillText: "Apto",
+    pillText: "Regular",
   };
 }
 
@@ -746,16 +817,17 @@ function zoomIntoState(ufCode) {
   }
 }
 
-function featureColor(item, mode) {
+function featureColor(item, mode = "verdict") {
   if (mode === "status_imovel") return STATUS_COLORS[item.status_imovel] || "#475569";
   if (mode === "overlap") {
-    if (item.overlap_pct >= 25) return "#B91C1C";
-    if (item.overlap_pct >= 5) return "#B45309";
-    if (item.overlap_pct > 0) return "#856A3D";
+    if (Number(item.overlap_pct || 0) >= HIGH_CAR_OVERLAP_PCT) return "#C27803";
+    if (Number(item.overlap_pct || 0) >= 5) return "#B45309";
+    if (Number(item.overlap_pct || 0) > 0) return "#856A3D";
     return "#166534";
   }
   if (mode === "cluster") return CLUSTER_COLORS[(item.cluster_id || 0) % CLUSTER_COLORS.length];
-  return ESG_COLORS[item.esg_grade] || "#475569";
+  const level = resolveItemVerdictLevel(item);
+  return VERDICT_COLORS[level] || "#475569";
 }
 
 function getFilterParams() {
@@ -860,8 +932,10 @@ function renderPolygons(items, { fitBounds = true } = {}) {
       style: { color, weight: 1.5, fillColor: color, fillOpacity: 0.36 },
     });
     layer.on("click", () => openInspector(item.cod_imovel));
+    const vLevel = resolveItemVerdictLevel(item);
+    const vLabel = item.verdict_label || VERDICT_LABELS[vLevel] || "Regular";
     layer.bindTooltip(
-      `<strong>${escapeHtml(item.municipio)} · ${escapeHtml(item.uf)}</strong><br/>${STATUS_LABELS[item.status_imovel] || escapeHtml(item.status_imovel)} · ${fmtNum(item.area, 1)} ha<br/>Clique para verificar situação ambiental`,
+      `<strong>${escapeHtml(item.municipio)} · ${escapeHtml(item.uf)}</strong><br/>${escapeHtml(vLabel)} · ${STATUS_LABELS[item.status_imovel] || escapeHtml(item.status_imovel)} · ${fmtNum(item.area, 1)} ha<br/>Clique para verificar situação ambiental`,
       { sticky: true }
     );
     layer.addTo(geoLayer);
@@ -898,18 +972,27 @@ function renderTable(items, total) {
   const tbody = document.getElementById("results-tbody");
   if (!tbody) return;
   tbody.innerHTML = tableItems
-    .map(
-      (i) => `
+    .map((i) => {
+      const vLevel = resolveItemVerdictLevel(i);
+      const vLabel = i.verdict_label || VERDICT_LABELS[vLevel] || "Regular";
+      const vPillCls = vLevel === "danger" ? "pill-block" : vLevel === "warn" ? "pill-warn" : "pill-ok";
+      const ovPct = Number(i.overlap_pct || 0);
+      const ovHtml = ovPct >= HIGH_CAR_OVERLAP_PCT
+        ? `<strong style="color:#B45309">${formatOverlapPct(ovPct)}</strong>`
+        : ovPct > 0
+          ? `<span style="color:#64756D">${formatOverlapPct(ovPct)}</span>`
+          : `<span style="color:#166534">0%</span>`;
+      return `
       <tr onclick="focusProperty('${escapeHtml(i.cod_imovel)}')">
         <td><strong>${escapeHtml(i.municipio)} · ${escapeHtml(i.uf)}</strong><br/><span class="mono muted-sm">${escapeHtml(i.cod_imovel)}</span></td>
         <td><span class="pill pill-${escapeHtml(i.status_imovel)}">${STATUS_LABELS[i.status_imovel] || escapeHtml(i.status_imovel)}</span></td>
         <td>${escapeHtml(shortStageLabel(i.condicao) || "—")}</td>
         <td class="num">${fmtNum(i.area, 1)}</td>
-        <td class="num">${i.overlap_pct > 0 ? `<strong style="color:#B91C1C">${formatOverlapPct(i.overlap_pct)}</strong>` : `<span style="color:#166534">0%</span>`}</td>
+        <td class="num">${ovHtml}</td>
         <td class="num">${i.iso19157_score}/100</td>
-        <td><span class="pill pill-${escapeHtml(i.esg_grade)}">Nota ${escapeHtml(i.esg_grade)}</span></td>
-      </tr>`
-    )
+        <td><span class="pill ${vPillCls}">${escapeHtml(vLabel)}</span></td>
+      </tr>`;
+    })
     .join("");
 }
 
@@ -1162,8 +1245,13 @@ function renderNextStepsBlock(verdict, ruleEval) {
       <ul><li>Imóvel acima de 300 ha: o crédito rural exige monitoramento contínuo de safra (CMN 5.267).</li></ul>
     </div>`;
   }
-  const items = routes.length
-    ? routes.slice(0, 3).map((r) => `<li>${escapeHtml(r.action)}</li>`).join("")
+  const actionList = [];
+  if (verdict.extraAction) actionList.push(verdict.extraAction);
+  routes.forEach((r) => {
+    if (r && r.action) actionList.push(r.action);
+  });
+  const items = actionList.length
+    ? actionList.slice(0, 3).map((txt) => `<li>${escapeHtml(txt)}</li>`).join("")
     : `<li>Baixe o dossiê completo e confira a documentação oficial no órgão ambiental estadual ou federal.</li>`;
   return `<div class="next-steps-box">
     <h4>O que fazer agora</h4>
@@ -1212,8 +1300,9 @@ async function openInspector(cod, flyTo = false) {
   if (codeEl) codeEl.textContent = d.cod_imovel;
 
   const sem = d.rule_evaluation?.semaphore_4_normas;
-  const verdict = computeHumanVerdict(d.assessment_v2, d.rule_evaluation, d.status_imovel, d.esg_grade);
+  const verdict = computeHumanVerdict(d);
   const enquadramento = buildEnquadramentoLabel(d.area, d.m_fiscal, d.tipo_imovel, sem);
+  const overlapHigh = Number(d.overlap_pct || 0) >= HIGH_CAR_OVERLAP_PCT;
   const overlapText = d.overlap_pct == null
     ? "Não avaliado"
     : Number(d.overlap_pct) === 0
@@ -1249,7 +1338,7 @@ async function openInspector(cod, flyTo = false) {
         </div>
         <div class="insp-kv">
           <span>Sobreposição no CAR</span>
-          <strong>${escapeHtml(overlapText)}</strong>
+          <strong${overlapHigh ? ' style="color:var(--amber)"' : ""}>${escapeHtml(overlapText)}</strong>
         </div>
         <div class="insp-kv">
           <span>Enquadramento</span>
@@ -1327,7 +1416,7 @@ async function openInspector(cod, flyTo = false) {
 
   if (d.geometry && highlightLayer) {
     highlightLayer.clearLayers();
-    const col = verdict.level === "block" ? "#B91C1C" : verdict.level === "warn" ? "#B45309" : "#166534";
+    const col = verdict.level === "block" || verdict.level === "danger" ? "#B91C1C" : verdict.level === "warn" ? "#C27803" : "#166534";
     const layer = L.geoJSON(d.geometry, {
       renderer: canvasRenderer,
       style: { color: "#111D18", weight: 3, fillColor: col, fillOpacity: 0.45 },
@@ -1473,24 +1562,35 @@ function parseCodesInput(raw) {
 function batchEntryVerdict(entry) {
   const p = entry.property || {};
   const sem = entry.semaphore_4_normas || {};
+  const statusImovel = String(p.status_imovel || p.ind_status || "").trim().toUpperCase();
   const asvStatus = entry.asv_reconciliation_status || sem.cmn_5303_2026?.openasv_status || "nao_avaliado";
   const hasFederalAsv = asvStatus === "asv_federal_publicada" || asvStatus === "sobreposicao_parcial_revisao_humana";
   const cmn5193Mat = sem.cmn_5193_2024?.material_impediments || [];
   const hardImpediments = cmn5193Mat.filter((k) => k !== "prodes_2019" && k !== "prodes_2021");
   const hasProdesMat = cmn5193Mat.includes("prodes_2019") || sem.eudr_2025_2650?.semaphore === "vermelho";
+  const overlapPct = Number(p.overlap_pct ?? entry.overlap_pct ?? 0);
+  const overlapCount = p.overlap_count ?? entry.overlap_count;
 
-  if (hardImpediments.length > 0 || p.status_imovel === "CA" || p.status_imovel === "SU" || (hasProdesMat && !hasFederalAsv)) {
+  if (hardImpediments.length > 0 || statusImovel === "CA" || statusImovel === "SU" || (hasProdesMat && !hasFederalAsv)) {
     return {
       level: "block",
+      verdictLevel: "danger",
       sevCls: "sev-vermelho",
       pillCls: "pill-block",
       pillText: "Impedimento encontrado",
       desc: "Sobreposição relevante com embargo, área protegida ou desmatamento recente.",
     };
   }
-  if ((hasProdesMat && hasFederalAsv) || sem.cmn_5193_2024?.semaphore === "amarelo" || sem.cmn_5303_2026?.semaphore === "amarelo" || p.status_imovel === "PE") {
+  if (
+    (hasProdesMat && hasFederalAsv) ||
+    sem.cmn_5193_2024?.semaphore === "amarelo" ||
+    sem.cmn_5303_2026?.semaphore === "amarelo" ||
+    sem.eudr_2025_2650?.semaphore === "amarelo" ||
+    statusImovel === "PE"
+  ) {
     return {
       level: "warn",
+      verdictLevel: "warn",
       sevCls: "sev-amarelo",
       pillCls: "pill-warn",
       pillText: "Requer conferência",
@@ -1499,8 +1599,22 @@ function batchEntryVerdict(entry) {
         : "Alerta de borda ou pendência cadastral para revisar.",
     };
   }
+  if (Number.isFinite(overlapPct) && overlapPct >= HIGH_CAR_OVERLAP_PCT) {
+    const pctLabel = formatOverlapPct(overlapPct);
+    const neighborLabel = formatNeighborLabel(overlapCount);
+    return {
+      level: "warn",
+      verdictLevel: "warn",
+      sevCls: "sev-amarelo",
+      pillCls: "pill-warn",
+      pillText: "Atenção cadastral",
+      desc: `Limpo nas 7 bases federais, mas há sobreposição de ${pctLabel} com ${neighborLabel} no CAR — requer conferência ou retificação cadastral.`,
+      extraAction: `Conferir divisa e retificar a sobreposição de ${pctLabel} com ${neighborLabel} no SICAR/CAR estadual.`,
+    };
+  }
   return {
     level: "ok",
+    verdictLevel: "ok",
     sevCls: "sev-verde",
     pillCls: "pill-ok",
     pillText: "Apto na pré-triagem",
@@ -1567,11 +1681,16 @@ async function runDossierBatch() {
           : "";
 
         const routes = entry.unlocking_routes || [];
-        const showRoutes = v.level !== "ok" && routes.length > 0;
+        const batchActions = [];
+        if (v.extraAction) batchActions.push(v.extraAction);
+        routes.forEach((r) => {
+          if (r && r.action) batchActions.push(r.action);
+        });
+        const showRoutes = v.level !== "ok" && batchActions.length > 0;
         const routesHtml = showRoutes
           ? `<div class="next-steps-box">
               <h4>O que fazer agora</h4>
-              <ul>${routes.slice(0, 2).map((r) => `<li>${escapeHtml(r.action)}</li>`).join("")}</ul>
+              <ul>${batchActions.slice(0, 2).map((txt) => `<li>${escapeHtml(txt)}</li>`).join("")}</ul>
             </div>`
           : "";
 
