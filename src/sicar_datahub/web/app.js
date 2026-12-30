@@ -2503,6 +2503,13 @@ async function openInspector(cod, flyTo = false) {
   }
 
   setInspectorOpen(true);
+  if (bodyEl) {
+    bodyEl.scrollTop = 0;
+    const inspHeader = document.querySelector("#inspector .insp-header");
+    if (inspHeader && inspHeader.classList) {
+      inspHeader.classList.remove("is-scrolled");
+    }
+  }
 
   if (d.geometry) {
     const col = verdict.level === "block" || verdict.level === "danger" ? "#B91C1C" : verdict.level === "warn" ? "#C27803" : "#166534";
@@ -3660,7 +3667,7 @@ window.addEventListener("DOMContentLoaded", () => {
       updateActiveFilterBadge();
       applyGpuVectorFilter(new URLSearchParams());
       clearSelectedPropertyHighlight();
-      document.getElementById("inspector").classList.add("hidden");
+      setInspectorOpen(false);
       loadNationalClusters({ fitBrazil: true });
     });
   }
@@ -3718,6 +3725,15 @@ window.addEventListener("DOMContentLoaded", () => {
     setInspectorOpen(false);
     clearSelectedPropertyHighlight();
   });
+  const inspBodyEl = document.getElementById("insp-body");
+  if (inspBodyEl) {
+    inspBodyEl.addEventListener("scroll", () => {
+      const inspHeader = document.querySelector("#inspector .insp-header");
+      if (inspHeader && inspHeader.classList) {
+        inspHeader.classList.toggle("is-scrolled", inspBodyEl.scrollTop > 4);
+      }
+    }, { passive: true });
+  }
 
   bindExportButtons();
 
