@@ -9,9 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=claraterra6" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/styles.css?v=claraterra7" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+  <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -196,6 +197,42 @@
           <div class="segmented" role="group" aria-label="Tipo de mapa">
             <button type="button" class="seg-btn active" id="base-clean">Mapa</button>
             <button type="button" class="seg-btn" id="base-sat">Satélite</button>
+          </div>
+          <div class="layers-popover-wrap" id="official-layers-wrap">
+            <button type="button" class="btn-official-layers" id="btn-official-layers" aria-expanded="false" aria-controls="official-layers-menu" title="Sobrepor camadas oficiais do governo sobre o mapa">
+              <span>Camadas oficiais</span>
+              <span class="layers-active-badge hidden" id="official-layers-badge">0</span>
+            </button>
+            <div class="layers-popover hidden" id="official-layers-menu" role="dialog" aria-label="Camadas oficiais do governo">
+              <div class="layers-popover-head">
+                <strong>Camadas oficiais ao vivo</strong>
+                <span class="muted-sm">WMS/ArcGIS sobre satélite</span>
+              </div>
+              <label class="layer-toggle-row">
+                <input type="checkbox" id="lyr-inpe-prodes" data-overlay="inpe-prodes" />
+                <span class="layer-swatch swatch-prodes" aria-hidden="true"></span>
+                <span class="layer-toggle-copy">
+                  <strong>Desmatamento INPE PRODES</strong>
+                  <small>Alertas oficiais ≥ 2019 (6 biomas)</small>
+                </span>
+              </label>
+              <label class="layer-toggle-row">
+                <input type="checkbox" id="lyr-ibama-embargo" data-overlay="ibama-embargo" />
+                <span class="layer-swatch swatch-ibama" aria-hidden="true"></span>
+                <span class="layer-toggle-copy">
+                  <strong>Embargos IBAMA</strong>
+                  <small>Polígonos vigentes (SISCOM/PAMGIA)</small>
+                </span>
+              </label>
+              <label class="layer-toggle-row">
+                <input type="checkbox" id="lyr-icmbio-uc" data-overlay="icmbio-uc" />
+                <span class="layer-swatch swatch-icmbio" aria-hidden="true"></span>
+                <span class="layer-toggle-copy">
+                  <strong>Unidades de Conservação (ICMBio)</strong>
+                  <small>Limites federais oficiais (INDE)</small>
+                </span>
+              </label>
+            </div>
           </div>
           <select id="f-colorby" class="floating-select" aria-label="Colorir mapa por">
             <option value="verdict">Cor: Situação geral</option>
@@ -630,6 +667,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js?v=claraterra6"></script>
+  <script src="/static/app.js?v=claraterra7"></script>
 </body>
 </html>

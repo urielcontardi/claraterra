@@ -529,18 +529,28 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
     if isinstance(sicar_link, dict) and sicar_link.get("url"):
         sicar_url = sicar_link["url"]
         sicar_cat = sicar_link.get("catalog_url") or "https://consultapublica.car.gov.br/publico/imoveis/index"
+        sicar_label = sicar_link.get("dossier_action_label") or "Ficha WFS oficial no SICAR GeoServer"
         source_row_parts.append(
             f'<tr class="sicar-audit-row">'
-            f'<td><strong>Perímetro oficial no SICAR GeoServer</strong>'
-            f'<br><small class="muted">Consulta WMS direta do polígono declarado deste imóvel (<span class="mono">{_esc(single_cod or "CAR")}</span>).</small></td>'
+            f'<td><strong>Ficha oficial no SICAR GeoServer</strong>'
+            f'<br><small class="muted">Consulta WFS JSON direta dos atributos oficiais deste imóvel (<span class="mono">{_esc(single_cod or "CAR")}</span>).</small></td>'
             f'<td class="nowrap"><strong>SICAR / MGI</strong></td>'
-            f'<td><a class="src-link" href="{_esc(sicar_url)}" target="_blank" rel="noopener noreferrer">Perímetro oficial no SICAR GeoServer &#8599;</a>'
+            f'<td><a class="src-link" href="{_esc(sicar_url)}" target="_blank" rel="noopener noreferrer">{_esc(sicar_label)} &#8599;</a>'
             f'<br><a class="src-catalog-link" href="{_esc(sicar_cat)}" target="_blank" rel="noopener noreferrer">Portal: {_esc(_display_url_host(sicar_cat))}</a></td>'
-            f'<td class="nowrap">Ao vivo (WMS)</td>'
+            f'<td class="nowrap">Ao vivo (WFS)</td>'
             f'<td class="num mono">1 imóvel</td>'
-            f'<td class="mono muted nowrap">Ao vivo (CQL)</td>'
+            f'<td class="mono muted nowrap">Ao vivo (JSON)</td>'
             f'</tr>'
         )
+
+    mapbiomas_link = single_audit_links.get("mapbiomas_alerta") if single_audit_links else None
+    single_has_prodes_hit = (
+        len(items) == 1
+        and any(
+            lyr.get("layer") in {"prodes_2019", "prodes_2021"} and lyr.get("status") == "intersecao"
+            for lyr in (items[0].get("layer_breakdown") or [])
+        )
+    )
 
     for src in federal_sources:
         key = src.get("key") or ""
@@ -549,8 +559,16 @@ def render_dossier_html(dossier_json: dict[str, Any]) -> str:
         if isinstance(deep, dict) and deep.get("url"):
             primary_url = deep["url"]
             primary_label = deep.get("dossier_action_label") or deep.get("action_label") or _display_url_host(primary_url)
+            extra_mapbiomas = ""
+            if key == "inpe_prodes" and single_has_prodes_hit and isinstance(mapbiomas_link, dict) and mapbiomas_link.get("url"):
+                mb_label = mapbiomas_link.get("dossier_action_label") or "MapBiomas Alerta (satélite)"
+                extra_mapbiomas = (
+                    f'<br><a class="src-catalog-link" href="{_esc(mapbiomas_link["url"])}" target="_blank" rel="noopener noreferrer">'
+                    f'{_esc(mb_label)} &#8599;</a>'
+                )
             url_cell_html = (
                 f'<a class="src-link" href="{_esc(primary_url)}" target="_blank" rel="noopener noreferrer">{_esc(primary_label)} &#8599;</a>'
+                f'{extra_mapbiomas}'
                 f'<br><a class="src-catalog-link" href="{_esc(catalog_url)}" target="_blank" rel="noopener noreferrer">Catálogo: {_esc(_display_url_host(catalog_url))}</a>'
             )
         else:

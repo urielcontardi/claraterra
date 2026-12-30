@@ -140,9 +140,25 @@ def load_federal_sources_from_manifest(bundle: Path | None = None) -> list[dict[
 
 
 SICAR_PUBLIC_PORTAL_URL = "https://consultapublica.car.gov.br/publico/imoveis/index"
+MAPBIOMAS_ALERTA_CATALOG_URL = "https://plataforma.alerta.mapbiomas.org/"
 _DEFAULT_CATALOG_BY_KEY: dict[str, str] = {
     meta["key"]: meta["default_catalog_url"] for meta in FEDERAL_SOURCE_CATALOG
 }
+
+# Roteamento do workspace principal INPE TerraBrasilis PRODES por UF/bioma (WFS 2.0.0 JSON)
+_PRODES_WORKSPACE_BY_UF: dict[str, tuple[str, str]] = {
+    # Amazônia
+    **{uf: ("prodes-amazon-nb", "prodes-amazon-nb:yearly_deforestation_biome") for uf in ("AC", "AM", "AP", "PA", "RO", "RR")},
+    # Cerrado
+    **{uf: ("prodes-cerrado-nb", "prodes-cerrado-nb:yearly_deforestation") for uf in ("BA", "DF", "GO", "MA", "MS", "MT", "PI", "TO")},
+    # Caatinga
+    **{uf: ("prodes-caatinga-nb", "prodes-caatinga-nb:yearly_deforestation") for uf in ("AL", "CE", "PB", "PE", "RN", "SE")},
+    # Mata Atlântica
+    **{uf: ("prodes-mata-atlantica-nb", "prodes-mata-atlantica-nb:yearly_deforestation") for uf in ("ES", "MG", "PR", "RJ", "SC", "SP")},
+    # Pampa
+    "RS": ("prodes-pampa-nb", "prodes-pampa-nb:yearly_deforestation"),
+}
+_DEFAULT_PRODES_WORKSPACE: tuple[str, str] = ("prodes-cerrado-nb", "prodes-cerrado-nb:yearly_deforestation")
 
 
 def extract_property_bbox(item: dict[str, Any]) -> list[float] | None:
@@ -205,12 +221,15 @@ def build_property_audit_links(
     *,
     catalog_urls: dict[str, str] | None = None,
 ) -> dict[str, dict[str, str]]:
-    """Gera os 8 deep-links oficiais específicos do imóvel (5 PAMGIA HTML + 3 WMS OpenLayers).
+    """Gera deep-links oficiais específicos do imóvel (5 PAMGIA HTML + 3 WFS JSON + MapBiomas Alerta).
 
     - Queries PAMGIA (`f=html`) usam o `bbox` exato (`xmin,ymin,xmax,ymax`, 6 casas decimais)
       para evitar puxar vizinhos distantes.
-    - Mapas WMS OpenLayers (ICMBio/INDE, INPE PRODES 6 biomas, SICAR GeoServer) aplicam
-      margem de +12% em cada lado do `bbox` (mínimo `0.002°`) para enquadrar o polígono.
+    - Fichas WFS 2.0.0 JSON oficiais (INPE TerraBrasilis PRODES roteado por UF/bioma,
+      ICMBio/INDE e SICAR GeoServer) substituem `application/openlayers` por registros
+      estruturados HTTP 200 sem quadrado branco.
+    - Link visual complementar do MapBiomas Alerta (`/car/{cod_imovel}`) oferece imagens
+      de satélite antes/depois quando há alerta PRODES.
     """
     if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
         return {}
@@ -228,21 +247,15 @@ def build_property_audit_links(
     uf_lower = uf_resolved.lower()
     cod_enc = quote(cod_clean, safe="-_")
 
-    # BBOX exato (6 casas decimais) para queries PAMGIA f=html
+    # BBOX exato (6 casas decimais) para queries PAMGIA f=html e WFS JSON
     xmin_s = f"{xmin:.6f}"
     ymin_s = f"{ymin:.6f}"
     xmax_s = f"{xmax:.6f}"
     ymax_s = f"{ymax:.6f}"
     exact_geom = f"{xmin_s},{ymin_s},{xmax_s},{ymax_s}"
+    wfs_latlon_bbox = f"{ymin_s},{xmin_s},{ymax_s},{xmax_s}"
 
-    # BBOX com margem +12% em cada lado (mínimo 0.002°) para mapas WMS OpenLayers
-    pad_x = max((xmax - xmin) * 0.12, 0.002)
-    pad_y = max((ymax - ymin) * 0.12, 0.002)
-    pxmin = max(-180.0, xmin - pad_x)
-    pymin = max(-90.0, ymin - pad_y)
-    pxmax = min(180.0, xmax + pad_x)
-    pymax = min(90.0, ymax + pad_y)
-    padded_bbox = f"{pxmin:.6f},{pymin:.6f},{pxmax:.6f},{pymax:.6f}"
+    prodes_ws, prodes_layer = _PRODES_WORKSPACE_BY_UF.get(uf_resolved, _DEFAULT_PRODES_WORKSPACE)
 
     cat = dict(_DEFAULT_CATALOG_BY_KEY)
     if isinstance(catalog_urls, dict):
@@ -311,44 +324,49 @@ def build_property_audit_links(
         },
         "icmbio_uc": {
             "url": (
-                "https://geoservicos.inde.gov.br/geoserver/ICMBio/wms"
-                "?service=WMS&version=1.1.0&request=GetMap&layers=ICMBio:limiteucsfederais_a"
-                f"&bbox={padded_bbox}&width=768&height=512&srs=EPSG:4326&format=application/openlayers"
+                "https://geoservicos.inde.gov.br/geoserver/ICMBio/ows"
+                "?service=WFS&version=2.0.0&request=GetFeature&typeNames=ICMBio:limiteucsfederais_a"
+                f"&bbox={wfs_latlon_bbox},urn:ogc:def:crs:EPSG::4326"
+                "&propertyName=cd_cnuc,nome_uc,categoria,grupo,esfera,uf,municipio,cria_ano,cria_ato,ha_total,org_gestor"
+                "&outputFormat=application/json"
             ),
-            "action_label": "Abrir mapa desta área na INDE",
-            "dossier_action_label": "Abrir mapa desta área na INDE",
-            "mode": "official_map_wms",
+            "action_label": "Ver ficha WFS oficial na INDE",
+            "dossier_action_label": "Ficha WFS oficial na INDE (ICMBio)",
+            "mode": "official_records_wfs_json",
             "catalog_url": cat["icmbio_uc"],
         },
         "inpe_prodes": {
             "url": (
-                "https://terrabrasilis.dpi.inpe.br/geoserver/wms"
-                "?service=WMS&version=1.1.0&request=GetMap"
-                "&layers=prodes-amazon-nb:yearly_deforestation_biome,"
-                "prodes-cerrado-nb:yearly_deforestation,"
-                "prodes-caatinga-nb:yearly_deforestation,"
-                "prodes-mata-atlantica-nb:yearly_deforestation,"
-                "prodes-pampa-nb:yearly_deforestation,"
-                "prodes-pantanal-nb:yearly_deforestation"
-                f"&bbox={padded_bbox}&width=768&height=512&srs=EPSG:4326&format=application/openlayers"
-                "&CQL_FILTER=year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019"
+                f"https://terrabrasilis.dpi.inpe.br/geoserver/{prodes_ws}/ows"
+                f"?service=WFS&version=2.0.0&request=GetFeature&typeNames={prodes_layer}"
+                f"&cql_filter=BBOX(geom,{exact_geom},%27EPSG:4326%27)+AND+year%3E%3D2019"
+                "&propertyName=fid,uuid,state,main_class,class_name,year,area_km,image_date,satellite,sensor,source"
+                "&outputFormat=application/json"
             ),
-            "action_label": "Abrir mapa desta área no INPE",
-            "dossier_action_label": "Abrir mapa desta área no INPE",
-            "mode": "official_map_wms",
+            "action_label": "Ver ficha WFS oficial no INPE",
+            "dossier_action_label": "Ficha WFS oficial no INPE (PRODES)",
+            "mode": "official_records_wfs_json",
             "catalog_url": cat["inpe_prodes"],
         },
         "sicar_official": {
             "url": (
-                "https://geoserver.car.gov.br/geoserver/sicar/wms"
-                f"?service=WMS&version=1.1.0&request=GetMap&layers=sicar:sicar_imoveis_{uf_lower}"
-                f"&bbox={padded_bbox}&width=768&height=512&srs=EPSG:4326&format=application/openlayers"
-                f"&CQL_FILTER=cod_imovel%3D%27{cod_enc}%27"
+                "https://geoserver.car.gov.br/geoserver/sicar/ows"
+                f"?service=WFS&version=2.0.0&request=GetFeature&typeNames=sicar:sicar_imoveis_{uf_lower}"
+                f"&cql_filter=cod_imovel=%27{cod_enc}%27"
+                "&propertyName=cod_imovel,status_imovel,dat_criacao,area,condicao,uf,municipio,cod_municipio_ibge,m_fiscal,tipo_imovel"
+                "&outputFormat=application/json"
             ),
-            "action_label": "Abrir polígono oficial deste imóvel",
-            "dossier_action_label": "Perímetro oficial no SICAR GeoServer",
-            "mode": "official_map_wms",
+            "action_label": "Ver ficha WFS oficial no SICAR",
+            "dossier_action_label": "Ficha WFS oficial no SICAR GeoServer",
+            "mode": "official_records_wfs_json",
             "catalog_url": SICAR_PUBLIC_PORTAL_URL,
+        },
+        "mapbiomas_alerta": {
+            "url": f"https://plataforma.alerta.mapbiomas.org/car/{cod_enc}",
+            "action_label": "Ver imagens de satélite no MapBiomas Alerta",
+            "dossier_action_label": "Imagens antes/depois no MapBiomas Alerta",
+            "mode": "official_visual_satellite",
+            "catalog_url": MAPBIOMAS_ALERTA_CATALOG_URL,
         },
     }
     return links

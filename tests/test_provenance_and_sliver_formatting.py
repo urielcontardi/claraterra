@@ -222,9 +222,8 @@ assert.equal(fmtPct(4.2), "4,2%");
     assert res.returncode == 0, f"Node assertion failed:\nSTDOUT: {res.stdout}\nSTDERR: {res.stderr}"
 
 
-def test_build_property_audit_links_all_eight_urls_and_encoding() -> None:
+def test_build_property_audit_links_all_official_urls_and_encoding() -> None:
     cod = "PA-1500602-AD21F6F3E99E4C1797347C6D1EA55DFE"
-    # Polígono grande (> 0.02° -> margem 12% supera o mínimo de 0.002°)
     bbox_large = [-47.800000, -3.400000, -47.700000, -3.300000]
     links = build_property_audit_links(cod, "PA", bbox_large)
 
@@ -237,12 +236,15 @@ def test_build_property_audit_links_all_eight_urls_and_encoding() -> None:
         "icmbio_uc",
         "inpe_prodes",
         "sicar_official",
+        "mapbiomas_alerta",
     }
     assert set(links.keys()) == expected_keys
 
+    # Nenhum link deve retornar application/openlayers ("quadrado branco")
+    for entry in links.values():
+        assert "application/openlayers" not in entry["url"]
+
     exact_geom = "-47.800000,-3.400000,-47.700000,-3.300000"
-    # Margem +12% sobre 0.1° = 0.012°
-    padded_large = "-47.812000,-3.412000,-47.688000,-3.288000"
 
     pamgia_keys = ("ibama_embargo", "openasv_sinaflor", "funai_ti", "incra_quilombola", "sfb_cnfp_b")
     for k in pamgia_keys:
@@ -260,29 +262,56 @@ def test_build_property_audit_links_all_eight_urls_and_encoding() -> None:
     )
     assert "where=tipo%3D%27TIPO+B%27" in links["sfb_cnfp_b"]["url"]
 
-    wms_keys = ("icmbio_uc", "inpe_prodes", "sicar_official")
-    for k in wms_keys:
+    # 3 fichas oficiais WFS 2.0.0 JSON (sem OpenLayers)
+    for k in ("icmbio_uc", "inpe_prodes", "sicar_official"):
         entry = links[k]
-        assert entry["mode"] == "official_map_wms"
+        assert entry["mode"] == "official_records_wfs_json"
         assert entry["action_label"]
         assert entry["catalog_url"].startswith("https://")
-        assert f"bbox={padded_large}" in entry["url"]
-        assert "width=768&height=512&srs=EPSG:4326&format=application/openlayers" in entry["url"]
+        assert "service=WFS&version=2.0.0&request=GetFeature" in entry["url"]
+        assert "outputFormat=application/json" in entry["url"]
 
-    assert "layers=ICMBio:limiteucsfederais_a" in links["icmbio_uc"]["url"]
-    assert links["inpe_prodes"]["url"].count("year%3E%3D2019") == 6
-    assert "year>=2019" not in links["inpe_prodes"]["url"]
-    assert "layers=sicar:sicar_imoveis_pa" in links["sicar_official"]["url"]
-    assert f"CQL_FILTER=cod_imovel%3D%27{cod}%27" in links["sicar_official"]["url"]
+    # INPE PRODES: PA -> prodes-amazon-nb:yearly_deforestation_biome
+    inpe_url = links["inpe_prodes"]["url"]
+    assert "terrabrasilis.dpi.inpe.br/geoserver/prodes-amazon-nb/ows" in inpe_url
+    assert "typeNames=prodes-amazon-nb:yearly_deforestation_biome" in inpe_url
+    assert f"cql_filter=BBOX(geom,{exact_geom},%27EPSG:4326%27)+AND+year%3E%3D2019" in inpe_url
+    assert "propertyName=fid,uuid,state,main_class,class_name,year,area_km,image_date,satellite,sensor,source" in inpe_url
+    assert "year>=2019" not in inpe_url
 
-    # Polígono pequeno (< 0.01° -> aplica margem mínima de 0.002° nas 3 WMS, mantendo exato nas 5 PAMGIA)
+    # ICMBio/INDE WFS 2.0.0 (lat,lon order in EPSG::4326)
+    icmbio_url = links["icmbio_uc"]["url"]
+    assert "geoservicos.inde.gov.br/geoserver/ICMBio/ows" in icmbio_url
+    assert "typeNames=ICMBio:limiteucsfederais_a" in icmbio_url
+    assert "bbox=-3.400000,-47.800000,-3.300000,-47.700000,urn:ogc:def:crs:EPSG::4326" in icmbio_url
+    assert "propertyName=cd_cnuc,nome_uc,categoria,grupo,esfera,uf,municipio,cria_ano,cria_ato,ha_total,org_gestor" in icmbio_url
+
+    # SICAR WFS JSON ao vivo
+    sicar_url = links["sicar_official"]["url"]
+    assert "geoserver.car.gov.br/geoserver/sicar/ows" in sicar_url
+    assert "typeNames=sicar:sicar_imoveis_pa" in sicar_url
+    assert f"cql_filter=cod_imovel=%27{cod}%27" in sicar_url
+    assert "propertyName=cod_imovel,status_imovel,dat_criacao,area,condicao,uf,municipio,cod_municipio_ibge,m_fiscal,tipo_imovel" in sicar_url
+
+    # MapBiomas Alerta visual complementar
+    mb = links["mapbiomas_alerta"]
+    assert mb["mode"] == "official_visual_satellite"
+    assert mb["url"] == f"https://plataforma.alerta.mapbiomas.org/car/{cod}"
+
+    # Roteamento por UF/bioma no INPE PRODES
     bbox_small = [-47.800000, -15.800000, -47.799000, -15.799000]
-    links_small = build_property_audit_links(COD_DF_REGULAR, "DF", bbox_small)
-    assert "geometry=-47.800000,-15.800000,-47.799000,-15.799000" in links_small["ibama_embargo"]["url"]
-    assert "bbox=-47.802000,-15.802000,-47.797000,-15.797000" in links_small["icmbio_uc"]["url"]
-    assert "bbox=-47.802000,-15.802000,-47.797000,-15.797000" in links_small["inpe_prodes"]["url"]
-    assert "bbox=-47.802000,-15.802000,-47.797000,-15.797000" in links_small["sicar_official"]["url"]
-    assert "layers=sicar:sicar_imoveis_df" in links_small["sicar_official"]["url"]
+    for uf_code, expected_ws, expected_layer in (
+        ("DF", "prodes-cerrado-nb", "prodes-cerrado-nb:yearly_deforestation"),
+        ("MT", "prodes-cerrado-nb", "prodes-cerrado-nb:yearly_deforestation"),
+        ("CE", "prodes-caatinga-nb", "prodes-caatinga-nb:yearly_deforestation"),
+        ("PR", "prodes-mata-atlantica-nb", "prodes-mata-atlantica-nb:yearly_deforestation"),
+        ("RS", "prodes-pampa-nb", "prodes-pampa-nb:yearly_deforestation"),
+        ("AM", "prodes-amazon-nb", "prodes-amazon-nb:yearly_deforestation_biome"),
+    ):
+        uf_links = build_property_audit_links(f"{uf_code}-1234567-ABCDEF123456", uf_code, bbox_small)
+        assert f"/geoserver/{expected_ws}/ows?" in uf_links["inpe_prodes"]["url"]
+        assert f"typeNames={expected_layer}" in uf_links["inpe_prodes"]["url"]
+        assert f"typeNames=sicar:sicar_imoveis_{uf_code.lower()}" in uf_links["sicar_official"]["url"]
 
 
 def test_property_audit_links_present_in_imovel_detail_dossier_json_and_html() -> None:
@@ -295,6 +324,7 @@ def test_property_audit_links_present_in_imovel_detail_dossier_json_and_html() -
         "icmbio_uc",
         "inpe_prodes",
         "sicar_official",
+        "mapbiomas_alerta",
     }
     with TestClient(app) as client:
         r_detail = client.get(f"/api/v1/imoveis/{COD_DF_REGULAR}")
@@ -304,7 +334,11 @@ def test_property_audit_links_present_in_imovel_detail_dossier_json_and_html() -
         assert set((detail.get("audit_links") or {}).keys()) == expected_keys
         assert "pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/3/query?geometry=" in detail["audit_links"]["ibama_embargo"]["url"]
         assert "year%3E%3D2019" in detail["audit_links"]["inpe_prodes"]["url"]
-        assert f"cod_imovel%3D%27{COD_DF_REGULAR}%27" in detail["audit_links"]["sicar_official"]["url"]
+        assert "outputFormat=application/json" in detail["audit_links"]["inpe_prodes"]["url"]
+        assert f"cod_imovel=%27{COD_DF_REGULAR}%27" in detail["audit_links"]["sicar_official"]["url"]
+        assert detail["audit_links"]["mapbiomas_alerta"]["url"] == f"https://plataforma.alerta.mapbiomas.org/car/{COD_DF_REGULAR}"
+        for entry in detail["audit_links"].values():
+            assert "application/openlayers" not in entry["url"]
 
         r_dossier = client.post("/api/v1/dossier", json={"codes": [COD_DF_REGULAR]})
         assert r_dossier.status_code == 200
@@ -318,10 +352,11 @@ def test_property_audit_links_present_in_imovel_detail_dossier_json_and_html() -
         r_html = client.get(f"/api/v1/dossier/{COD_DF_REGULAR}/html")
         assert r_html.status_code == 200
         html_text = r_html.text
-        assert "Perímetro oficial no SICAR GeoServer" in html_text
+        assert "Ficha WFS oficial no SICAR GeoServer" in html_text
         assert "Auditar esta área no IBAMA" in html_text
-        assert "Abrir mapa desta área no INPE" in html_text
-        assert "Abrir mapa desta área na INDE" in html_text
-        assert "geoserver.car.gov.br/geoserver/sicar/wms?" in html_text
+        assert "Ficha WFS oficial no INPE (PRODES)" in html_text
+        assert "Ficha WFS oficial na INDE (ICMBio)" in html_text
+        assert "geoserver.car.gov.br/geoserver/sicar/ows?" in html_text
         assert "pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/3/query?geometry=" in html_text
         assert "year%3E%3D2019" in html_text
+        assert "application/openlayers" not in html_text
