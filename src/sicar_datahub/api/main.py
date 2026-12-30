@@ -104,6 +104,8 @@ def health() -> JSONResponse:
             "rer_dsp_compatible": False,  # Integração oficial não validada.
             "tiles_available": tiles_info["tiles_available"],
             "tiles_url": tiles_info["tiles_url"],
+            "official_tiles_available": tiles_info["official_tiles_available"],
+            "official_tiles_url": tiles_info["official_tiles_url"],
         }
     )
 

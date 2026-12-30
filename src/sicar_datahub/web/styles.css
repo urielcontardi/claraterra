@@ -779,7 +779,7 @@ details[open] > summary .filter-chevron {
   position: absolute;
   top: calc(100% + 9px);
   right: 0;
-  width: 320px;
+  width: 332px;
   max-width: calc(100vw - 24px);
   background: #ffffff;
   border: 1px solid #dce2dd;
@@ -873,16 +873,21 @@ details[open] > summary .filter-chevron {
 .layers-popover-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 10px 10px 11px;
+  gap: 3px;
+  padding: 8px 8px 9px;
+  max-height: min(460px, calc(100vh - 210px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .layer-toggle-row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 10px;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 9px;
   border: 1px solid transparent;
   cursor: pointer;
   user-select: none;
@@ -915,16 +920,54 @@ details[open] > summary .filter-chevron {
   flex-shrink: 0;
 }
 .swatch-prodes {
-  background: #eab308;
-  box-shadow: 0 0 0 2.5px rgba(234, 179, 8, 0.22);
+  background: #f59e0b;
+  box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.22);
 }
 .swatch-ibama {
-  background: #dc2626;
-  box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.2);
+  background: #ef4444;
+  box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.2);
+}
+.swatch-sinaflor {
+  background: #0284c7;
+  box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.22);
 }
 .swatch-icmbio {
   background: #0f766e;
   box-shadow: 0 0 0 2.5px rgba(15, 118, 110, 0.2);
+}
+.swatch-funai {
+  background: #7c3aed;
+  box-shadow: 0 0 0 2.5px rgba(124, 58, 237, 0.2);
+}
+.swatch-quilombola {
+  background: #db2777;
+  box-shadow: 0 0 0 2.5px rgba(219, 39, 119, 0.2);
+}
+.swatch-cnfp {
+  background: #15803d;
+  box-shadow: 0 0 0 2.5px rgba(21, 128, 61, 0.2);
+}
+.popup-official-block {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.popup-official-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.2px;
+  line-height: 1.35;
+  color: #e2ece6;
+}
+.popup-official-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
 }
 .layer-toggle-copy {
   display: flex;

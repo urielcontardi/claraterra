@@ -91,36 +91,171 @@ const BRAZIL_BOUNDS = [[-33.8, -73.9], [5.3, -34.8]];
 
 const VECTOR_SOURCE_ID = "car-brasil";
 const VECTOR_SOURCE_LAYER = "imoveis";
+const OFFICIAL_VECTOR_SOURCE_ID = "camadas-oficiais";
 const FALLBACK_SOURCE_ID = "imoveis-fallback";
 const SELECTED_SOURCE_ID = "selected-imovel";
 
+const OFFICIAL_LAYER_ORDER = [
+  "sfb_cnfp_b",
+  "icmbio_uc",
+  "funai_ti",
+  "incra_quilombola",
+  "openasv_sinaflor",
+  "inpe_prodes",
+  "ibama_embargo",
+];
+
+const OFFICIAL_OVERLAY_ALIASES = {
+  "inpe-prodes": "inpe_prodes",
+  "ibama-embargo": "ibama_embargo",
+  "openasv-sinaflor": "openasv_sinaflor",
+  "icmbio-uc": "icmbio_uc",
+  "funai-ti": "funai_ti",
+  "incra-quilombola": "incra_quilombola",
+  "sfb-cnfp-b": "sfb_cnfp_b",
+};
+
 const OFFICIAL_OVERLAYS = {
-  "inpe-prodes": {
-    sourceId: "wms-inpe-prodes",
-    layerId: "wms-inpe-prodes-layer",
-    checkboxId: "lyr-inpe-prodes",
-    tiles: [
+  inpe_prodes: {
+    sourceLayer: "inpe_prodes",
+    fillLayerId: "official-inpe_prodes-fill",
+    lineLayerId: "official-inpe_prodes-line",
+    wmsSourceId: "wms-inpe-prodes",
+    wmsLayerId: "wms-inpe-prodes-layer",
+    checkboxId: "lyr-inpe_prodes",
+    shortName: "PRODES",
+    swatch: "#F59E0B",
+    fillColor: "#F59E0B",
+    lineColorClean: "#B45309",
+    lineColorSat: "#FDE047",
+    fillOpacityClean: 0.38,
+    fillOpacitySat: 0.44,
+    lineWidth: 1.4,
+    wmsTiles: [
       "https://terrabrasilis.dpi.inpe.br/geoserver/wms?service=WMS&version=1.1.1&request=GetMap&layers=prodes-amazon-nb:yearly_deforestation_biome,prodes-cerrado-nb:yearly_deforestation,prodes-caatinga-nb:yearly_deforestation,prodes-mata-atlantica-nb:yearly_deforestation,prodes-pampa-nb:yearly_deforestation,prodes-pantanal-nb:yearly_deforestation&bbox={bbox-epsg-3857}&width=256&height=256&srs=EPSG:3857&format=image/png&transparent=true&CQL_FILTER=year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019;year%3E%3D2019",
     ],
-    opacity: 0.78,
+    wmsOpacity: 0.78,
   },
-  "ibama-embargo": {
-    sourceId: "wms-ibama-embargo",
-    layerId: "wms-ibama-embargo-layer",
-    checkboxId: "lyr-ibama-embargo",
-    tiles: [
+  ibama_embargo: {
+    sourceLayer: "ibama_embargo",
+    fillLayerId: "official-ibama_embargo-fill",
+    lineLayerId: "official-ibama_embargo-line",
+    wmsSourceId: "wms-ibama-embargo",
+    wmsLayerId: "wms-ibama-embargo-layer",
+    checkboxId: "lyr-ibama_embargo",
+    shortName: "Embargo IBAMA",
+    swatch: "#EF4444",
+    fillColor: "#EF4444",
+    lineColorClean: "#B91C1C",
+    lineColorSat: "#FCA5A5",
+    fillOpacityClean: 0.36,
+    fillOpacitySat: 0.42,
+    lineWidth: 1.6,
+    wmsTiles: [
       "https://pamgia.ibama.gov.br/server/rest/services/SISCOM/publico/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&layers=show:3&format=png32&transparent=true&f=image",
     ],
-    opacity: 0.78,
+    wmsOpacity: 0.78,
   },
-  "icmbio-uc": {
-    sourceId: "wms-icmbio-uc",
-    layerId: "wms-icmbio-uc-layer",
-    checkboxId: "lyr-icmbio-uc",
-    tiles: [
+  openasv_sinaflor: {
+    sourceLayer: "openasv_sinaflor",
+    fillLayerId: "official-openasv_sinaflor-fill",
+    lineLayerId: "official-openasv_sinaflor-line",
+    wmsSourceId: "wms-openasv-sinaflor",
+    wmsLayerId: "wms-openasv-sinaflor-layer",
+    checkboxId: "lyr-openasv_sinaflor",
+    shortName: "ASV SINAFLOR",
+    swatch: "#0284C7",
+    fillColor: "#0284C7",
+    lineColorClean: "#0369A1",
+    lineColorSat: "#38BDF8",
+    fillOpacityClean: 0.30,
+    fillOpacitySat: 0.36,
+    lineWidth: 1.5,
+    wmsTiles: [
+      "https://pamgia.ibama.gov.br/server/rest/services/SINAFLORGEO/sinaflor_proj_externo_merge_a/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&layers=show:6&format=png32&transparent=true&f=image",
+    ],
+    wmsOpacity: 0.72,
+  },
+  icmbio_uc: {
+    sourceLayer: "icmbio_uc",
+    fillLayerId: "official-icmbio_uc-fill",
+    lineLayerId: "official-icmbio_uc-line",
+    wmsSourceId: "wms-icmbio-uc",
+    wmsLayerId: "wms-icmbio-uc-layer",
+    checkboxId: "lyr-icmbio_uc",
+    shortName: "UC ICMBio",
+    swatch: "#0F766E",
+    fillColor: "#0F766E",
+    lineColorClean: "#115E59",
+    lineColorSat: "#2DD4BF",
+    fillOpacityClean: 0.22,
+    fillOpacitySat: 0.26,
+    lineWidth: 1.6,
+    wmsTiles: [
       "https://geoservicos.inde.gov.br/geoserver/ICMBio/wms?service=WMS&version=1.1.1&request=GetMap&layers=ICMBio:limiteucsfederais_a&bbox={bbox-epsg-3857}&width=256&height=256&srs=EPSG:3857&format=image/png&transparent=true",
     ],
-    opacity: 0.56,
+    wmsOpacity: 0.56,
+  },
+  funai_ti: {
+    sourceLayer: "funai_ti",
+    fillLayerId: "official-funai_ti-fill",
+    lineLayerId: "official-funai_ti-line",
+    wmsSourceId: "wms-funai-ti",
+    wmsLayerId: "wms-funai-ti-layer",
+    checkboxId: "lyr-funai_ti",
+    shortName: "TI FUNAI",
+    swatch: "#7C3AED",
+    fillColor: "#7C3AED",
+    lineColorClean: "#5B21B6",
+    lineColorSat: "#C4B5FD",
+    fillOpacityClean: 0.24,
+    fillOpacitySat: 0.28,
+    lineWidth: 1.6,
+    wmsTiles: [
+      "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_terra_indigena_a/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&layers=show:12&format=png32&transparent=true&f=image",
+    ],
+    wmsOpacity: 0.60,
+  },
+  incra_quilombola: {
+    sourceLayer: "incra_quilombola",
+    fillLayerId: "official-incra_quilombola-fill",
+    lineLayerId: "official-incra_quilombola-line",
+    wmsSourceId: "wms-incra-quilombola",
+    wmsLayerId: "wms-incra-quilombola-layer",
+    checkboxId: "lyr-incra_quilombola",
+    shortName: "Quilombo INCRA",
+    swatch: "#DB2777",
+    fillColor: "#DB2777",
+    lineColorClean: "#9D174D",
+    lineColorSat: "#F9A8D4",
+    fillOpacityClean: 0.26,
+    fillOpacitySat: 0.32,
+    lineWidth: 1.6,
+    wmsTiles: [
+      "https://pamgia.ibama.gov.br/server/rest/services/BasesSincronizadas/lim_quilombos_incra_a/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&layers=show:0&format=png32&transparent=true&f=image",
+    ],
+    wmsOpacity: 0.62,
+  },
+  sfb_cnfp_b: {
+    sourceLayer: "sfb_cnfp_b",
+    fillLayerId: "official-sfb_cnfp_b-fill",
+    lineLayerId: "official-sfb_cnfp_b-line",
+    wmsSourceId: "wms-sfb-cnfp-b",
+    wmsLayerId: "wms-sfb-cnfp-b-layer",
+    checkboxId: "lyr-sfb_cnfp_b",
+    shortName: "Floresta Pública SFB",
+    swatch: "#15803D",
+    fillColor: "#15803D",
+    lineColorClean: "#166534",
+    lineColorSat: "#4ADE80",
+    fillOpacityClean: 0.20,
+    fillOpacitySat: 0.24,
+    lineWidth: 1.5,
+    lineDasharray: [3, 2],
+    wmsTiles: [
+      "https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/lim_area_nao_destinada_a/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&layers=show:6&format=png32&transparent=true&f=image",
+    ],
+    wmsOpacity: 0.54,
   },
 };
 
@@ -129,6 +264,9 @@ let mapIsMapLibre = false;
 let mapStyleLoaded = false;
 let pmtilesProtocolRegistered = false;
 let pmtilesActive = false;
+let officialPmtilesActive = false;
+let officialPmtilesLayers = [];
+let officialHoverShowing = false;
 let currentBasemapMode = "clean";
 let ufMarkers = [];
 let ufMarkersVisible = true;
@@ -137,7 +275,15 @@ let hoveredFeatureId = null;
 let pendingGpuFilters = null;
 let pendingGpuMunicipio = "";
 let pendingSelectedFeature = null;
-let activeOverlays = { "inpe-prodes": false, "ibama-embargo": false, "icmbio-uc": false };
+let activeOverlays = {
+  inpe_prodes: false,
+  ibama_embargo: false,
+  openasv_sinaflor: false,
+  icmbio_uc: false,
+  funai_ti: false,
+  incra_quilombola: false,
+  sfb_cnfp_b: false,
+};
 let charts = {};
 let lastItems = [];
 let lastClusters = [];
@@ -890,6 +1036,7 @@ function setBasemapMode(mode) {
       map.setLayoutProperty("basemap-sat-layer", "visibility", currentBasemapMode === "sat" ? "visible" : "none");
     }
     updateVectorPaintMode();
+    updateOfficialVectorPaintMode();
   } else if (map && !mapIsMapLibre) {
     if (currentBasemapMode === "sat") {
       if (map.hasLayer && cleanTiles && map.hasLayer(cleanTiles)) map.removeLayer(cleanTiles);
@@ -1001,6 +1148,12 @@ function setOfficialLayersPopoverOpen(isOpen, options = {}) {
 
   if (open) {
     syncOfficialLayersBasemapFooter();
+    updateOfficialLayersProvenance();
+    if (!assessmentSourcesCache) {
+      ensureAssessmentSources().then((src) => {
+        if (src) updateOfficialLayersProvenance(src);
+      });
+    }
     clampOfficialLayersPopover();
     if (typeof requestAnimationFrame === "function") {
       requestAnimationFrame(() => clampOfficialLayersPopover());
@@ -1026,40 +1179,170 @@ function setInspectorOpen(isOpen) {
   setTimeout(clampOfficialLayersPopover, 200);
 }
 
-function applyOfficialOverlayLayer(key, enabled) {
+function normalizeOverlayKey(key) {
+  if (!key) return "";
+  return OFFICIAL_OVERLAY_ALIASES[key] || key;
+}
+
+function updateOfficialLayersProvenance(sourcesPayload = assessmentSourcesCache) {
+  const el = document.getElementById("official-layers-provenance");
+  if (!el) return;
+  if (!officialPmtilesActive) {
+    el.textContent = "Consultadas direto nos servidores públicos (WMS)";
+    return;
+  }
+  let latestIso = "";
+  const list = Array.isArray(sourcesPayload?.sources) ? sourcesPayload.sources : [];
+  list.forEach((s) => {
+    const iso = String(s?.retrieved_at_utc || "");
+    if (iso && iso > latestIso) latestIso = iso;
+  });
+  if (!latestIso && sourcesPayload?.generated_at_utc) {
+    latestIso = String(sourcesPayload.generated_at_utc);
+  }
+  if (latestIso) {
+    el.textContent = `Snapshot oficial · ${formatSnapshotDateBr(latestIso)} · 60 FPS local`;
+  } else {
+    el.textContent = "7 bases federais · 60 FPS local";
+  }
+}
+
+function updateOfficialVectorPaintMode() {
+  if (!mapIsMapLibre || !map || !mapStyleLoaded || !officialPmtilesActive) return;
+  const isSat = currentBasemapMode === "sat";
+  OFFICIAL_LAYER_ORDER.forEach((key) => {
+    const cfg = OFFICIAL_OVERLAYS[key];
+    if (!cfg) return;
+    if (map.getLayer(cfg.fillLayerId)) {
+      map.setPaintProperty(
+        cfg.fillLayerId,
+        "fill-opacity",
+        isSat ? cfg.fillOpacitySat : cfg.fillOpacityClean
+      );
+    }
+    if (map.getLayer(cfg.lineLayerId)) {
+      map.setPaintProperty(
+        cfg.lineLayerId,
+        "line-color",
+        isSat ? cfg.lineColorSat : cfg.lineColorClean
+      );
+    }
+  });
+}
+
+function registerOfficialVectorLayers(pmtilesUrl, availableLayers = null) {
+  if (!mapIsMapLibre || !map || !mapStyleLoaded) return;
+  if (!map.getSource(OFFICIAL_VECTOR_SOURCE_ID)) {
+    map.addSource(OFFICIAL_VECTOR_SOURCE_ID, {
+      type: "vector",
+      url: pmtilesUrl,
+    });
+  }
+  const layerSet =
+    Array.isArray(availableLayers) && availableLayers.length
+      ? new Set(availableLayers)
+      : new Set(OFFICIAL_LAYER_ORDER);
+  const beforeId = map.getLayer("selected-imovel-fill") ? "selected-imovel-fill" : undefined;
+  const isSat = currentBasemapMode === "sat";
+
+  OFFICIAL_LAYER_ORDER.forEach((key) => {
+    const cfg = OFFICIAL_OVERLAYS[key];
+    if (!cfg || !layerSet.has(cfg.sourceLayer)) return;
+    const vis = activeOverlays[key] ? "visible" : "none";
+    if (!map.getLayer(cfg.fillLayerId)) {
+      map.addLayer(
+        {
+          id: cfg.fillLayerId,
+          type: "fill",
+          source: OFFICIAL_VECTOR_SOURCE_ID,
+          "source-layer": cfg.sourceLayer,
+          layout: { visibility: vis },
+          paint: {
+            "fill-color": cfg.fillColor,
+            "fill-opacity": isSat ? cfg.fillOpacitySat : cfg.fillOpacityClean,
+          },
+        },
+        beforeId
+      );
+    }
+    if (!map.getLayer(cfg.lineLayerId)) {
+      const linePaint = {
+        "line-color": isSat ? cfg.lineColorSat : cfg.lineColorClean,
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          4, Math.max(0.8, cfg.lineWidth * 0.6),
+          10, cfg.lineWidth,
+          14, cfg.lineWidth + 0.6,
+        ],
+        "line-opacity": 0.92,
+      };
+      if (cfg.lineDasharray) {
+        linePaint["line-dasharray"] = cfg.lineDasharray;
+      }
+      map.addLayer(
+        {
+          id: cfg.lineLayerId,
+          type: "line",
+          source: OFFICIAL_VECTOR_SOURCE_ID,
+          "source-layer": cfg.sourceLayer,
+          layout: { visibility: vis },
+          paint: linePaint,
+        },
+        beforeId
+      );
+    }
+  });
+}
+
+function applyOfficialOverlayLayer(rawKey, enabled) {
+  const key = normalizeOverlayKey(rawKey);
   const cfg = OFFICIAL_OVERLAYS[key];
   if (!cfg || !mapIsMapLibre || !map || !mapStyleLoaded) return;
 
+  if (officialPmtilesActive && map.getLayer(cfg.fillLayerId)) {
+    const vis = enabled ? "visible" : "none";
+    map.setLayoutProperty(cfg.fillLayerId, "visibility", vis);
+    if (map.getLayer(cfg.lineLayerId)) {
+      map.setLayoutProperty(cfg.lineLayerId, "visibility", vis);
+    }
+    return;
+  }
+
+  // Fallback gracioso para WMS caso camadas_oficiais.pmtiles não esteja disponível
+  if (!cfg.wmsTiles || !cfg.wmsTiles.length) return;
   if (enabled) {
-    if (!map.getSource(cfg.sourceId)) {
-      map.addSource(cfg.sourceId, {
+    if (!map.getSource(cfg.wmsSourceId)) {
+      map.addSource(cfg.wmsSourceId, {
         type: "raster",
-        tiles: cfg.tiles,
+        tiles: cfg.wmsTiles,
         tileSize: 256,
         maxzoom: 18,
       });
     }
-    if (!map.getLayer(cfg.layerId)) {
+    if (!map.getLayer(cfg.wmsLayerId)) {
       const beforeId = map.getLayer("selected-imovel-fill") ? "selected-imovel-fill" : undefined;
       map.addLayer(
         {
-          id: cfg.layerId,
+          id: cfg.wmsLayerId,
           type: "raster",
-          source: cfg.sourceId,
+          source: cfg.wmsSourceId,
           layout: { visibility: "visible" },
-          paint: { "raster-opacity": cfg.opacity },
+          paint: { "raster-opacity": cfg.wmsOpacity || 0.72 },
         },
         beforeId
       );
     } else {
-      map.setLayoutProperty(cfg.layerId, "visibility", "visible");
+      map.setLayoutProperty(cfg.wmsLayerId, "visibility", "visible");
     }
-  } else if (map.getLayer(cfg.layerId)) {
-    map.setLayoutProperty(cfg.layerId, "visibility", "none");
+  } else if (map.getLayer(cfg.wmsLayerId)) {
+    map.setLayoutProperty(cfg.wmsLayerId, "visibility", "none");
   }
 }
 
-function setOfficialOverlay(key, enabled) {
+function setOfficialOverlay(rawKey, enabled) {
+  const key = normalizeOverlayKey(rawKey);
   const cfg = OFFICIAL_OVERLAYS[key];
   if (!cfg) return;
   activeOverlays[key] = Boolean(enabled);
@@ -1067,6 +1350,89 @@ function setOfficialOverlay(key, enabled) {
   if (cb) cb.checked = activeOverlays[key];
   updateOfficialLayersBadge();
   applyOfficialOverlayLayer(key, activeOverlays[key]);
+}
+
+function formatOfficialFeatureSummary(layerKey, props = {}) {
+  const cfg = OFFICIAL_OVERLAYS[layerKey];
+  if (!cfg) return null;
+  const label = String(props.label || props.name || "").trim();
+  const areaNum = Number(props.area_ha);
+  const areaTxt = Number.isFinite(areaNum) && areaNum > 0
+    ? (areaNum < 0.05 ? " · < 0,05 ha" : ` · ${fmtNum(areaNum, 1)} ha`)
+    : "";
+
+  if (layerKey === "inpe_prodes") {
+    const yr = props.year ? ` ${props.year}` : " ≥ 2019";
+    const biome = props.biome ? ` · ${props.biome}` : "";
+    return { color: cfg.swatch, text: `PRODES${yr}${biome}${areaTxt}` };
+  }
+  if (layerKey === "ibama_embargo") {
+    const extra = label ? ` · ${label}` : props.municipio ? ` · ${props.municipio}` : "";
+    return { color: cfg.swatch, text: `Embargo IBAMA${extra}${areaTxt}` };
+  }
+  if (layerKey === "openasv_sinaflor") {
+    const extra = label ? ` · ${label}` : props.municipio ? ` · ${props.municipio}` : "";
+    return { color: cfg.swatch, text: `ASV SINAFLOR${extra}${areaTxt}` };
+  }
+  if (layerKey === "icmbio_uc") {
+    return { color: cfg.swatch, text: label ? `UC ICMBio · ${label}` : `UC ICMBio${areaTxt}` };
+  }
+  if (layerKey === "funai_ti") {
+    const phase = props.status ? ` (${props.status})` : "";
+    return { color: cfg.swatch, text: label ? `TI FUNAI · ${label}${phase}` : `TI FUNAI${areaTxt}` };
+  }
+  if (layerKey === "incra_quilombola") {
+    return { color: cfg.swatch, text: label ? `Quilombo INCRA · ${label}` : `Quilombo INCRA${areaTxt}` };
+  }
+  if (layerKey === "sfb_cnfp_b") {
+    return { color: cfg.swatch, text: label ? `Floresta Pública SFB · ${label}` : `Floresta Pública SFB${areaTxt}` };
+  }
+  return { color: cfg.swatch, text: `${cfg.shortName}${label ? ` · ${label}` : ""}` };
+}
+
+function queryOfficialFeaturesAtPoint(point) {
+  if (!mapIsMapLibre || !map || !mapStyleLoaded || !officialPmtilesActive || !point) return [];
+  const activeFillLayers = [];
+  for (let i = OFFICIAL_LAYER_ORDER.length - 1; i >= 0; i -= 1) {
+    const key = OFFICIAL_LAYER_ORDER[i];
+    const cfg = OFFICIAL_OVERLAYS[key];
+    if (activeOverlays[key] && cfg && map.getLayer(cfg.fillLayerId)) {
+      activeFillLayers.push(cfg.fillLayerId);
+    }
+  }
+  if (!activeFillLayers.length) return [];
+
+  let feats = [];
+  try {
+    feats = map.queryRenderedFeatures(point, { layers: activeFillLayers }) || [];
+  } catch (_) {
+    return [];
+  }
+  const seen = new Set();
+  const hits = [];
+  for (let i = 0; i < feats.length && hits.length < 3; i += 1) {
+    const f = feats[i];
+    const layerKey = f?.sourceLayer || String(f?.layer?.id || "").replace(/^official-/, "").replace(/-fill$/, "");
+    const item = formatOfficialFeatureSummary(layerKey, f?.properties || {});
+    if (!item) continue;
+    const dedupKey = `${layerKey}:${item.text}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+    hits.push(item);
+  }
+  return hits;
+}
+
+function buildOfficialHoverLinesHtml(hits, standalone = false) {
+  if (!hits || !hits.length) return "";
+  const lines = hits
+    .map(
+      (h) =>
+        `<div class="popup-official-line"><span class="popup-official-dot" style="background:${escapeHtml(h.color)}"></span><span>${escapeHtml(h.text)}</span></div>`
+    )
+    .join("");
+  if (standalone) return lines;
+  return `<div class="popup-official-block">${lines}</div>`;
 }
 
 function computeGeoJsonBbox(geometryOrItems) {
@@ -1212,9 +1578,12 @@ function attachVectorInteractionHandlers(layerId, isVectorPmtiles) {
     }
 
     if (hoverPopup) {
+      const officialHits = queryOfficialFeaturesAtPoint(e.point);
+      const html = `${buildFeatureHoverHtml(feat.properties || {})}${buildOfficialHoverLinesHtml(officialHits, false)}`;
+      officialHoverShowing = false;
       hoverPopup
         .setLngLat(e.lngLat)
-        .setHTML(buildFeatureHoverHtml(feat.properties || {}))
+        .setHTML(html)
         .addTo(map);
     }
   });
@@ -1372,6 +1741,66 @@ function initMapLibre() {
       pmtilesActive = false;
       attachVectorInteractionHandlers("imoveis-fallback-fill", false);
     }
+
+    const canUseOfficialPmtiles = Boolean(
+      status &&
+        status.official_tiles_available &&
+        status.official_tiles_url &&
+        typeof pmtiles !== "undefined" &&
+        pmtilesProtocolRegistered
+    );
+    if (canUseOfficialPmtiles) {
+      officialPmtilesActive = true;
+      officialPmtilesLayers = Array.isArray(status.official_layers) ? status.official_layers : OFFICIAL_LAYER_ORDER;
+      const officialUrl = `pmtiles://${window.location.origin}${status.official_tiles_url}`;
+      registerOfficialVectorLayers(officialUrl, officialPmtilesLayers);
+      map.on("mousemove", (e) => {
+        if (!officialPmtilesActive || !hoverPopup) return;
+        const anyOfficialOn = Object.values(activeOverlays).some(Boolean);
+        if (!anyOfficialOn) {
+          if (officialHoverShowing) {
+            officialHoverShowing = false;
+            hoverPopup.remove();
+          }
+          return;
+        }
+        // Se estiver sobre imóvel CAR, o handler da camada de imóveis já exibe o tooltip enriquecido
+        const carLayer = pmtilesActive ? "imoveis-fill" : "imoveis-fallback-fill";
+        let carHits = [];
+        if (map.getLayer(carLayer)) {
+          try {
+            carHits = map.queryRenderedFeatures(e.point, { layers: [carLayer] }) || [];
+          } catch (_) {
+            carHits = [];
+          }
+        }
+        if (carHits.length > 0) return;
+        const officialHits = queryOfficialFeaturesAtPoint(e.point);
+        if (officialHits.length > 0) {
+          officialHoverShowing = true;
+          hoverPopup
+            .setLngLat(e.lngLat)
+            .setHTML(buildOfficialHoverLinesHtml(officialHits, true))
+            .addTo(map);
+        } else if (officialHoverShowing) {
+          officialHoverShowing = false;
+          hoverPopup.remove();
+        }
+      });
+      map.on("mouseout", () => {
+        if (officialHoverShowing && hoverPopup) {
+          officialHoverShowing = false;
+          hoverPopup.remove();
+        }
+      });
+    } else {
+      officialPmtilesActive = false;
+      officialPmtilesLayers = [];
+    }
+    updateOfficialLayersProvenance();
+    ensureAssessmentSources().then((src) => {
+      if (src) updateOfficialLayersProvenance(src);
+    });
 
     // Flush any pending basemap, overlays, or selected property highlight
     setBasemapMode(currentBasemapMode);
@@ -2331,16 +2760,25 @@ function getRelevantOverlaysForProperty(d) {
   const t = d?.assessment_v2?.themes || {};
   const list = [];
   if (t.prodes_2019?.status === "intersecao" || t.prodes_2021?.status === "intersecao") {
-    list.push("inpe-prodes");
+    list.push("inpe_prodes");
   }
   if (t.ibama_embargo?.status === "intersecao") {
-    list.push("ibama-embargo");
+    list.push("ibama_embargo");
+  }
+  if (t.openasv_sinaflor?.status === "intersecao") {
+    list.push("openasv_sinaflor");
   }
   if (t.icmbio_uc?.status === "intersecao") {
-    list.push("icmbio-uc");
+    list.push("icmbio_uc");
   }
-  if (!list.length && t.openasv_sinaflor?.status === "intersecao") {
-    list.push("inpe-prodes");
+  if (t.funai_ti?.status === "intersecao") {
+    list.push("funai_ti");
+  }
+  if (t.quilombola?.status === "intersecao") {
+    list.push("incra_quilombola");
+  }
+  if (t.cnfp_b?.status === "intersecao") {
+    list.push("sfb_cnfp_b");
   }
   return list;
 }

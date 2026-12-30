@@ -167,3 +167,82 @@ def test_tiles_status_and_health_when_available(sample_pmtiles: tuple[Path, byte
     assert r_health.status_code == 200
     assert r_health.json()["tiles_available"] is True
     assert r_health.json()["tiles_url"] == "/tiles/car_brasil.pmtiles"
+
+
+@pytest.fixture()
+def sample_official_pmtiles(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, bytes]:
+    """Cria um arquivo binário sintético PMTiles v3 para camadas_oficiais.pmtiles em tmp_path."""
+    header = b"PMTiles\x03" + bytes((i * 13) % 256 for i in range(119))
+    body = bytes((i * 19 + 11) % 256 for i in range(6144))
+    payload = header + body
+    official_file = tmp_path / "camadas_oficiais.pmtiles"
+    official_file.write_bytes(payload)
+    monkeypatch.setenv("CAR_OFFICIAL_PMTILES_PATH", str(official_file))
+    return official_file, payload
+
+
+def test_official_pmtiles_head_range_206_416_and_status(
+    sample_pmtiles: tuple[Path, bytes],
+    sample_official_pmtiles: tuple[Path, bytes],
+) -> None:
+    _, official_payload = sample_official_pmtiles
+    client = TestClient(app)
+
+    r_head = client.head("/tiles/camadas_oficiais.pmtiles")
+    assert r_head.status_code == 200
+    assert r_head.content == b""
+    assert r_head.headers["accept-ranges"] == "bytes"
+    assert r_head.headers["content-length"] == str(len(official_payload))
+    assert r_head.headers["content-type"] == "application/octet-stream"
+    assert "max-age=86400" in r_head.headers["cache-control"]
+    assert r_head.headers.get("etag")
+
+    r_206 = client.get(
+        "/tiles/camadas_oficiais.pmtiles",
+        headers={"Range": "bytes=0-126", "Accept-Encoding": "gzip, deflate"},
+    )
+    assert r_206.status_code == 206
+    assert r_206.headers["accept-ranges"] == "bytes"
+    assert r_206.headers["content-type"] == "application/octet-stream"
+    assert r_206.headers["content-range"] == f"bytes 0-126/{len(official_payload)}"
+    assert r_206.headers["content-length"] == "127"
+    assert "content-encoding" not in r_206.headers
+    assert r_206.content == official_payload[:127]
+    assert r_206.content[:8] == b"PMTiles\x03"
+
+    r_416 = client.get("/tiles/camadas_oficiais.pmtiles", headers={"Range": "bytes=999999-1000000"})
+    assert r_416.status_code == 416
+    assert r_416.headers["content-range"] == f"bytes */{len(official_payload)}"
+    assert r_416.headers["accept-ranges"] == "bytes"
+
+    r_status = client.get("/api/v1/tiles/status")
+    assert r_status.status_code == 200
+    body = r_status.json()
+    assert body["official_tiles_available"] is True
+    assert body["official_tiles_url"] == "/tiles/camadas_oficiais.pmtiles"
+    assert body["official_tiles_size_bytes"] == len(official_payload)
+    assert body["official_layers"] == [
+        "inpe_prodes",
+        "ibama_embargo",
+        "openasv_sinaflor",
+        "icmbio_uc",
+        "funai_ti",
+        "incra_quilombola",
+        "sfb_cnfp_b",
+    ]
+
+
+def test_missing_official_pmtiles_returns_404_and_status_false(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CAR_OFFICIAL_PMTILES_PATH", str(tmp_path / "missing_official.pmtiles"))
+    client = TestClient(app)
+
+    assert client.head("/tiles/camadas_oficiais.pmtiles").status_code == 404
+    assert client.get("/tiles/camadas_oficiais.pmtiles", headers={"Range": "bytes=0-126"}).status_code == 404
+
+    body = client.get("/api/v1/tiles/status").json()
+    assert body["official_tiles_available"] is False
+    assert body["official_tiles_url"] is None
+    assert body["official_tiles_size_bytes"] == 0
+    assert body["official_layers"] == []

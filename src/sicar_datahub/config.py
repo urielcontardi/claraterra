@@ -12,6 +12,16 @@ RULES_DIR = BASE_DIR / "rules"
 DPG_INTERNATIONAL_DIR = DATA_DIR / "dpg_international"
 TILES_DIR = DATA_DIR / "tiles"
 PMTILES_FILENAME = "car_brasil.pmtiles"
+OFFICIAL_PMTILES_FILENAME = "camadas_oficiais.pmtiles"
+OFFICIAL_LAYERS: tuple[str, ...] = (
+    "inpe_prodes",
+    "ibama_embargo",
+    "openasv_sinaflor",
+    "icmbio_uc",
+    "funai_ti",
+    "incra_quilombola",
+    "sfb_cnfp_b",
+)
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
 
@@ -21,6 +31,14 @@ def resolve_pmtiles_path() -> Path:
     if env_val is not None and env_val.strip():
         return Path(env_val.strip())
     return TILES_DIR / PMTILES_FILENAME
+
+
+def resolve_official_pmtiles_path() -> Path:
+    """Resolve o caminho do arquivo PMTiles das 7 camadas oficiais (`CAR_OFFICIAL_PMTILES_PATH` ou `DATA_DIR/tiles/camadas_oficiais.pmtiles`)."""
+    env_val = os.getenv("CAR_OFFICIAL_PMTILES_PATH")
+    if env_val is not None and env_val.strip():
+        return Path(env_val.strip())
+    return TILES_DIR / OFFICIAL_PMTILES_FILENAME
 
 
 def resolve_assessment_v2_dir() -> Path | None:

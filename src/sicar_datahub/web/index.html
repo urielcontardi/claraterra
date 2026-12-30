@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=claraterra9" />
+  <link rel="stylesheet" href="/static/styles.css?v=claraterra10" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
   <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -212,26 +212,26 @@
             <div class="layers-popover hidden" id="official-layers-popover" role="dialog" aria-labelledby="official-layers-title">
               <div class="layers-popover-head">
                 <div class="layers-popover-head-top">
-                  <strong id="official-layers-title">Camadas oficiais ao vivo</strong>
+                  <strong id="official-layers-title">Camadas oficiais</strong>
                   <div class="layers-popover-head-actions">
                     <button type="button" class="layers-clear-btn hidden" id="btn-clear-official-layers">Limpar</button>
                     <button type="button" class="layers-close-btn" id="btn-close-official-layers" aria-label="Fechar camadas oficiais">×</button>
                   </div>
                 </div>
-                <span class="layers-popover-sub">Consultadas direto nos servidores públicos</span>
+                <span class="layers-popover-sub" id="official-layers-provenance">7 bases federais · 60 FPS local</span>
               </div>
               <div class="layers-popover-list" role="group" aria-label="Selecionar camadas oficiais">
-                <label class="layer-toggle-row" for="lyr-inpe-prodes" data-overlay-row="inpe-prodes">
-                  <input type="checkbox" class="layer-switch-input" id="lyr-inpe-prodes" data-overlay="inpe-prodes" role="switch" aria-checked="false" />
+                <label class="layer-toggle-row" for="lyr-inpe_prodes" data-overlay-row="inpe_prodes">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-inpe_prodes" data-overlay="inpe_prodes" role="switch" aria-checked="false" />
                   <span class="layer-swatch swatch-prodes" aria-hidden="true"></span>
                   <span class="layer-toggle-copy">
-                    <strong>Desmatamento (INPE PRODES)</strong>
-                    <small>TerraBrasilis · alertas ≥ 2019 (6 biomas)</small>
+                    <strong>Desmatamento recente (INPE PRODES)</strong>
+                    <small>Alertas ≥ 2019 · 6 biomas</small>
                   </span>
                   <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
                 </label>
-                <label class="layer-toggle-row" for="lyr-ibama-embargo" data-overlay-row="ibama-embargo">
-                  <input type="checkbox" class="layer-switch-input" id="lyr-ibama-embargo" data-overlay="ibama-embargo" role="switch" aria-checked="false" />
+                <label class="layer-toggle-row" for="lyr-ibama_embargo" data-overlay-row="ibama_embargo">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-ibama_embargo" data-overlay="ibama_embargo" role="switch" aria-checked="false" />
                   <span class="layer-swatch swatch-ibama" aria-hidden="true"></span>
                   <span class="layer-toggle-copy">
                     <strong>Embargos ambientais (IBAMA)</strong>
@@ -239,12 +239,48 @@
                   </span>
                   <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
                 </label>
-                <label class="layer-toggle-row" for="lyr-icmbio-uc" data-overlay-row="icmbio-uc">
-                  <input type="checkbox" class="layer-switch-input" id="lyr-icmbio-uc" data-overlay="icmbio-uc" role="switch" aria-checked="false" />
+                <label class="layer-toggle-row" for="lyr-openasv_sinaflor" data-overlay-row="openasv_sinaflor">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-openasv_sinaflor" data-overlay="openasv_sinaflor" role="switch" aria-checked="false" />
+                  <span class="layer-swatch swatch-sinaflor" aria-hidden="true"></span>
+                  <span class="layer-toggle-copy">
+                    <strong>Autorizações de supressão (SINAFLOR)</strong>
+                    <small>OpenASV / IBAMA · UAS e ASV</small>
+                  </span>
+                  <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
+                </label>
+                <label class="layer-toggle-row" for="lyr-icmbio_uc" data-overlay-row="icmbio_uc">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-icmbio_uc" data-overlay="icmbio_uc" role="switch" aria-checked="false" />
                   <span class="layer-swatch swatch-icmbio" aria-hidden="true"></span>
                   <span class="layer-toggle-copy">
                     <strong>Unidades de Conservação (ICMBio)</strong>
-                    <small>INDE GeoServer · UCs federais</small>
+                    <small>INDE · UCs federais</small>
+                  </span>
+                  <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
+                </label>
+                <label class="layer-toggle-row" for="lyr-funai_ti" data-overlay-row="funai_ti">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-funai_ti" data-overlay="funai_ti" role="switch" aria-checked="false" />
+                  <span class="layer-swatch swatch-funai" aria-hidden="true"></span>
+                  <span class="layer-toggle-copy">
+                    <strong>Terras Indígenas (FUNAI)</strong>
+                    <small>Limites oficiais federais</small>
+                  </span>
+                  <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
+                </label>
+                <label class="layer-toggle-row" for="lyr-incra_quilombola" data-overlay-row="incra_quilombola">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-incra_quilombola" data-overlay="incra_quilombola" role="switch" aria-checked="false" />
+                  <span class="layer-swatch swatch-quilombola" aria-hidden="true"></span>
+                  <span class="layer-toggle-copy">
+                    <strong>Territórios Quilombolas (INCRA)</strong>
+                    <small>Áreas delimitadas e tituladas</small>
+                  </span>
+                  <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
+                </label>
+                <label class="layer-toggle-row" for="lyr-sfb_cnfp_b" data-overlay-row="sfb_cnfp_b">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-sfb_cnfp_b" data-overlay="sfb_cnfp_b" role="switch" aria-checked="false" />
+                  <span class="layer-swatch swatch-cnfp" aria-hidden="true"></span>
+                  <span class="layer-toggle-copy">
+                    <strong>Florestas Públicas Não Destinadas (SFB)</strong>
+                    <small>CNFP Tipo B · terras públicas</small>
                   </span>
                   <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
                 </label>
@@ -700,6 +736,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js?v=claraterra9"></script>
+  <script src="/static/app.js?v=claraterra10"></script>
 </body>
 </html>
