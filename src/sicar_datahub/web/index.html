@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css?v=claraterra7" />
+  <link rel="stylesheet" href="/static/styles.css?v=claraterra8" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
   <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -45,7 +45,7 @@
 
   <!-- VIEW 1: CONSULTAR IMÓVEL (MAPA FULL-BLEED + CARTÃO COMPACTO) -->
   <section id="view-map" class="view active" role="tabpanel">
-    <div class="map-stage">
+    <div class="map-stage" id="map-stage">
       <!-- FLOATING LEFT CARD (FIRST ON MOBILE ABOVE THE FOLD) -->
       <aside class="floating-panel" aria-label="Busca e filtros de imóveis rurais">
         <div class="panel-intro">
@@ -190,7 +190,7 @@
         <div id="map" class="map-canvas" aria-label="Mapa interativo de imóveis rurais do CAR"></div>
 
         <!-- TOP-RIGHT MAP CONTROLS -->
-        <div class="map-floating-controls">
+        <div class="map-floating-controls" id="map-floating-controls">
           <button type="button" class="btn-national-reset" id="btn-brazil-view" title="Voltar para o mapa completo do Brasil">
             Ver Brasil
           </button>
@@ -199,39 +199,72 @@
             <button type="button" class="seg-btn" id="base-sat">Satélite</button>
           </div>
           <div class="layers-popover-wrap" id="official-layers-wrap">
-            <button type="button" class="btn-official-layers" id="btn-official-layers" aria-expanded="false" aria-controls="official-layers-menu" title="Sobrepor camadas oficiais do governo sobre o mapa">
+            <button type="button" class="btn-official-layers" id="btn-official-layers" aria-expanded="false" aria-haspopup="dialog" aria-controls="official-layers-popover" title="Sobrepor camadas oficiais do governo sobre o mapa">
+              <svg class="btn-layers-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.2L14.2 5.4L8 8.6L1.8 5.4L8 2.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M2.2 8.4L8 11.4L13.8 8.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2.2 11.2L8 14.2L13.8 11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
               <span>Camadas oficiais</span>
-              <span class="layers-active-badge hidden" id="official-layers-badge">0</span>
+              <span class="layers-active-badge hidden" id="official-layers-badge" aria-live="polite">0</span>
             </button>
-            <div class="layers-popover hidden" id="official-layers-menu" role="dialog" aria-label="Camadas oficiais do governo">
+            <div class="layers-backdrop hidden" id="official-layers-backdrop" aria-hidden="true"></div>
+            <div class="layers-popover hidden" id="official-layers-popover" role="dialog" aria-labelledby="official-layers-title">
               <div class="layers-popover-head">
-                <strong>Camadas oficiais ao vivo</strong>
-                <span class="muted-sm">WMS/ArcGIS sobre satélite</span>
+                <div class="layers-popover-head-top">
+                  <strong id="official-layers-title">Camadas oficiais ao vivo</strong>
+                  <div class="layers-popover-head-actions">
+                    <button type="button" class="layers-clear-btn hidden" id="btn-clear-official-layers">Limpar</button>
+                    <button type="button" class="layers-close-btn" id="btn-close-official-layers" aria-label="Fechar camadas oficiais">×</button>
+                  </div>
+                </div>
+                <span class="layers-popover-sub">Consultadas direto nos servidores públicos</span>
               </div>
-              <label class="layer-toggle-row">
-                <input type="checkbox" id="lyr-inpe-prodes" data-overlay="inpe-prodes" />
-                <span class="layer-swatch swatch-prodes" aria-hidden="true"></span>
-                <span class="layer-toggle-copy">
-                  <strong>Desmatamento INPE PRODES</strong>
-                  <small>Alertas oficiais ≥ 2019 (6 biomas)</small>
-                </span>
-              </label>
-              <label class="layer-toggle-row">
-                <input type="checkbox" id="lyr-ibama-embargo" data-overlay="ibama-embargo" />
-                <span class="layer-swatch swatch-ibama" aria-hidden="true"></span>
-                <span class="layer-toggle-copy">
-                  <strong>Embargos IBAMA</strong>
-                  <small>Polígonos vigentes (SISCOM/PAMGIA)</small>
-                </span>
-              </label>
-              <label class="layer-toggle-row">
-                <input type="checkbox" id="lyr-icmbio-uc" data-overlay="icmbio-uc" />
-                <span class="layer-swatch swatch-icmbio" aria-hidden="true"></span>
-                <span class="layer-toggle-copy">
-                  <strong>Unidades de Conservação (ICMBio)</strong>
-                  <small>Limites federais oficiais (INDE)</small>
-                </span>
-              </label>
+              <div class="layers-popover-list" role="group" aria-label="Selecionar camadas oficiais">
+                <label class="layer-toggle-row" for="lyr-inpe-prodes" data-overlay-row="inpe-prodes">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-inpe-prodes" data-overlay="inpe-prodes" role="switch" aria-checked="false" />
+                  <span class="layer-swatch swatch-prodes" aria-hidden="true"></span>
+                  <span class="layer-toggle-copy">
+                    <strong>Desmatamento (INPE PRODES)</strong>
+                    <small>TerraBrasilis · alertas ≥ 2019 (6 biomas)</small>
+                  </span>
+                  <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
+                </label>
+                <label class="layer-toggle-row" for="lyr-ibama-embargo" data-overlay-row="ibama-embargo">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-ibama-embargo" data-overlay="ibama-embargo" role="switch" aria-checked="false" />
+                  <span class="layer-swatch swatch-ibama" aria-hidden="true"></span>
+                  <span class="layer-toggle-copy">
+                    <strong>Embargos ambientais (IBAMA)</strong>
+                    <small>SISCOM / PAMGIA · termos vigentes</small>
+                  </span>
+                  <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
+                </label>
+                <label class="layer-toggle-row" for="lyr-icmbio-uc" data-overlay-row="icmbio-uc">
+                  <input type="checkbox" class="layer-switch-input" id="lyr-icmbio-uc" data-overlay="icmbio-uc" role="switch" aria-checked="false" />
+                  <span class="layer-swatch swatch-icmbio" aria-hidden="true"></span>
+                  <span class="layer-toggle-copy">
+                    <strong>Unidades de Conservação (ICMBio)</strong>
+                    <small>INDE GeoServer · UCs federais</small>
+                  </span>
+                  <span class="layer-switch-track" aria-hidden="true"><span class="layer-switch-thumb"></span></span>
+                </label>
+              </div>
+              <div class="layers-popover-foot">
+                <button type="button" class="layers-sat-cta" id="btn-layers-switch-sat">
+                  <span class="layers-sat-cta-left">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.45"/>
+                      <path d="M2.5 8H13.5M8 2.2C9.8 4 10.6 5.9 10.6 8C10.6 10.1 9.8 12 8 13.8M8 2.2C6.2 4 5.4 5.9 5.4 8C5.4 10.1 6.2 12 8 13.8" stroke="currentColor" stroke-width="1.25"/>
+                    </svg>
+                    <span>Alternar para Satélite</span>
+                  </span>
+                  <span class="layers-sat-arrow" aria-hidden="true">→</span>
+                </button>
+                <div class="layers-sat-status hidden" id="layers-sat-status" role="status">
+                  <span class="layers-sat-dot" aria-hidden="true"></span>
+                  <span>Exibindo sobre imagem de satélite</span>
+                </div>
+              </div>
             </div>
           </div>
           <select id="f-colorby" class="floating-select" aria-label="Colorir mapa por">
@@ -667,6 +700,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js?v=claraterra7"></script>
+  <script src="/static/app.js?v=claraterra8"></script>
 </body>
 </html>

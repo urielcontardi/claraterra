@@ -862,12 +862,25 @@ function applyGpuVectorFilter(filters = null, canonicalMunicipio = "") {
   if (map.getLayer("imoveis-line")) map.setFilter("imoveis-line", expr);
 }
 
+function syncOfficialLayersBasemapFooter() {
+  const switchSatBtn = document.getElementById("btn-layers-switch-sat");
+  const satStatus = document.getElementById("layers-sat-status");
+  const isSat = currentBasemapMode === "sat";
+  if (switchSatBtn && switchSatBtn.classList) {
+    switchSatBtn.classList.toggle("hidden", isSat);
+  }
+  if (satStatus && satStatus.classList) {
+    satStatus.classList.toggle("hidden", !isSat);
+  }
+}
+
 function setBasemapMode(mode) {
   currentBasemapMode = mode === "sat" ? "sat" : "clean";
   const baseClean = document.getElementById("base-clean");
   const baseSat = document.getElementById("base-sat");
   if (baseClean && baseClean.classList) baseClean.classList.toggle("active", currentBasemapMode === "clean");
   if (baseSat && baseSat.classList) baseSat.classList.toggle("active", currentBasemapMode === "sat");
+  syncOfficialLayersBasemapFooter();
 
   if (mapIsMapLibre && map && mapStyleLoaded) {
     if (map.getLayer("basemap-clean-layer")) {
@@ -892,6 +905,7 @@ function updateOfficialLayersBadge() {
   const count = Object.values(activeOverlays).filter(Boolean).length;
   const badge = document.getElementById("official-layers-badge");
   const btn = document.getElementById("btn-official-layers");
+  const clearBtn = document.getElementById("btn-clear-official-layers");
   if (badge) {
     badge.textContent = String(count);
     if (badge.classList) badge.classList.toggle("hidden", count === 0);
@@ -899,6 +913,117 @@ function updateOfficialLayersBadge() {
   if (btn && btn.classList) {
     btn.classList.toggle("is-active", count > 0);
   }
+  if (clearBtn && clearBtn.classList) {
+    clearBtn.classList.toggle("hidden", count === 0);
+  }
+  Object.entries(OFFICIAL_OVERLAYS).forEach(([key, cfg]) => {
+    const enabled = Boolean(activeOverlays[key]);
+    const cb = document.getElementById(cfg.checkboxId);
+    if (cb && cb.setAttribute) {
+      cb.setAttribute("aria-checked", enabled ? "true" : "false");
+    }
+    if (typeof document.querySelector === "function") {
+      const row = document.querySelector(`[data-overlay-row="${key}"]`);
+      if (row && row.classList) {
+        row.classList.toggle("is-checked", enabled);
+      }
+    }
+  });
+}
+
+function clampOfficialLayersPopover() {
+  const popover = document.getElementById("official-layers-popover");
+  if (!popover || !popover.style || typeof popover.getBoundingClientRect !== "function") return;
+  if (popover.classList && typeof popover.classList.contains === "function" && popover.classList.contains("hidden")) {
+    return;
+  }
+  const vw = typeof window !== "undefined" && Number.isFinite(window.innerWidth) ? window.innerWidth : 1440;
+  if (vw < 960) {
+    popover.style.setProperty("--popover-shift-x", "0px");
+    return;
+  }
+
+  popover.style.setProperty("--popover-shift-x", "0px");
+  const rect = popover.getBoundingClientRect();
+  if (!rect || rect.width === 0) return;
+
+  let safeLeft = 12;
+  let safeRight = vw - 12;
+
+  const leftPanel = typeof document.querySelector === "function" ? document.querySelector(".floating-panel") : null;
+  if (leftPanel && typeof leftPanel.getBoundingClientRect === "function") {
+    const lp = leftPanel.getBoundingClientRect();
+    if (lp.width > 0 && lp.right < vw - 360) {
+      safeLeft = Math.max(safeLeft, lp.right + 12);
+    }
+  }
+
+  const inspEl = document.getElementById("inspector");
+  const inspVisible =
+    inspEl &&
+    inspEl.classList &&
+    typeof inspEl.classList.contains === "function" &&
+    !inspEl.classList.contains("hidden") &&
+    typeof inspEl.getBoundingClientRect === "function";
+  if (inspVisible) {
+    const ir = inspEl.getBoundingClientRect();
+    if (ir.width > 0) {
+      safeRight = Math.min(safeRight, ir.left - 12);
+    }
+  }
+
+  let shift = 0;
+  if (rect.right > safeRight) {
+    shift += safeRight - rect.right;
+  }
+  if (rect.left + shift < safeLeft) {
+    const needed = safeLeft - (rect.left + shift);
+    const maxAllowed = safeRight - (rect.right + shift);
+    shift += Math.min(needed, Math.max(0, maxAllowed));
+  }
+  if (rect.left + shift < 12) {
+    shift = 12 - rect.left;
+  }
+  popover.style.setProperty("--popover-shift-x", `${Math.round(shift)}px`);
+}
+
+function setOfficialLayersPopoverOpen(isOpen, options = {}) {
+  const popover = document.getElementById("official-layers-popover");
+  const btn = document.getElementById("btn-official-layers");
+  const backdrop = document.getElementById("official-layers-backdrop");
+  const controls = document.getElementById("map-floating-controls");
+  const open = Boolean(isOpen);
+
+  if (popover && popover.classList) popover.classList.toggle("hidden", !open);
+  if (backdrop && backdrop.classList) backdrop.classList.toggle("hidden", !open);
+  if (controls && controls.classList) controls.classList.toggle("popover-open", open);
+  if (btn && btn.setAttribute) btn.setAttribute("aria-expanded", open ? "true" : "false");
+
+  if (open) {
+    syncOfficialLayersBasemapFooter();
+    clampOfficialLayersPopover();
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => clampOfficialLayersPopover());
+    }
+  } else if (options.restoreFocus && btn && typeof btn.focus === "function") {
+    btn.focus();
+  }
+}
+
+function setInspectorOpen(isOpen) {
+  const open = Boolean(isOpen);
+  const inspEl = document.getElementById("inspector");
+  if (inspEl && inspEl.classList) {
+    inspEl.classList.toggle("hidden", !open);
+  }
+  const mapStage =
+    document.getElementById("map-stage") ||
+    (typeof document.querySelector === "function" ? document.querySelector(".map-stage") : null);
+  if (mapStage && mapStage.classList) {
+    mapStage.classList.toggle("has-inspector", open);
+  }
+  clampOfficialLayersPopover();
+  setTimeout(clampOfficialLayersPopover, 200);
 }
 
 function applyOfficialOverlayLayer(key, enabled) {
@@ -2345,8 +2470,7 @@ async function openInspector(cod, flyTo = false) {
       satOverlayBtn.classList.add("is-active");
       satOverlayBtn.textContent = "✓ Camadas oficiais ativas no satélite";
       if (window.innerWidth <= 640) {
-        const drawer = document.getElementById("inspector");
-        if (drawer) drawer.classList.add("hidden");
+        setInspectorOpen(false);
         const wrap = document.querySelector(".map-canvas-wrap");
         if (wrap && typeof wrap.scrollIntoView === "function") {
           wrap.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2378,8 +2502,7 @@ async function openInspector(cod, flyTo = false) {
     });
   }
 
-  const inspEl = document.getElementById("inspector");
-  if (inspEl) inspEl.classList.remove("hidden");
+  setInspectorOpen(true);
 
   if (d.geometry) {
     const col = verdict.level === "block" || verdict.level === "danger" ? "#B91C1C" : verdict.level === "warn" ? "#C27803" : "#166534";
@@ -3390,24 +3513,67 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // Live official government WMS overlays popover
   const layersBtn = document.getElementById("btn-official-layers");
-  const layersMenu = document.getElementById("official-layers-menu");
+  const layersPopover = document.getElementById("official-layers-popover");
   const layersWrap = document.getElementById("official-layers-wrap");
-  if (layersBtn && layersMenu) {
+  const layersCloseBtn = document.getElementById("btn-close-official-layers");
+  const layersClearBtn = document.getElementById("btn-clear-official-layers");
+  const layersBackdrop = document.getElementById("official-layers-backdrop");
+  const layersSwitchSatBtn = document.getElementById("btn-layers-switch-sat");
+
+  if (layersBtn && layersPopover) {
     layersBtn.addEventListener("click", (ev) => {
       if (ev && ev.stopPropagation) ev.stopPropagation();
-      const willOpen = layersMenu.classList && layersMenu.classList.contains("hidden");
-      layersMenu.classList.toggle("hidden", !willOpen);
-      if (layersBtn.setAttribute) layersBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      const isHidden =
+        layersPopover.classList && typeof layersPopover.classList.contains === "function"
+          ? layersPopover.classList.contains("hidden")
+          : true;
+      setOfficialLayersPopoverOpen(isHidden);
     });
+    if (layersCloseBtn) {
+      layersCloseBtn.addEventListener("click", (ev) => {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        setOfficialLayersPopoverOpen(false, { restoreFocus: true });
+      });
+    }
+    if (layersBackdrop) {
+      layersBackdrop.addEventListener("click", () => setOfficialLayersPopoverOpen(false));
+    }
+    if (layersClearBtn) {
+      layersClearBtn.addEventListener("click", (ev) => {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        Object.keys(OFFICIAL_OVERLAYS).forEach((key) => setOfficialOverlay(key, false));
+      });
+    }
+    if (layersSwitchSatBtn) {
+      layersSwitchSatBtn.addEventListener("click", (ev) => {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        setBasemapMode("sat");
+      });
+    }
     if (typeof document.addEventListener === "function") {
       document.addEventListener("click", (ev) => {
         if (layersWrap && typeof layersWrap.contains === "function" && !layersWrap.contains(ev.target)) {
-          layersMenu.classList.add("hidden");
-          if (layersBtn.setAttribute) layersBtn.setAttribute("aria-expanded", "false");
+          setOfficialLayersPopoverOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (
+          ev &&
+          ev.key === "Escape" &&
+          layersPopover.classList &&
+          typeof layersPopover.classList.contains === "function" &&
+          !layersPopover.classList.contains("hidden")
+        ) {
+          if (ev.preventDefault) ev.preventDefault();
+          setOfficialLayersPopoverOpen(false, { restoreFocus: true });
         }
       });
     }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("resize", clampOfficialLayersPopover);
+    }
   }
+  syncOfficialLayersBasemapFooter();
   Object.entries(OFFICIAL_OVERLAYS).forEach(([key, cfg]) => {
     const cb = document.getElementById(cfg.checkboxId);
     if (cb) {
@@ -3481,7 +3647,7 @@ window.addEventListener("DOMContentLoaded", () => {
     updateActiveFilterBadge();
     applyGpuVectorFilter(new URLSearchParams());
     clearSelectedPropertyHighlight();
-    document.getElementById("inspector").classList.add("hidden");
+    setInspectorOpen(false);
     loadNationalClusters({ fitBrazil: true });
   });
 
@@ -3549,7 +3715,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
   document.getElementById("btn-close-insp").addEventListener("click", () => {
-    document.getElementById("inspector").classList.add("hidden");
+    setInspectorOpen(false);
     clearSelectedPropertyHighlight();
   });
 
