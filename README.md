@@ -44,6 +44,16 @@ Consulte qualquer imóvel rural do Brasil no mapa e verifique em segundos a situ
 
 ---
 
+## Como o Claraterra une as 8 bases oficiais
+
+O governo publica os dados em portais separados (SICAR, PAMGIA/IBAMA, INPE TerraBrasilis, FUNAI, ICMBio, INCRA e SFB). O Claraterra integra esses snapshots com hash `SHA-256`, cruza em área equivalente (`EPSG:6933`) e devolve mapa WebGL, veredito explicável, dossiê EUDR e contraprova ao vivo em milissegundos:
+
+<a href="https://claraterra.contardi.dev/static/arquitetura-fontes-claraterra.png">
+  <img src="docs/assets/arquitetura-fontes-claraterra.png" alt="Como o Claraterra une as 8 bases oficiais do governo em um motor aberto read-only para entregar mapa WebGL 60 FPS, veredito explicável e dossiê auditável em menos de 37 ms" width="100%" />
+</a>
+
+---
+
 ## Para desenvolvedores e órgãos públicos
 
 - [Guia Técnico, Quick Start e API](docs/TECHNICAL.md) — instalação local, Docker, modo offline, arquitetura e endpoints.

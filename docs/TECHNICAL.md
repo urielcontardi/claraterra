@@ -70,7 +70,13 @@ Detalhes adicionais sobre o modo offline estão em [phase2-offline.md](phase2-of
 
 ## Arquitetura
 
-O Claraterra lê partições **GeoParquet 1.1** (compressão ZSTD) diretamente de disco local ou S3 via **DuckDB Spatial** e HTTP Range GETs, evitando o download completo de shapefiles estaduais. Cada imóvel é cruzado em projeção de área equivalente (`EPSG:6933`) contra 7 bases públicas federais — IBAMA (embargos), FUNAI (terras indígenas), ICMBio (unidades de conservação), INCRA (quilombolas), SFB (florestas públicas), INPE (PRODES) e SINAFLOR (autorizações de supressão) — e avaliado por regras declarativas versionadas em YAML (CMN 5.193, 5.267, 5.303, EUDR / TRACES NT e Bônus Verde ≤ 4 MF).
+O Claraterra integra 8 fontes geoespaciais públicas federais (SICAR/SFB, IBAMA SISCOM e SINAFLOR, INPE PRODES, FUNAI, ICMBio, INCRA e SFB CNFP) em partições **GeoParquet 1.1** (compressão ZSTD) e **PMTiles**, lidas diretamente de disco local ou S3 via **DuckDB Spatial** e HTTP 206 Range GETs, evitando o download completo de shapefiles estaduais. Cada imóvel é cruzado em projeção de área equivalente (`EPSG:6933`) contra as 7 bases ambientais + sobreposição `CAR × CAR` e avaliado por regras declarativas versionadas em YAML (CMN 5.193, 5.267, 5.303, EUDR / TRACES NT e Bônus Verde ≤ 4 MF), com contraprova ao vivo (WMS no satélite e links diretos por `bbox`/`cod_imovel` de volta aos órgãos oficiais).
+
+<p align="center">
+  <a href="assets/arquitetura-fontes-claraterra.png">
+    <img src="assets/arquitetura-fontes-claraterra.png" alt="Infográfico da arquitetura do Claraterra mostrando como as 8 bases oficiais do governo passam pelo motor aberto read-only e chegam prontas em menos de 37 ms e 60 FPS" width="100%" />
+  </a>
+</p>
 
 ```text
   Storage Local / S3 (GeoParquet 1.1 ZSTD · 27 UFs + Sidecar 7 camadas + DPG Colômbia)
